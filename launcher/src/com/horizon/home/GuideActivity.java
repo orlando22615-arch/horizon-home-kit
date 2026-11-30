@@ -70,15 +70,12 @@ public class GuideActivity extends Activity {
     }
     /** Your Live TV addon link (set during setup); empty until then. */
     static final String DEFAULT_SRC = "";
-    /** Live TV worker used by the on-TV login when no Live TV link was set during install. */
-    static final String DEFAULT_WORKER = "https://my-livetv.orlando22615.workers.dev";
     static final String RAW = "https://raw.githubusercontent.com/orlando22615-arch/nuvio-livetv/data/";
 
     static String src(Context c) { return U.prefs(c).getString(P_SRC, DEFAULT_SRC); }
-    /** True when the Live TV link points at the Xtream version of the worker (link starts with x1). */
-    static boolean xtream(Context c) { return src(c).replaceAll("/+$", "").matches("https://.+/x1[A-Za-z0-9_-]+"); }
-    /** Where the guide reads its data: your own Xtream worker, or the public channel data. */
-    String raw() { return xtream(this) ? src(this).replaceAll("/+$", "") + "/guide/" : RAW; }
+    /** True when this TV has its own Xtream login (the guide then talks to the provider directly). */
+    static boolean xtream(Context c) { return Xt.from(c) != null; }
+    String raw() { return RAW; }
 
     // ------------------------------------------------------------------ data
 
@@ -202,21 +199,20 @@ public class GuideActivity extends Activity {
 
     private void login(final String host, final String user, final String pass) {
         if (host.isEmpty() || user.isEmpty() || pass.isEmpty()) { showLogin("Vul alle drie de velden in."); return; }
-        prefs.edit().putString("xt_host", host).putString("xt_user", user).apply();
+        prefs.edit().putString(Xt.P_HOST, Xt.cleanHost(host)).putString(Xt.P_USER, user).apply();
         Toast.makeText(this, "Bezig met inloggen…", Toast.LENGTH_SHORT).show();
         U.IO.execute(() -> {
             String err;
             try {
-                JSONObject body = new JSONObject().put("host", host).put("user", user).put("pass", pass);
-                final JSONObject r = new JSONObject(Http.post(DEFAULT_WORKER + "/api/check", body.toString()));
-                if (r.optBoolean("ok")) {
-                    U.MAIN.post(() -> pickCategories(host, user, pass, r.optJSONArray("categories")));
-                    return;
-                }
-                err = r.optString("error", "Inloggen mislukt.");
+                Xt probe = new Xt(host, user, pass, null, "m3u8");
+                JSONObject info = probe.check();
+                final String fmt = Xt.pickFormat(info);
+                final JSONArray cats = probe.categoriesWithCounts();
+                U.MAIN.post(() -> pickCategories(host, user, pass, fmt, cats));
+                return;
             } catch (Exception e) {
                 Log.w(TAG, "login", e);
-                err = "Geen verbinding met de Live TV-server. Controleer het internet en probeer opnieuw.";
+                err = e.getMessage() != null ? e.getMessage() : "Inloggen mislukt.";
             }
             final String msg = err;
             U.MAIN.post(() -> showLogin(msg));
@@ -228,56 +224,38 @@ public class GuideActivity extends Activity {
         return name.matches("(?i)^\\W*(nl|nld|nederland|netherlands|holland)\\b.*") || name.matches("(?i).*\\b(nl|nederland|netherlands)\\W*$");
     }
 
-    private void pickCategories(final String host, final String user, final String pass, JSONArray cats) {
+    private void pickCategories(final String host, final String user, final String pass, final String fmt, JSONArray cats) {
         final int n = cats != null ? cats.length() : 0;
-        if (n == 0) { makeLink(host, user, pass, new JSONArray()); return; }
+        if (n == 0) { saveLogin(host, user, pass, fmt, new HashSet<>()); return; }
         final String[] ids = new String[n], labels = new String[n];
         final boolean[] on = new boolean[n];
+        Set<String> had = prefs.getStringSet(Xt.P_CATS, new HashSet<>());
         for (int i = 0; i < n; i++) {
             JSONObject c = cats.optJSONObject(i);
             ids[i] = c.optString("id");
             String name = c.optString("name");
             labels[i] = name + "  (" + c.optInt("n") + ")";
-            on[i] = dutch(name) && !name.matches("(?i).*\\bSD\\b.*");   // Dutch groups, but not the SD ones
+            on[i] = had.isEmpty() ? dutch(name) && !name.matches("(?i).*\\bSD\\b.*")   // Dutch groups, but not the SD ones
+                    : had.contains(ids[i]);
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Kies je categorieën (niets = alles)")
                 .setMultiChoiceItems(labels, on, (dlg, i, checked) -> on[i] = checked)
                 .setCancelable(false)
                 .setPositiveButton("Opslaan", (dlg, w) -> {
-                    JSONArray sel = new JSONArray();
-                    for (int i = 0; i < n; i++) if (on[i]) sel.put(ids[i]);
-                    makeLink(host, user, pass, sel);
+                    Set<String> sel = new HashSet<>();
+                    for (int i = 0; i < n; i++) if (on[i]) sel.add(ids[i]);
+                    saveLogin(host, user, pass, fmt, sel);
                 })
                 .setNegativeButton("Terug", (dlg, w) -> showLogin(null))
                 .show();
     }
 
-    private void makeLink(final String host, final String user, final String pass, final JSONArray cat) {
-        Toast.makeText(this, "Bezig met opslaan…", Toast.LENGTH_SHORT).show();
-        U.IO.execute(() -> {
-            String err;
-            try {
-                JSONObject body = new JSONObject().put("host", host).put("user", user).put("pass", pass)
-                        .put("options", new JSONObject().put("name", "Live TV").put("cat", cat));
-                JSONObject r = new JSONObject(Http.post(DEFAULT_WORKER + "/api/link", body.toString()));
-                if (r.optBoolean("ok")) {
-                    final String base = r.getString("base");
-                    U.MAIN.post(() -> {
-                        prefs.edit().putString(P_SRC, base).putString(P_CC, "x").putString(P_CAT + "_x", "all").apply();
-                        for (String f : new String[] {"c_x", "now_x"}) cacheFile(f).delete();
-                        recreate();
-                    });
-                    return;
-                }
-                err = r.optString("error", "Opslaan mislukt.");
-            } catch (Exception e) {
-                Log.w(TAG, "link", e);
-                err = "Geen verbinding met de Live TV-server. Controleer het internet en probeer opnieuw.";
-            }
-            final String msg = err;
-            U.MAIN.post(() -> showLogin(msg));
-        });
+    private void saveLogin(String host, String user, String pass, String fmt, Set<String> cats) {
+        new Xt(host, user, pass, cats, fmt).save(this);
+        prefs.edit().putString(P_CC, "x").putString(P_CAT + "_x", "all").apply();
+        for (String f : new String[] {"c_x", "now_x"}) cacheFile(f).delete();
+        recreate();
     }
 
     @Override
@@ -552,8 +530,15 @@ public class GuideActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             try {
-                final String c2 = Http.get(raw() + "c/" + cc + ".json");
-                final String n2 = Http.get(raw() + "now/" + cc + ".json");
+                final Xt xt = Xt.from(this);
+                final String c2 = xt != null ? xt.channelsJson() : Http.get(raw() + "c/" + cc + ".json");
+                if (xt != null) {
+                    // show the channels first, then fill in what's on now
+                    write(fc, c2);
+                    final String nOld = fn.exists() ? new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8) : null;
+                    U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, nOld); });
+                }
+                final String n2 = xt != null ? xt.nowJson(c2, 80) : Http.get(raw() + "now/" + cc + ".json");
                 write(fc, c2); write(fn, n2);
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, n2); });
             } catch (Exception e) {
@@ -562,7 +547,8 @@ public class GuideActivity extends Activity {
             }
             if (countries.isEmpty()) {
                 try {
-                    JSONObject o = new JSONObject(Http.get(raw() + "countries.json"));
+                    Xt xt = Xt.from(this);
+                    JSONObject o = new JSONObject(xt != null ? xt.countriesJson(new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8)) : Http.get(raw() + "countries.json"));
                     final Map<String, String[]> m = new LinkedHashMap<>();
                     List<String> keys = new ArrayList<>();
                     for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
@@ -576,7 +562,8 @@ public class GuideActivity extends Activity {
             }
             if (catNames.isEmpty()) {
                 try {
-                    JSONObject cats = new JSONObject(Http.get(raw() + "categories.json"));
+                    Xt xt = Xt.from(this);
+                    JSONObject cats = new JSONObject(xt != null ? xt.categoriesJson() : Http.get(raw() + "categories.json"));
                     final Map<String, String> m = new HashMap<>();
                     for (java.util.Iterator<String> it = cats.keys(); it.hasNext(); ) { String k = it.next(); m.put(k, cats.optString(k)); }
                     U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
@@ -1113,9 +1100,10 @@ public class GuideActivity extends Activity {
         final Ch c = grid.sel();
         if (c == null || c.full || !c.guide) return;
         final String url = raw() + "g/" + c.cc + "/" + enc(c.id) + ".json";
+        final Xt xt = Xt.from(this);
         U.IO.execute(() -> {
             try {
-                final List<Prog> l = parseProgs(new JSONArray(Http.get(url)));
+                final List<Prog> l = parseProgs(new JSONArray(xt != null ? xt.guideJson(c.id) : Http.get(url)));
                 U.MAIN.post(() -> { if (!l.isEmpty()) { c.progs = l; } c.full = true; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
             } catch (Exception e) { U.MAIN.post(() -> c.full = true); }
         });

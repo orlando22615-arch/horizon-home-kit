@@ -32,12 +32,14 @@ final class Http {
         }
     }
 
-    static String get(String url) throws Exception {
+    static String get(String url) throws Exception { return get(url, "HorizonHome/2.0 (Android TV)"); }
+
+    static String get(String url, String ua) throws Exception {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
         try {
             con.setConnectTimeout(8000);
-            con.setReadTimeout(12000);
-            con.setRequestProperty("User-Agent", "HorizonHome/2.0 (Android TV)");
+            con.setReadTimeout(30000);
+            con.setRequestProperty("User-Agent", ua);
             if (con.getResponseCode() != 200) throw new Exception("HTTP " + con.getResponseCode());
             try (InputStream in = con.getInputStream()) {
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
