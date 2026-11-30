@@ -62,7 +62,7 @@ public class GuideActivity extends Activity {
     static final Map<String, String> SOURCES = new LinkedHashMap<>();
     static {
         String[] l = {"samsung","Samsung TV Plus","pluto","Pluto TV","roku","Roku Channel","freetv","Free-TV",
-                "validated","Validated list","online","Health-checked list","iptv","iptv-org"};
+                "validated","Validated list","online","Health-checked list","iptv","iptv-org","xtream","Xtream"};
         for (int i = 0; i < l.length; i += 2) SOURCES.put(l[i], l[i + 1]);
     }
     /** Your Live TV addon link (set during setup); empty until then. */
@@ -70,6 +70,10 @@ public class GuideActivity extends Activity {
     static final String RAW = "https://raw.githubusercontent.com/orlando22615-arch/nuvio-livetv/data/";
 
     static String src(Context c) { return U.prefs(c).getString(P_SRC, DEFAULT_SRC); }
+    /** True when the Live TV link points at the Xtream version of the worker (link starts with x1). */
+    static boolean xtream(Context c) { return src(c).replaceAll("/+$", "").matches("https://.+/x1[A-Za-z0-9_-]+"); }
+    /** Where the guide reads its data: your own Xtream worker, or the public channel data. */
+    String raw() { return xtream(this) ? src(this).replaceAll("/+$", "") + "/guide/" : RAW; }
 
     // ------------------------------------------------------------------ data
 
@@ -141,7 +145,7 @@ public class GuideActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = U.prefs(this);
         favs = new HashSet<>(prefs.getStringSet(P_FAV, new HashSet<>()));
-        country = prefs.getString(P_CC, "in");
+        country = xtream(this) ? "x" : prefs.getString(P_CC, "in");
         srcF = prefs.getString(P_SRC_F, "working");
         loadFilters();
         build();
@@ -416,8 +420,8 @@ public class GuideActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             try {
-                final String c2 = Http.get(RAW + "c/" + cc + ".json");
-                final String n2 = Http.get(RAW + "now/" + cc + ".json");
+                final String c2 = Http.get(raw() + "c/" + cc + ".json");
+                final String n2 = Http.get(raw() + "now/" + cc + ".json");
                 write(fc, c2); write(fn, n2);
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, n2); });
             } catch (Exception e) {
@@ -426,7 +430,7 @@ public class GuideActivity extends Activity {
             }
             if (countries.isEmpty()) {
                 try {
-                    JSONObject o = new JSONObject(Http.get(RAW + "countries.json"));
+                    JSONObject o = new JSONObject(Http.get(raw() + "countries.json"));
                     final Map<String, String[]> m = new LinkedHashMap<>();
                     List<String> keys = new ArrayList<>();
                     for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
@@ -440,7 +444,7 @@ public class GuideActivity extends Activity {
             }
             if (catNames.isEmpty()) {
                 try {
-                    JSONObject cats = new JSONObject(Http.get(RAW + "categories.json"));
+                    JSONObject cats = new JSONObject(Http.get(raw() + "categories.json"));
                     final Map<String, String> m = new HashMap<>();
                     for (java.util.Iterator<String> it = cats.keys(); it.hasNext(); ) { String k = it.next(); m.put(k, cats.optString(k)); }
                     U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
@@ -974,7 +978,7 @@ public class GuideActivity extends Activity {
     private void loadFullForFocus() {
         final Ch c = grid.sel();
         if (c == null || c.full || !c.guide) return;
-        final String url = RAW + "g/" + c.cc + "/" + enc(c.id) + ".json";
+        final String url = raw() + "g/" + c.cc + "/" + enc(c.id) + ".json";
         U.IO.execute(() -> {
             try {
                 final List<Prog> l = parseProgs(new JSONArray(Http.get(url)));
