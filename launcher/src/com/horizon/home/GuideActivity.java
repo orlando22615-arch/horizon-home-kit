@@ -239,6 +239,11 @@ public class GuideActivity extends Activity {
         chipBar.addView(chipLang, lp(-2, -2, 8, 0, 0, 0));
         chipSrc = chip();
         chipBar.addView(chipSrc, lp(-2, -2, 8, 0, 0, 0));
+        if (xtream(this)) {
+            // your own Xtream list: only the category filter makes sense
+            chipCc.setVisibility(View.GONE); chipLang.setVisibility(View.GONE); chipSrc.setVisibility(View.GONE);
+            ((LinearLayout.LayoutParams) chipCat.getLayoutParams()).leftMargin = V.dp(16);
+        }
         chipCount = V.text(this, "", 11, 600, 0x80FFFFFF);
         chipBar.addView(chipCount, lp(-2, -2, 14, 0, 0, 0));
         chipBar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -772,7 +777,7 @@ public class GuideActivity extends Activity {
 
     private void focusChips() {
         if (mode != GRID) setMode(GRID);
-        chipCc.requestFocus();
+        (xtream(this) ? chipCat : chipCc).requestFocus();
     }
 
     private void focusGrid() { root.requestFocus(); }
@@ -793,7 +798,7 @@ public class GuideActivity extends Activity {
         menuItem("▶  Watch full screen", () -> watch(c));
         menuItem("◆  Open in Nuvio", () -> openInNuvio(c));
         menuItem("☰  Category", () -> { focusChips(); openDrop(chipCat); });
-        menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        if (!xtream(this)) menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("⇄  Try another link (" + c.streams.length() + ")", () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
