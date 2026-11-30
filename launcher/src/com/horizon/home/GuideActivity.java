@@ -207,21 +207,72 @@ public class GuideActivity extends Activity {
         U.IO.execute(() -> {
             String err;
             try {
-                JSONObject body = new JSONObject().put("host", host).put("user", user).put("pass", pass)
-                        .put("options", new JSONObject().put("name", "Live TV"));
-                JSONObject r = new JSONObject(Http.post(DEFAULT_WORKER + "/api/link", body.toString()));
+                JSONObject body = new JSONObject().put("host", host).put("user", user).put("pass", pass);
+                final JSONObject r = new JSONObject(Http.post(DEFAULT_WORKER + "/api/check", body.toString()));
                 if (r.optBoolean("ok")) {
-                    final String base = r.getString("base");
-                    U.MAIN.post(() -> {
-                        prefs.edit().putString(P_SRC, base).putString(P_CC, "x").apply();
-                        for (String f : new String[] {"c_x", "now_x"}) cacheFile(f).delete();
-                        recreate();
-                    });
+                    U.MAIN.post(() -> pickCategories(host, user, pass, r.optJSONArray("categories")));
                     return;
                 }
                 err = r.optString("error", "Inloggen mislukt.");
             } catch (Exception e) {
                 Log.w(TAG, "login", e);
+                err = "Geen verbinding met de Live TV-server. Controleer het internet en probeer opnieuw.";
+            }
+            final String msg = err;
+            U.MAIN.post(() -> showLogin(msg));
+        });
+    }
+
+    /** Dutch groups ("NL", "NL |", "Nederland", "Netherlands") are ticked by default. */
+    private static boolean dutch(String name) {
+        return name.matches("(?i)^\\W*(nl|nld|nederland|netherlands|holland)\\b.*") || name.matches("(?i).*\\b(nl|nederland|netherlands)\\W*$");
+    }
+
+    private void pickCategories(final String host, final String user, final String pass, JSONArray cats) {
+        final int n = cats != null ? cats.length() : 0;
+        if (n == 0) { makeLink(host, user, pass, new JSONArray()); return; }
+        final String[] ids = new String[n], labels = new String[n];
+        final boolean[] on = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            JSONObject c = cats.optJSONObject(i);
+            ids[i] = c.optString("id");
+            String name = c.optString("name");
+            labels[i] = name + "  (" + c.optInt("n") + ")";
+            on[i] = dutch(name);
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Kies je categorieën (niets = alles)")
+                .setMultiChoiceItems(labels, on, (dlg, i, checked) -> on[i] = checked)
+                .setCancelable(false)
+                .setPositiveButton("Opslaan", (dlg, w) -> {
+                    JSONArray sel = new JSONArray();
+                    for (int i = 0; i < n; i++) if (on[i]) sel.put(ids[i]);
+                    makeLink(host, user, pass, sel);
+                })
+                .setNegativeButton("Terug", (dlg, w) -> showLogin(null))
+                .show();
+    }
+
+    private void makeLink(final String host, final String user, final String pass, final JSONArray cat) {
+        Toast.makeText(this, "Bezig met opslaan…", Toast.LENGTH_SHORT).show();
+        U.IO.execute(() -> {
+            String err;
+            try {
+                JSONObject body = new JSONObject().put("host", host).put("user", user).put("pass", pass)
+                        .put("options", new JSONObject().put("name", "Live TV").put("cat", cat));
+                JSONObject r = new JSONObject(Http.post(DEFAULT_WORKER + "/api/link", body.toString()));
+                if (r.optBoolean("ok")) {
+                    final String base = r.getString("base");
+                    U.MAIN.post(() -> {
+                        prefs.edit().putString(P_SRC, base).putString(P_CC, "x").putString(P_CAT + "_x", "all").apply();
+                        for (String f : new String[] {"c_x", "now_x"}) cacheFile(f).delete();
+                        recreate();
+                    });
+                    return;
+                }
+                err = r.optString("error", "Opslaan mislukt.");
+            } catch (Exception e) {
+                Log.w(TAG, "link", e);
                 err = "Geen verbinding met de Live TV-server. Controleer het internet en probeer opnieuw.";
             }
             final String msg = err;
@@ -874,7 +925,7 @@ public class GuideActivity extends Activity {
         menuItem("▶  Watch full screen", () -> watch(c));
         menuItem("◆  Open in Nuvio", () -> openInNuvio(c));
         menuItem("☰  Category", () -> { focusChips(); openDrop(chipCat); });
-        if (xtream(this)) menuItem("⚙  Xtream-account wijzigen", () -> showLogin(null));
+        if (xtream(this)) menuItem("⚙  Account en categorieën wijzigen", () -> showLogin(null));
         if (!xtream(this)) menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("⇄  Try another link (" + c.streams.length() + ")", () -> { if (playing == c) nextStream(); else play(c, 1); });
