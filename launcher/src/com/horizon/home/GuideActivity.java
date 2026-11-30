@@ -223,7 +223,7 @@ public class GuideActivity extends Activity {
         });
     }
 
-    /** Dutch groups ("NL", "NL |", "Nederland", "Netherlands") are ticked by default. */
+    /** Dutch groups ("NL", "NL |", "Nederland", "Netherlands") are ticked by default, except SD groups. */
     private static boolean dutch(String name) {
         return name.matches("(?i)^\\W*(nl|nld|nederland|netherlands|holland)\\b.*") || name.matches("(?i).*\\b(nl|nederland|netherlands)\\W*$");
     }
@@ -238,7 +238,7 @@ public class GuideActivity extends Activity {
             ids[i] = c.optString("id");
             String name = c.optString("name");
             labels[i] = name + "  (" + c.optInt("n") + ")";
-            on[i] = dutch(name);
+            on[i] = dutch(name) && !name.matches("(?i).*\\bSD\\b.*");   // Dutch groups, but not the SD ones
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Kies je categorieën (niets = alles)")
