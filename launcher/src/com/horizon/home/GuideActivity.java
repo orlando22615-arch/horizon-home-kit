@@ -1,6 +1,7 @@
 package com.horizon.home;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -16,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Log;
@@ -24,6 +26,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -67,6 +70,8 @@ public class GuideActivity extends Activity {
     }
     /** Your Live TV addon link (set during setup); empty until then. */
     static final String DEFAULT_SRC = "";
+    /** Live TV worker used by the on-TV login when no Live TV link was set during install. */
+    static final String DEFAULT_WORKER = "https://my-livetv.orlando22615.workers.dev";
     static final String RAW = "https://raw.githubusercontent.com/orlando22615-arch/nuvio-livetv/data/";
 
     static String src(Context c) { return U.prefs(c).getString(P_SRC, DEFAULT_SRC); }
@@ -150,7 +155,77 @@ public class GuideActivity extends Activity {
         loadFilters();
         build();
         handle(getIntent());
+        if (src(this).isEmpty()) { showLogin(null); return; }   // no Live TV link yet: log in on the TV
         load();
+    }
+
+    // ------------------------------------------------------------------ Xtream login on the TV
+
+    private EditText loginField(LinearLayout box, String label, String value, boolean secret) {
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextColor(0xB3FFFFFF);
+        l.setTextSize(13);
+        box.addView(l, lp(-1, -2, 0, 10, 0, 2));
+        EditText e = new EditText(this);
+        e.setSingleLine(true);
+        e.setText(value);
+        e.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        box.addView(e, new LinearLayout.LayoutParams(-1, -2));
+        return e;
+    }
+
+    /** Asks for the Xtream server, username and password, and makes this TV's own Live TV link. */
+    private void showLogin(String error) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(V.dp(24), V.dp(8), V.dp(24), 0);
+        TextView info = new TextView(this);
+        info.setText(error != null ? error : "Vul de gegevens van je Xtream-abonnement in. Ze worden versleuteld en alleen op deze tv bewaard.");
+        info.setTextColor(error != null ? 0xFFF87171 : 0xCCFFFFFF);
+        box.addView(info);
+        final EditText host = loginField(box, "Serveradres (bijv. http://voorbeeld.tv:8080)", prefs.getString("xt_host", ""), false);
+        final EditText user = loginField(box, "Gebruikersnaam", prefs.getString("xt_user", ""), false);
+        final EditText pass = loginField(box, "Wachtwoord", "", true);
+        AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Live TV instellen")
+                .setView(box)
+                .setCancelable(false)
+                .setPositiveButton("Inloggen", (dlg, w) -> login(host.getText().toString().trim(), user.getText().toString().trim(), pass.getText().toString()))
+                .setNegativeButton("Annuleren", (dlg, w) -> { if (src(this).isEmpty()) finish(); })
+                .create();
+        d.show();
+        (host.getText().length() == 0 ? host : pass).requestFocus();
+    }
+
+    private void login(final String host, final String user, final String pass) {
+        if (host.isEmpty() || user.isEmpty() || pass.isEmpty()) { showLogin("Vul alle drie de velden in."); return; }
+        prefs.edit().putString("xt_host", host).putString("xt_user", user).apply();
+        Toast.makeText(this, "Bezig met inloggen…", Toast.LENGTH_SHORT).show();
+        U.IO.execute(() -> {
+            String err;
+            try {
+                JSONObject body = new JSONObject().put("host", host).put("user", user).put("pass", pass)
+                        .put("options", new JSONObject().put("name", "Live TV"));
+                JSONObject r = new JSONObject(Http.post(DEFAULT_WORKER + "/api/link", body.toString()));
+                if (r.optBoolean("ok")) {
+                    final String base = r.getString("base");
+                    U.MAIN.post(() -> {
+                        prefs.edit().putString(P_SRC, base).putString(P_CC, "x").apply();
+                        for (String f : new String[] {"c_x", "now_x"}) cacheFile(f).delete();
+                        recreate();
+                    });
+                    return;
+                }
+                err = r.optString("error", "Inloggen mislukt.");
+            } catch (Exception e) {
+                Log.w(TAG, "login", e);
+                err = "Geen verbinding met de Live TV-server. Controleer het internet en probeer opnieuw.";
+            }
+            final String msg = err;
+            U.MAIN.post(() -> showLogin(msg));
+        });
     }
 
     @Override
@@ -798,6 +873,7 @@ public class GuideActivity extends Activity {
         menuItem("▶  Watch full screen", () -> watch(c));
         menuItem("◆  Open in Nuvio", () -> openInNuvio(c));
         menuItem("☰  Category", () -> { focusChips(); openDrop(chipCat); });
+        if (xtream(this)) menuItem("⚙  Xtream-account wijzigen", () -> showLogin(null));
         if (!xtream(this)) menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("⇄  Try another link (" + c.streams.length() + ")", () -> { if (playing == c) nextStream(); else play(c, 1); });
