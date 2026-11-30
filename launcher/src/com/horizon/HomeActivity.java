@@ -1117,11 +1117,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         "Channels with a full TV guide · watch here or in Nuvio", 0, null, null);
             }
         });
-        t.setOnClickListener(v -> {
-    Intent li = getPackageManager().getLaunchIntentForPackage("ar.tvplayer.tv");
-    if (li != null) startActivity(li);
-    else startActivity(new Intent(this, GuideActivity.class));
-});
+        t.setOnClickListener(v -> startActivity(new Intent(this, GuideActivity.class)));
         addToRow(svcRow, t);
     }
 
