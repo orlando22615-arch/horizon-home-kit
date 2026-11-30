@@ -155,7 +155,8 @@ public class GuideActivity extends Activity {
         loadFilters();
         build();
         handle(getIntent());
-        if (src(this).isEmpty()) { showLogin(null); return; }   // no Live TV link yet: log in on the TV
+        // no Xtream link yet (empty, or an old link to the public channels): log in on the TV first
+        if (!xtream(this)) { showLogin(null); return; }
         load();
     }
 
@@ -193,7 +194,7 @@ public class GuideActivity extends Activity {
                 .setView(box)
                 .setCancelable(false)
                 .setPositiveButton("Inloggen", (dlg, w) -> login(host.getText().toString().trim(), user.getText().toString().trim(), pass.getText().toString()))
-                .setNegativeButton("Annuleren", (dlg, w) -> { if (src(this).isEmpty()) finish(); })
+                .setNegativeButton("Annuleren", (dlg, w) -> { if (!xtream(this)) finish(); })
                 .create();
         d.show();
         (host.getText().length() == 0 ? host : pass).requestFocus();
