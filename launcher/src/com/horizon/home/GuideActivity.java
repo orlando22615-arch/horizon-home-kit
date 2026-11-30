@@ -488,8 +488,9 @@ public class GuideActivity extends Activity {
                 else c.progs = parseProgs(now.optJSONArray(c.id));
                 list.add(c);
             }
-            // guide channels first, then the rest; alphabetical inside each
-            Collections.sort(list, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
+            // Xtream: keep your provider's channel order (as in TiviMate).
+            // Public data: guide channels first, then the rest; alphabetical inside each
+            if (!xtream(this)) Collections.sort(list, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
                     : x.guide != y.guide ? (x.guide ? -1 : 1) : x.name.compareToIgnoreCase(y.name));
             for (int i = 0; i < list.size(); i++) list.get(i).num = i + 1;
             all.clear();
