@@ -942,10 +942,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hs.addView(r, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
         if (!V.isTv(this)) {
-            // car: rows stop at the same left and right edge as the map above them
-            hl.leftMargin = V.dp(EDGE);
-            hl.rightMargin = V.dp(EDGE);
-            r.setPadding(0, V.dp(6), 0, V.dp(8));
+            // car: rows run edge to edge, from the very left of the screen
+            r.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(8));
         }
         block.addView(hs, hl);
         return r;
@@ -1455,13 +1453,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         col.setPadding(0, V.dp(12), 0, V.dp(16 + (EDGE - 48) / 2));   // map up to the top; the name floats over it
 
         LinearLayout panel = U.row(this);
-        panel.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
+        panel.setPadding(0, 0, 0, 0);   // the map runs from the left to the right edge of the screen
         panel.setGravity(Gravity.CENTER_VERTICAL);
         col.addView(panel, new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
 
         // live map card
         FrameLayout mapCard = new FrameLayout(this);
-        V.round(mapCard, 18);
+        // edge to edge: no rounded corners
         liveMap = new LiveMap(this);
         mapCard.addView(liveMap, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         TextView mapLabel = V.text(this, "Google Maps", 12, 700, V.TEXT);
