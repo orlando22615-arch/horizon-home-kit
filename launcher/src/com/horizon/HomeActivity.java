@@ -1464,6 +1464,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         nl.setMargins(V.dp(12), V.dp(12), 0, 0);
         navCard.setVisibility(View.GONE);
         mapCard.addView(navCard, nl);
+        // Horizon's own destination + route (Google Maps doesn't share its route line)
+        goBtn = V.text(this, "", 14, 700, V.TEXT);
+        goBtn.setPadding(V.dp(14), V.dp(9), V.dp(16), V.dp(9));
+        goBtn.setBackground(V.shape(0xE6121A24, 18, 0x40FFFFFF));
+        goBtn.setOnClickListener(v -> navMenu());
+        FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.START);
+        gl.setMargins(V.dp(12), 0, 0, V.dp(22));
+        mapCard.addView(goBtn, gl);
+        updateGoBtn();
         navTexts.setMinimumWidth(V.dp(120));
         navTitle.setMaxWidth(V.dp(300));
         navText.setMaxWidth(V.dp(300));
@@ -1518,12 +1527,166 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         double la = Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
         double lo = Double.longBitsToDouble(prefs.getLong("wx_lon", Double.doubleToLongBits(Double.NaN)));
         liveMap.setLocation(la, lo);
+        if (hasDest()) U.MAIN.postDelayed(() -> fetchRoute(false), 1500);
     }
 
     private TextView dashTime;
     private LinearLayout navCard;
     private android.widget.ImageView navIcon;
     private TextView navTitle, navText, navSub, mapLabel;
+
+    // ------------------------------------------------------------------ own destination and route (car)
+
+    private TextView goBtn;
+    private double[] routePts;
+    private long routeAt;
+    private boolean routing;
+
+    private boolean hasDest() { return prefs.contains("dest_lat"); }
+
+    private void updateGoBtn() {
+        if (goBtn == null) return;
+        String n = prefs.getString("dest_name", "");
+        if (!hasDest()) { goBtn.setText("\u27a4  Navigeer naar\u2026"); return; }
+        String info = prefs.getString("dest_info", "");
+        goBtn.setText("\u2691  " + shortName(n) + (info.isEmpty() ? "" : "  \u00b7  " + info));
+    }
+
+    private static String shortName(String n) {
+        String[] p = n.split(",");
+        String s = p[0].trim();
+        if (p.length > 1 && s.matches("\\d+[a-zA-Z]?")) s = p[1].trim() + " " + s;   // "12, Kerkstraat" -> "Kerkstraat 12"
+        return s.length() > 28 ? s.substring(0, 27) + "\u2026" : s;
+    }
+
+    private void navMenu() {
+        if (!hasDest()) { askDestination(); return; }
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(prefs.getString("dest_name", ""))
+                .setItems(new String[] {"Navigeren in Google Maps", "Andere bestemming", "Route wissen"}, (d, w) -> {
+                    if (w == 0) startMapsNav();
+                    else if (w == 1) askDestination();
+                    else clearRoute();
+                }).show();
+    }
+
+    private void askDestination() {
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setHint("Adres, plaats of bedrijf");
+        et.setSingleLine(true);
+        et.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(V.dp(20), V.dp(8), V.dp(20), 0);
+        box.addView(et);
+        final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Navigeer naar")
+                .setView(box)
+                .setPositiveButton("Zoeken", (d, w) -> searchDestination(et.getText().toString()))
+                .setNegativeButton("Annuleren", null)
+                .create();
+        et.setOnEditorActionListener((v, id, ev) -> { dlg.dismiss(); searchDestination(et.getText().toString()); return true; });
+        dlg.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        dlg.show();
+        et.requestFocus();
+    }
+
+    private void searchDestination(final String q) {
+        if (q.trim().isEmpty()) return;
+        Toast.makeText(this, "Zoeken\u2026", Toast.LENGTH_SHORT).show();
+        final double la = lastFix != null ? lastFix.getLatitude() : Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
+        final double lo = lastFix != null ? lastFix.getLongitude() : Double.longBitsToDouble(prefs.getLong("wx_lon", Double.doubleToLongBits(Double.NaN)));
+        U.IO.execute(() -> {
+            java.util.List<RouteNav.Place> found = null;
+            try { found = RouteNav.search(q.trim(), la, lo); } catch (Throwable ignored) {}
+            final java.util.List<RouteNav.Place> res = found;
+            U.MAIN.post(() -> {
+                if (isFinishing()) return;
+                if (res == null) { Toast.makeText(this, "Zoeken lukt niet, geen internet?", Toast.LENGTH_LONG).show(); return; }
+                if (res.isEmpty()) { Toast.makeText(this, "Niets gevonden voor \u201c" + q + "\u201d", Toast.LENGTH_LONG).show(); return; }
+                String[] names = new String[res.size()];
+                for (int i = 0; i < names.length; i++) names[i] = res.get(i).name;
+                new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("Kies de bestemming")
+                        .setItems(names, (d, w) -> {
+                            RouteNav.Place p = res.get(w);
+                            prefs.edit().putString("dest_name", p.name).putString("dest_info", "")
+                                    .putLong("dest_lat", Double.doubleToLongBits(p.lat))
+                                    .putLong("dest_lon", Double.doubleToLongBits(p.lon)).apply();
+                            routePts = null;
+                            if (liveMap != null) liveMap.setRoute(null);
+                            updateGoBtn();
+                            fetchRoute(true);
+                        }).show();
+            });
+        });
+    }
+
+    /** Hands the destination to Google Maps for turn-by-turn navigation (stays in Horizon's task). */
+    private void startMapsNav() {
+        if (!hasDest()) return;
+        double la = Double.longBitsToDouble(prefs.getLong("dest_lat", 0)), lo = Double.longBitsToDouble(prefs.getLong("dest_lon", 0));
+        Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(String.format(Locale.ROOT, "google.navigation:q=%.6f,%.6f&mode=d", la, lo)));
+        i.setPackage("com.google.android.apps.maps");
+        try { Apps.task(this, i, 0); startActivity(i); }
+        catch (Throwable t) { Toast.makeText(this, "Google Maps is not installed on this device", Toast.LENGTH_LONG).show(); }
+    }
+
+    private void clearRoute() {
+        prefs.edit().remove("dest_name").remove("dest_info").remove("dest_lat").remove("dest_lon").apply();
+        routePts = null;
+        if (liveMap != null) liveMap.setRoute(null);
+        updateGoBtn();
+    }
+
+    /** Asks OSRM for the road route from where the car is now; then optionally opens Google Maps. */
+    private void fetchRoute(final boolean thenMaps) {
+        if (!hasDest() || routing) return;
+        android.location.Location from = lastFix;
+        double fa, fo;
+        if (from != null) { fa = from.getLatitude(); fo = from.getLongitude(); }
+        else {
+            fa = Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
+            fo = Double.longBitsToDouble(prefs.getLong("wx_lon", Double.doubleToLongBits(Double.NaN)));
+        }
+        if (Double.isNaN(fa)) { if (thenMaps) startMapsNav(); return; }
+        final double ta = Double.longBitsToDouble(prefs.getLong("dest_lat", 0)), to = Double.longBitsToDouble(prefs.getLong("dest_lon", 0));
+        final double sa = fa, so = fo;
+        routing = true;
+        routeAt = System.currentTimeMillis();
+        U.IO.execute(() -> {
+            RouteNav.Route r = null;
+            try { r = RouteNav.route(sa, so, ta, to); } catch (Throwable ignored) {}
+            final RouteNav.Route got = r;
+            U.MAIN.post(() -> {
+                routing = false;
+                if (!hasDest()) return;
+                if (got != null) {
+                    routePts = got.pts;
+                    if (liveMap != null) liveMap.setRoute(got.pts);
+                    int min = (int) Math.round(got.seconds / 60);
+                    String dist = got.meters >= 10000 ? Math.round(got.meters / 1000) + " km"
+                            : String.format(Locale.getDefault(), "%.1f km", got.meters / 1000);
+                    prefs.edit().putString("dest_info", dist + " \u00b7 " + (min >= 60 ? (min / 60) + " u " + (min % 60) + " min" : min + " min")).apply();
+                    updateGoBtn();
+                } else if (thenMaps) {
+                    Toast.makeText(this, "Route tekenen lukt nu niet; Google Maps navigeert wel", Toast.LENGTH_LONG).show();
+                }
+                if (thenMaps) startMapsNav();
+            });
+        });
+    }
+
+    /** On each GPS fix: arrived? off the route? (re-route at most once a minute) */
+    private void checkRoute(android.location.Location l) {
+        if (!hasDest()) return;
+        float[] d = new float[1];
+        android.location.Location.distanceBetween(l.getLatitude(), l.getLongitude(),
+                Double.longBitsToDouble(prefs.getLong("dest_lat", 0)), Double.longBitsToDouble(prefs.getLong("dest_lon", 0)), d);
+        if (d[0] < 60) { clearRoute(); Toast.makeText(this, "Bestemming bereikt", Toast.LENGTH_LONG).show(); return; }
+        long now = System.currentTimeMillis();
+        if (routing || now - routeAt < 60000) return;
+        if (routePts == null || RouteNav.distanceTo(routePts, l.getLatitude(), l.getLongitude()) > 150) fetchRoute(false);
+    }
 
     /** Shows Google Maps' next turn on the map card, or hides the card when Maps isn't navigating. */
     private void updateNav() {
@@ -1569,6 +1732,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean canWrite = checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == android.content.pm.PackageManager.PERMISSION_GRANTED;
         android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
         if (canWrite) {
+            // one tap: switch straight away
+            try {
+                if (on) Settings.Global.putString(getContentResolver(), "private_dns_mode", "opportunistic");
+                else {
+                    Settings.Global.putString(getContentResolver(), "private_dns_specifier", host);
+                    Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
+                }
+                Toast.makeText(this, on ? "Advertentieblokkering uit" : "Advertentieblokkering aan \u00b7 " + host, Toast.LENGTH_SHORT).show();
+            } catch (Throwable t) {
+                Toast.makeText(this, "Kon Privé-DNS niet wijzigen", Toast.LENGTH_LONG).show();
+            }
+            updatePrivacy();
+            return;
+        }
+        if (false) {
             b.setTitle(on ? "Advertentieblokkering uitzetten?" : "Advertentieblokkering aanzetten?")
              .setMessage(on ? "Het scherm gaat terug naar de gewone DNS. Advertenties en trackers laden weer."
                             : "DNS-verzoeken gaan versleuteld via " + host + ". Advertenties en trackers worden geblokkeerd voordat ze laden.")
@@ -1681,6 +1859,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         lastFix = l;
         if (liveMap != null) liveMap.setLocation(l);
+        checkRoute(l);
     }
 
     // ================================================================== top bar data

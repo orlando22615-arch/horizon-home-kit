@@ -61,6 +61,12 @@ final class LiveMap extends View {
     private double lat = Double.NaN, lon;
     private float bearing = Float.NaN;
     private float focusX = 0.5f;
+    private double[] route;            // lat, lon pairs of Horizon's own route, or null
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path routePath = new Path();
+
+    /** Horizon's own route to the destination (lat, lon pairs), or null to remove it. */
+    void setRoute(double[] pts) { route = pts; invalidate(); }
 
     /** Horizontal spot of the car on the map (0..1), e.g. left of an overlay on the right. */
     void setFocusX(float f) { focusX = f; invalidate(); }
@@ -152,6 +158,36 @@ final class LiveMap extends View {
                 c.drawBitmap(b, src, dst, paint);
             }
         }
+        // Horizon's route to the destination: a blue line with a dark edge, and a flag at the end
+        if (route != null && route.length >= 4) {
+            routePath.reset();
+            for (int i = 0; i + 1 < route.length; i += 2) {
+                double rx = (route[i + 1] + 180) / 360 * n;
+                double rl = Math.toRadians(route[i]);
+                double ry = (1 - Math.log(Math.tan(rl) + 1 / Math.cos(rl)) / Math.PI) / 2 * n;
+                float px = (float) (cx + (rx - wx) * tile), py = (float) (cy + (ry - wy) * tile);
+                if (i == 0) routePath.moveTo(px, py); else routePath.lineTo(px, py);
+            }
+            line.setStyle(Paint.Style.STROKE);
+            line.setStrokeCap(Paint.Cap.ROUND);
+            line.setStrokeJoin(Paint.Join.ROUND);
+            line.setStrokeWidth(V.dpf(9));
+            line.setColor(0xCC0B2A5C);
+            c.drawPath(routePath, line);
+            line.setStrokeWidth(V.dpf(5.5f));
+            line.setColor(0xFF4C9BFF);
+            c.drawPath(routePath, line);
+            int last = route.length - 2;
+            double ex = (route[last + 1] + 180) / 360 * n;
+            double el = Math.toRadians(route[last]);
+            double ey = (1 - Math.log(Math.tan(el) + 1 / Math.cos(el)) / Math.PI) / 2 * n;
+            float dx = (float) (cx + (ex - wx) * tile), dy = (float) (cy + (ey - wy) * tile);
+            line.setStyle(Paint.Style.FILL);
+            line.setColor(0xFFFFFFFF);
+            c.drawCircle(dx, dy, V.dpf(9), line);
+            line.setColor(0xFFE53935);
+            c.drawCircle(dx, dy, V.dpf(6.5f), line);
+        }
         // the car: an arrow in the accent colour when moving, a dot when standing still
         int accent = V.accent();
         mark.setStyle(Paint.Style.FILL);
@@ -210,7 +246,7 @@ final class LiveMap extends View {
                             : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.13 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.14 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {
