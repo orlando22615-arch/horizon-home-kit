@@ -282,10 +282,12 @@ final class Streaming {
             links.add("nuvio://detail/" + it.type + "/" + it.imdbId);
         }
         for (String l : links) {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(l)).setPackage(U.NUVIO);
-            if (Apps.start(c, i)) { Apps.noteLaunch(c, U.NUVIO); return true; }
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(l)).setPackage(U.nuvio(c));
+            if (Apps.start(c, i)) { Apps.noteLaunch(c, U.nuvio(c)); return true; }
         }
-        return Apps.launchPackage(c, U.NUVIO);
+        if (Apps.launchPackage(c, U.nuvio(c))) return true;
+        android.widget.Toast.makeText(c, "Nuvio is not installed on this device", android.widget.Toast.LENGTH_LONG).show();
+        return false;
     }
 
     // ---------------------------------------------------------------- http + disk cache

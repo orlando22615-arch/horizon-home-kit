@@ -44,6 +44,7 @@ public class AllAppsActivity extends Activity {
         sv.addView(list, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
         root.addView(sv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         setContentView(root);
+        V.backButton(this);
         V.fit(this, 1);
         U.IO.execute(() -> {
             final List<Apps.App> apps = Apps.load(getApplicationContext());

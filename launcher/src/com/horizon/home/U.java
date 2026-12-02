@@ -52,6 +52,27 @@ final class U {
     static final String MODE_NUVIO = "nuvio";
 
     static final String NUVIO = "com.nuvio.tv";
+    /** Nuvio for phones and tablets ("Nuvio" from NuvioMedia/NuvioMobile). Same nuvio:// links. */
+    static final String NUVIO_MOBILE = "com.nuvio.app";
+
+    /**
+     * The Nuvio app to open things in. On a car screen or tablet the mobile app comes first (it works
+     * with touch); on a TV the TV app. Falls back to whichever of the two is installed.
+     */
+    static String nuvio(android.content.Context c) {
+        String first = V.isTv(c) ? NUVIO : NUVIO_MOBILE, second = V.isTv(c) ? NUVIO_MOBILE : NUVIO;
+        if (installed(c, first)) return first;
+        return installed(c, second) ? second : first;
+    }
+
+    /** Package to launch for [pkg]: Nuvio TV is swapped for the Nuvio app on this device. */
+    static String launchPkg(android.content.Context c, String pkg) {
+        return pkg == null || NUVIO.equals(pkg) ? nuvio(c) : pkg;
+    }
+
+    private static boolean installed(android.content.Context c, String pkg) {
+        try { c.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (Throwable t) { return false; }
+    }
 
     private U() {}
 

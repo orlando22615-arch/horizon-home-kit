@@ -90,6 +90,33 @@ final class V {
         v.setFocusableInTouchMode(!touch(v.getContext()));
     }
 
+    /**
+     * Car screens and tablets often have no Back key at all. Adds a round Back button at the bottom
+     * left of the activity; it sends Back exactly like the key, so every screen handles it as before.
+     * Nothing is added on a TV. Returns the button (or null), e.g. to let it through a touch filter.
+     */
+    static View backButton(final android.app.Activity a) {
+        if (isTv(a)) return null;
+        TextView b = new TextView(a);
+        b.setText("\u2190");
+        b.setTextSize(TypedValue.COMPLEX_UNIT_PX, dpf(24));
+        b.setTextColor(0xFFFFFFFF);
+        b.setGravity(Gravity.CENTER);
+        b.setIncludeFontPadding(false);
+        b.setBackground(shape(0xD015171C, 28, 0x40FFFFFF));
+        b.setElevation(dpf(12));
+        b.setContentDescription("Back");
+        b.setOnClickListener(v -> {
+            long t = android.os.SystemClock.uptimeMillis();
+            a.dispatchKeyEvent(new android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK, 0));
+            a.dispatchKeyEvent(new android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BACK, 0));
+        });
+        android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams(dp(56), dp(56), Gravity.BOTTOM | Gravity.START);
+        p.setMargins(dp(18), 0, 0, dp(18));
+        ((ViewGroup) a.findViewById(android.R.id.content)).addView(b, p);
+        return b;
+    }
+
     static int dp(float v) { return Math.round(v * scale); }
     static float dpf(float v) { return v * scale; }
 

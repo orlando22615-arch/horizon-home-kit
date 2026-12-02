@@ -1194,7 +1194,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void openService(String key) {
         Streaming.Service s = Streaming.find(key);
-        if (!Streaming.canBrowse(this, s)) { Apps.launchPackage(this, U.NUVIO); return; }
+        if (!Streaming.canBrowse(this, s)) { Apps.launchPackage(this, U.nuvio(this)); return; }
         startActivity(new Intent(this, ServiceActivity.class).putExtra("service", key));
     }
 

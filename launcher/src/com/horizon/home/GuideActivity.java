@@ -195,6 +195,7 @@ public class GuideActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF07080B);
         setContentView(root);
+        backBtn = V.backButton(this);
 
         videoBox = new FrameLayout(this);
         videoBox.setBackgroundColor(0xFF000000);
@@ -810,8 +811,8 @@ public class GuideActivity extends Activity {
     private void openInNuvio(Ch c) {
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("nuvio://meta?type=tv&id=" + Uri.encode("nltv:" + c.cc + ":" + c.id, ":.")));
-            i.setPackage(U.NUVIO);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            i.setPackage(U.nuvio(this));
+            Apps.task(this, i, 0);
             stopVideo();
             startActivity(i);
         } catch (Exception e) {
@@ -1051,9 +1052,21 @@ public class GuideActivity extends Activity {
      * Touch screens: full-screen video has no buttons, so a tap opens the guide over the video
      * (like OK on a remote). Back (on screen or in the navigation bar) returns, as with a remote.
      */
+    private View backBtn;
+    private boolean backDown;   // this touch started on the Back button: let it through in full screen
+
+    private boolean onBackButton(android.view.MotionEvent e) {
+        if (backBtn == null) return false;
+        int[] at = new int[2];
+        backBtn.getLocationOnScreen(at);
+        float x = e.getRawX(), y = e.getRawY();
+        return x >= at[0] && x < at[0] + backBtn.getWidth() && y >= at[1] && y < at[1] + backBtn.getHeight();
+    }
+
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent e) {
-        if (mode == PLAYER && !menuOpen() && !dropOpen()) {
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) backDown = onBackButton(e);
+        if (mode == PLAYER && !menuOpen() && !dropOpen() && !backDown) {
             if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) { setMode(OVERLAY); onFocusChanged(); }
             return true;
         }

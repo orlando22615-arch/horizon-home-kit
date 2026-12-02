@@ -73,6 +73,7 @@ public class SettingsActivity extends Activity {
         sv.addView(list, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
         panel.addView(sv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         setContentView(root);
+        V.backButton(this);
         build();
     }
 
@@ -182,8 +183,8 @@ public class SettingsActivity extends Activity {
         String m = GuideActivity.src(this) + "/manifest.json";
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(m.replaceFirst("^https", "stremio")));
-            i.setPackage(U.NUVIO);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            i.setPackage(U.nuvio(this));
+            Apps.task(this, i, 0);
             startActivity(i);
         } catch (Exception e) {
             android.widget.Toast.makeText(this, "Nuvio isn't installed", android.widget.Toast.LENGTH_SHORT).show();
@@ -499,7 +500,7 @@ public class SettingsActivity extends Activity {
                             "android.permission.READ_TV_LISTINGS", Manifest.permission.READ_EXTERNAL_STORAGE}, 3);
                 } catch (Throwable ignored) {}
             } else {
-                Apps.launchPackage(this, U.NUVIO);
+                Apps.launchPackage(this, U.nuvio(this));
             }
         });
     }

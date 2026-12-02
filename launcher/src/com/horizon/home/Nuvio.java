@@ -247,10 +247,10 @@ final class Nuvio {
             }
             try {
                 Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse(it.intentUri));
-                if (it.pkg != null) v.setPackage(it.pkg);
+                if (it.pkg != null) v.setPackage(U.launchPkg(c, it.pkg));
                 if (Apps.start(c, v)) return true;
             } catch (Throwable ignored) {}
         }
-        return Apps.launchPackage(c, it != null && it.pkg != null ? it.pkg : U.NUVIO);
+        return Apps.launchPackage(c, U.launchPkg(c, it != null ? it.pkg : null));
     }
 }

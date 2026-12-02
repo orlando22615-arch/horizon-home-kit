@@ -127,6 +127,7 @@ public class ServiceActivity extends Activity {
         root.addView(status, stp);
 
         setContentView(root);
+        V.backButton(this);
         // Only the rows may draw past their edges (focus outlines); the spotlight and the rows area
         // itself stay clipped so nothing slides over the top half.
         V.unclipAll(grid);

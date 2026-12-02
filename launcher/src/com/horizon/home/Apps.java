@@ -190,11 +190,26 @@ final class Apps {
                 .putInt("count_" + pkg, p.getInt("count_" + pkg, 0) + 1).apply();
     }
 
+    /**
+     * Task flags for opening another app. On a TV (Horizon is the home screen) the app gets its own
+     * task, as before. On a car screen or tablet Horizon is an ordinary app: an app opened from it
+     * joins Horizon's task where it can, so closing that app (Back, or its own "exit?" question)
+     * returns to Horizon instead of the car's home screen. Apps that insist on their own task
+     * (launchMode singleTask) still go back to the car's home screen; that is the app's choice.
+     */
+    static void task(Context c, Intent i, int extra) {
+        if (c instanceof android.app.Activity && !V.isTv(c)) {
+            i.setFlags(i.getFlags() & ~(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+        } else {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | extra);
+        }
+    }
+
     static boolean launch(Context c, App a) {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.setComponent(a.component);
         i.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        task(c, i, Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
             c.startActivity(i);
             noteLaunch(c, a.pkg);
@@ -204,7 +219,7 @@ final class Apps {
             if (li == null) li = c.getPackageManager().getLaunchIntentForPackage(a.pkg);
             if (li != null) {
                 try {
-                    li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    task(c, li, 0);
                     c.startActivity(li);
                     noteLaunch(c, a.pkg);
                     return true;
@@ -219,7 +234,7 @@ final class Apps {
         Intent li = c.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
         if (li == null) li = c.getPackageManager().getLaunchIntentForPackage(pkg);
         if (li == null) return false;
-        li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        task(c, li, 0);
         try {
             c.startActivity(li);
             noteLaunch(c, pkg);
@@ -231,7 +246,7 @@ final class Apps {
 
     static boolean start(Context c, Intent i) {
         try {
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            task(c, i, 0);
             c.startActivity(i);
             return true;
         } catch (Throwable t) {
