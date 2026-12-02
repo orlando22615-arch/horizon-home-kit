@@ -17,7 +17,7 @@ echo "SDK: $SDK  build-tools: $BTV  platform: $JAR"
 rm -rf build && mkdir -p build/res build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res/res.zip
 "$BT/aapt2" link -I "$JAR" -A assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip \
-    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --auto-add-overlay
+    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay
 LAMBDA="$BT/core-lambda-stubs.jar"
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$JAR" -classpath "$JAR:$LAMBDA" \
     -d build/classes $(find src build/gen -name '*.java')

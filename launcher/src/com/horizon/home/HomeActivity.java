@@ -151,6 +151,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         updateNetwork();
         updatePrivacy();
         loadWeather();
+        startDashboard();
         if (NextDnsStats.configured(this)) U.IO.execute(() -> { NextDnsStats.load(getApplicationContext()); U.MAIN.post(this::updatePrivacy); });
         startBackground();
         U.MAIN.removeCallbacks(idleTick);
@@ -175,6 +176,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(memTick);
         U.MAIN.removeCallbacks(resumeWall);
         unregisterReceivers();
+        stopDashboard();
         if (ambient) exitAmbient(false);
     }
 
@@ -291,6 +293,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 "com.android.providers.tv.permission.READ_EPG_DATA", "android.permission.READ_TV_LISTINGS"}) {
             if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);
         }
+        // Car screen: GPS for the speedometer and the local temperature.
+        if (!V.isTv(this) && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            need.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            need.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
         if (!need.isEmpty()) try { requestPermissions(need.toArray(new String[0]), 7); } catch (Throwable ignored) {}
     }
 
@@ -298,6 +305,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         super.onRequestPermissionsResult(code, perms, results);
         if (player != null) { player.stop(); configurePlayer(); if (started) player.start(true); }
         loadNuvio();
+        if (started) startDashboard();
     }
 
     // ================================================================== build
@@ -339,6 +347,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui = new FrameLayout(this);
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         buildTopBar();
+        if (!V.isTv(this)) buildDashboard();
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -1292,6 +1301,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     weatherIcon.setType(code >= 51 ? Icon.RAIN : code >= 2 ? Icon.CLOUD : day ? Icon.SUN : Icon.MOON);
                     weatherIcon.setVisibility(View.VISIBLE);
                     weatherText.setText(temp + "°");
+                    if (dashTemp != null) dashTemp.setText("Buiten " + temp + " °C");
                 });
             } catch (Throwable ignored) {}
         });
@@ -1338,11 +1348,110 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (getCurrentFocus() == null) focusDefault();
     }
 
+    // ================================================================== car dashboard
+    //
+    // Only on a car screen (no Android TV): a large speedometer from GPS, the date and the outside
+    // temperature, at the top right. Stays visible in ambient mode. Time and temperature also stay in the top bar. The weather uses
+    // the GPS position (instead of the IP address) and is refreshed every 15 minutes.
+
+    private TextView dashSpeed, dashDate, dashTemp;
+    private android.location.LocationManager gps;
+    private android.location.Location lastFix;
+    private long lastFixAt;
+    private boolean gpsOn;
+
+    private void buildDashboard() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.END);
+        LinearLayout speedRow = U.row(this);
+        speedRow.setGravity(Gravity.BOTTOM);
+        dashSpeed = V.text(this, "–", 64, 800, V.TEXT);
+        dashSpeed.setIncludeFontPadding(false);
+        speedRow.addView(dashSpeed);
+        speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
+        box.addView(speedRow);
+        dashDate = V.text(this, "", 15, 600, U.alpha(V.TEXT, 0.85f));
+        box.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        dashTemp = V.text(this, "", 15, 600, U.alpha(V.TEXT, 0.85f));
+        box.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
+        p.setMargins(0, V.dp(26 + (EDGE - 48) / 2 + 48), V.dp(EDGE), 0);
+        root.addView(box, p);   // on root, not ui: stays visible in ambient mode
+        updateClock();
+    }
+
+    private final android.location.LocationListener gpsListener = new android.location.LocationListener() {
+        @Override public void onLocationChanged(android.location.Location l) { onFix(l); }
+        @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+        @Override public void onProviderEnabled(String provider) {}
+        @Override public void onProviderDisabled(String provider) { if (dashSpeed != null) dashSpeed.setText("–"); }
+    };
+
+    /** No fix for 10 seconds (tunnel, garage): show a dash instead of an old speed. */
+    private final Runnable gpsWatch = new Runnable() {
+        @Override public void run() {
+            if (dashSpeed != null && System.currentTimeMillis() - lastFixAt > 10000) dashSpeed.setText("–");
+            U.MAIN.postDelayed(this, 5000);
+        }
+    };
+
+    private final Runnable weatherTick = new Runnable() {
+        @Override public void run() { loadWeather(); U.MAIN.postDelayed(this, 15 * 60000L); }
+    };
+
+    private void startDashboard() {
+        if (dashSpeed == null) return;
+        U.MAIN.removeCallbacks(weatherTick);
+        U.MAIN.postDelayed(weatherTick, 15 * 60000L);
+        U.MAIN.removeCallbacks(gpsWatch);
+        U.MAIN.postDelayed(gpsWatch, 5000);
+        if (gpsOn || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            gps = getSystemService(android.location.LocationManager.class);
+            gps.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, 1000, 0, gpsListener, android.os.Looper.getMainLooper());
+            gpsOn = true;
+        } catch (Throwable ignored) {}
+    }
+
+    private void stopDashboard() {
+        U.MAIN.removeCallbacks(weatherTick);
+        U.MAIN.removeCallbacks(gpsWatch);
+        if (gpsOn && gps != null) try { gps.removeUpdates(gpsListener); } catch (Throwable ignored) {}
+        gpsOn = false;
+    }
+
+    private void onFix(android.location.Location l) {
+        float mps;
+        if (l.hasSpeed()) mps = l.getSpeed();
+        else if (lastFix != null && l.getTime() > lastFix.getTime()) mps = l.distanceTo(lastFix) / ((l.getTime() - lastFix.getTime()) / 1000f);
+        else mps = 0;
+        int kmh = Math.round(mps * 3.6f);
+        if (kmh < 3) kmh = 0;   // GPS jitter while standing still
+        dashSpeed.setText(String.valueOf(kmh));
+        lastFixAt = System.currentTimeMillis();
+        // Weather for where the car is: when it is more than 10 km from the saved place, save and reload.
+        double lat = Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
+        double lon = Double.longBitsToDouble(prefs.getLong("wx_lon", Double.doubleToLongBits(Double.NaN)));
+        float[] d = new float[1];
+        if (!Double.isNaN(lat)) android.location.Location.distanceBetween(lat, lon, l.getLatitude(), l.getLongitude(), d);
+        if (Double.isNaN(lat) || d[0] > 10000) {
+            prefs.edit().putLong("wx_lat", Double.doubleToLongBits(l.getLatitude()))
+                    .putLong("wx_lon", Double.doubleToLongBits(l.getLongitude())).apply();
+            loadWeather();
+        }
+        lastFix = l;
+    }
+
     // ================================================================== top bar data
 
     private void updateClock() {
         if (clock == null) return;
         clock.setText(DateFormat.getTimeFormat(this).format(new Date()));
+        if (dashDate != null) {
+            String d = new java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"), Locale.getDefault()).format(new Date());
+            dashDate.setText(d.isEmpty() ? d : Character.toUpperCase(d.charAt(0)) + d.substring(1));
+        }
     }
 
     private boolean nextDnsOn() {
