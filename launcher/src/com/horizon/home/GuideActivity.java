@@ -1,6 +1,7 @@
 package com.horizon.home;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -16,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.Log;
@@ -24,6 +26,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -62,7 +65,7 @@ public class GuideActivity extends Activity {
     static final Map<String, String> SOURCES = new LinkedHashMap<>();
     static {
         String[] l = {"samsung","Samsung TV Plus","pluto","Pluto TV","roku","Roku Channel","freetv","Free-TV",
-                "validated","Validated list","online","Health-checked list","iptv","iptv-org"};
+                "validated","Validated list","online","Health-checked list","iptv","iptv-org","xtream","Xtream"};
         for (int i = 0; i < l.length; i += 2) SOURCES.put(l[i], l[i + 1]);
     }
     /** Your Live TV addon link (set during setup); empty until then. */
@@ -70,6 +73,9 @@ public class GuideActivity extends Activity {
     static final String RAW = "https://raw.githubusercontent.com/orlando22615-arch/nuvio-livetv/data/";
 
     static String src(Context c) { return U.prefs(c).getString(P_SRC, DEFAULT_SRC); }
+    /** True when this TV has its own Xtream login (the guide then talks to the provider directly). */
+    static boolean xtream(Context c) { return Xt.from(c) != null; }
+    String raw() { return RAW; }
 
     // ------------------------------------------------------------------ data
 
@@ -141,12 +147,115 @@ public class GuideActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = U.prefs(this);
         favs = new HashSet<>(prefs.getStringSet(P_FAV, new HashSet<>()));
-        country = prefs.getString(P_CC, "in");
+        country = xtream(this) ? "x" : prefs.getString(P_CC, "in");
         srcF = prefs.getString(P_SRC_F, "working");
         loadFilters();
         build();
         handle(getIntent());
+        // no Xtream link yet (empty, or an old link to the public channels): log in on the TV first
+        if (!xtream(this)) { showLogin(null); return; }
         load();
+    }
+
+    // ------------------------------------------------------------------ Xtream login on the TV
+
+    private EditText loginField(LinearLayout box, String label, String value, boolean secret) {
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextColor(0xB3FFFFFF);
+        l.setTextSize(13);
+        box.addView(l, lp(-1, -2, 0, 10, 0, 2));
+        EditText e = new EditText(this);
+        e.setSingleLine(true);
+        e.setText(value);
+        e.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        box.addView(e, new LinearLayout.LayoutParams(-1, -2));
+        return e;
+    }
+
+    /** Asks for the Xtream server, username and password, and makes this TV's own Live TV link. */
+    private void showLogin(String error) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(V.dp(24), V.dp(8), V.dp(24), 0);
+        TextView info = new TextView(this);
+        info.setText(error != null ? error : "Vul de gegevens van je Xtream-abonnement in. Ze worden versleuteld en alleen op deze tv bewaard.");
+        info.setTextColor(error != null ? 0xFFF87171 : 0xCCFFFFFF);
+        box.addView(info);
+        final EditText host = loginField(box, "Serveradres (bijv. http://voorbeeld.tv:8080)", prefs.getString("xt_host", ""), false);
+        final EditText user = loginField(box, "Gebruikersnaam", prefs.getString("xt_user", ""), false);
+        final EditText pass = loginField(box, "Wachtwoord", "", true);
+        AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Live TV instellen")
+                .setView(box)
+                .setCancelable(false)
+                .setPositiveButton("Inloggen", (dlg, w) -> login(host.getText().toString().trim(), user.getText().toString().trim(), pass.getText().toString()))
+                .setNegativeButton("Annuleren", (dlg, w) -> { if (!xtream(this)) finish(); })
+                .create();
+        d.show();
+        (host.getText().length() == 0 ? host : pass).requestFocus();
+    }
+
+    private void login(final String host, final String user, final String pass) {
+        if (host.isEmpty() || user.isEmpty() || pass.isEmpty()) { showLogin("Vul alle drie de velden in."); return; }
+        prefs.edit().putString(Xt.P_HOST, Xt.cleanHost(host)).putString(Xt.P_USER, user).apply();
+        Toast.makeText(this, "Bezig met inloggen…", Toast.LENGTH_SHORT).show();
+        U.IO.execute(() -> {
+            String err;
+            try {
+                Xt probe = new Xt(host, user, pass, null, "m3u8");
+                JSONObject info = probe.check();
+                final String fmt = Xt.pickFormat(info);
+                final JSONArray cats = probe.categoriesWithCounts();
+                U.MAIN.post(() -> pickCategories(host, user, pass, fmt, cats));
+                return;
+            } catch (Exception e) {
+                Log.w(TAG, "login", e);
+                err = e.getMessage() != null ? e.getMessage() : "Inloggen mislukt.";
+            }
+            final String msg = err;
+            U.MAIN.post(() -> showLogin(msg));
+        });
+    }
+
+    /** Dutch groups ("NL", "NL |", "Nederland", "Netherlands") are ticked by default, except SD groups. */
+    private static boolean dutch(String name) {
+        return name.matches("(?i)^\\W*(nl|nld|nederland|netherlands|holland)\\b.*") || name.matches("(?i).*\\b(nl|nederland|netherlands)\\W*$");
+    }
+
+    private void pickCategories(final String host, final String user, final String pass, final String fmt, JSONArray cats) {
+        final int n = cats != null ? cats.length() : 0;
+        if (n == 0) { saveLogin(host, user, pass, fmt, new HashSet<>()); return; }
+        final String[] ids = new String[n], labels = new String[n];
+        final boolean[] on = new boolean[n];
+        Set<String> had = prefs.getStringSet(Xt.P_CATS, new HashSet<>());
+        for (int i = 0; i < n; i++) {
+            JSONObject c = cats.optJSONObject(i);
+            ids[i] = c.optString("id");
+            String name = c.optString("name");
+            labels[i] = name + "  (" + c.optInt("n") + ")";
+            on[i] = had.isEmpty() ? dutch(name) && !name.matches("(?i).*\\bSD\\b.*")   // Dutch groups, but not the SD ones
+                    : had.contains(ids[i]);
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Kies je categorieën (niets = alles)")
+                .setMultiChoiceItems(labels, on, (dlg, i, checked) -> on[i] = checked)
+                .setCancelable(false)
+                .setPositiveButton("Opslaan", (dlg, w) -> {
+                    Set<String> sel = new HashSet<>();
+                    for (int i = 0; i < n; i++) if (on[i]) sel.add(ids[i]);
+                    saveLogin(host, user, pass, fmt, sel);
+                })
+                .setNegativeButton("Terug", (dlg, w) -> showLogin(null))
+                .show();
+    }
+
+    private void saveLogin(String host, String user, String pass, String fmt, Set<String> cats) {
+        new Xt(host, user, pass, cats, fmt).save(this);
+        prefs.edit().putString(P_CC, "x").putString(P_CAT + "_x", "all").apply();
+        for (String f : new String[] {"c_x", "now_x"}) cacheFile(f).delete();
+        recreate();
     }
 
     @Override
@@ -236,6 +345,11 @@ public class GuideActivity extends Activity {
         chipBar.addView(chipLang, lp(-2, -2, 8, 0, 0, 0));
         chipSrc = chip();
         chipBar.addView(chipSrc, lp(-2, -2, 8, 0, 0, 0));
+        if (xtream(this)) {
+            // your own Xtream list: only the category filter makes sense
+            chipCc.setVisibility(View.GONE); chipLang.setVisibility(View.GONE); chipSrc.setVisibility(View.GONE);
+            ((LinearLayout.LayoutParams) chipCat.getLayoutParams()).leftMargin = V.dp(16);
+        }
         chipCount = V.text(this, "", 11, 600, 0x80FFFFFF);
         chipBar.addView(chipCount, lp(-2, -2, 14, 0, 0, 0));
         chipBar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
@@ -417,8 +531,15 @@ public class GuideActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             try {
-                final String c2 = Http.get(RAW + "c/" + cc + ".json");
-                final String n2 = Http.get(RAW + "now/" + cc + ".json");
+                final Xt xt = Xt.from(this);
+                final String c2 = xt != null ? xt.channelsJson() : Http.get(raw() + "c/" + cc + ".json");
+                if (xt != null) {
+                    // show the channels first, then fill in what's on now
+                    write(fc, c2);
+                    final String nOld = fn.exists() ? new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8) : null;
+                    U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, nOld); });
+                }
+                final String n2 = xt != null ? xt.nowJson(c2, 80) : Http.get(raw() + "now/" + cc + ".json");
                 write(fc, c2); write(fn, n2);
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, n2); });
             } catch (Exception e) {
@@ -427,7 +548,8 @@ public class GuideActivity extends Activity {
             }
             if (countries.isEmpty()) {
                 try {
-                    JSONObject o = new JSONObject(Http.get(RAW + "countries.json"));
+                    Xt xt = Xt.from(this);
+                    JSONObject o = new JSONObject(xt != null ? xt.countriesJson(new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8)) : Http.get(raw() + "countries.json"));
                     final Map<String, String[]> m = new LinkedHashMap<>();
                     List<String> keys = new ArrayList<>();
                     for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
@@ -441,7 +563,8 @@ public class GuideActivity extends Activity {
             }
             if (catNames.isEmpty()) {
                 try {
-                    JSONObject cats = new JSONObject(Http.get(RAW + "categories.json"));
+                    Xt xt = Xt.from(this);
+                    JSONObject cats = new JSONObject(xt != null ? xt.categoriesJson() : Http.get(raw() + "categories.json"));
                     final Map<String, String> m = new HashMap<>();
                     for (java.util.Iterator<String> it = cats.keys(); it.hasNext(); ) { String k = it.next(); m.put(k, cats.optString(k)); }
                     U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
@@ -485,8 +608,9 @@ public class GuideActivity extends Activity {
                 else c.progs = parseProgs(now.optJSONArray(c.id));
                 list.add(c);
             }
-            // guide channels first, then the rest; alphabetical inside each
-            Collections.sort(list, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
+            // Xtream: keep your provider's channel order (as in TiviMate).
+            // Public data: guide channels first, then the rest; alphabetical inside each
+            if (!xtream(this)) Collections.sort(list, (x, y) -> x.works != y.works ? (x.works ? -1 : 1)
                     : x.guide != y.guide ? (x.guide ? -1 : 1) : x.name.compareToIgnoreCase(y.name));
             for (int i = 0; i < list.size(); i++) list.get(i).num = i + 1;
             all.clear();
@@ -768,7 +892,7 @@ public class GuideActivity extends Activity {
 
     private void focusChips() {
         if (mode != GRID) setMode(GRID);
-        chipCc.requestFocus();
+        (xtream(this) ? chipCat : chipCc).requestFocus();
     }
 
     private void focusGrid() { root.requestFocus(); }
@@ -789,7 +913,8 @@ public class GuideActivity extends Activity {
         menuItem("▶  Watch full screen", () -> watch(c));
         menuItem("◆  Open in Nuvio", () -> openInNuvio(c));
         menuItem("☰  Category", () -> { focusChips(); openDrop(chipCat); });
-        menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        if (xtream(this)) menuItem("⚙  Account en categorieën wijzigen", () -> showLogin(null));
+        if (!xtream(this)) menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("⇄  Try another link (" + c.streams.length() + ")", () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
@@ -975,10 +1100,11 @@ public class GuideActivity extends Activity {
     private void loadFullForFocus() {
         final Ch c = grid.sel();
         if (c == null || c.full || !c.guide) return;
-        final String url = RAW + "g/" + c.cc + "/" + enc(c.id) + ".json";
+        final String url = raw() + "g/" + c.cc + "/" + enc(c.id) + ".json";
+        final Xt xt = Xt.from(this);
         U.IO.execute(() -> {
             try {
-                final List<Prog> l = parseProgs(new JSONArray(Http.get(url)));
+                final List<Prog> l = parseProgs(new JSONArray(xt != null ? xt.guideJson(c.id) : Http.get(url)));
                 U.MAIN.post(() -> { if (!l.isEmpty()) { c.progs = l; } c.full = true; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
             } catch (Exception e) { U.MAIN.post(() -> c.full = true); }
         });
