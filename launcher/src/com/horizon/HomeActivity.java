@@ -155,6 +155,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         startDashboard();
         if (navCard != null) { MapsNav.listen(this::updateNav); updateNav(); }
         if (fmBox != null) { MapsNav.listenFm(this::updateFm); updateFm(); autoStartFm(); }
+        startCompassSensor();
         if (NextDnsStats.configured(this)) U.IO.execute(() -> { NextDnsStats.load(getApplicationContext()); U.MAIN.post(this::updatePrivacy); });
         startBackground();
         U.MAIN.removeCallbacks(idleTick);
@@ -182,6 +183,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stopDashboard();
         MapsNav.listen(null);
         MapsNav.listenFm(null);
+        stopCompassSensor();
         if (ambient) exitAmbient(false);
     }
 
@@ -1491,7 +1493,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             prefs.edit().putBoolean("map_heading", on).apply();
             liveMap.setHeadingUp(on);
             updateCompass();
-            Toast.makeText(this, on ? "Rijrichting boven" : "Noorden boven", Toast.LENGTH_SHORT).show();
+            startCompassSensor();
+            Toast.makeText(this, on ? (hasCompassSensor() ? "Rijrichting boven" : "Rijrichting boven \u00b7 de kaart draait mee zodra je rijdt")
+                    : "Noorden boven", Toast.LENGTH_LONG).show();
         });
         // top right, like Google Maps
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(V.dp(48), V.dp(48), Gravity.TOP | Gravity.END);
@@ -1525,6 +1529,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         speedRow.setGravity(Gravity.BOTTOM);
         dashSpeed = V.text(this, "\u2013", 62, 800, V.TEXT);
         dashSpeed.setIncludeFontPadding(false);
+        buildFm(speedRow);
         speedRow.addView(dashSpeed);
         speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
         dash.addView(speedRow);
@@ -1535,7 +1540,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
         dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
-        buildFm(dash);
         shadow(dash);
         mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
         compass.bringToFront();   // above the dashboard layer
@@ -1569,11 +1573,60 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private TextView compass;
 
+    private android.hardware.SensorEventListener compassListener;
+    private final float[] rotM = new float[9], rotR = new float[9], orient = new float[3];
+    private float sensorDeg = Float.NaN;
+
+    private boolean hasCompassSensor() {
+        android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        return sm != null && sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR) != null;
+    }
+
+    /** Heading-up while standing still: use the compass sensor when the screen has one. */
+    private void startCompassSensor() {
+        stopCompassSensor();
+        if (liveMap == null || !liveMap.headingUp() || !started) return;
+        final android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        android.hardware.Sensor rv = sm == null ? null : sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR);
+        if (rv == null) return;
+        compassListener = new android.hardware.SensorEventListener() {
+            @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+                android.hardware.SensorManager.getRotationMatrixFromVector(rotM, e.values);
+                int r = getWindowManager().getDefaultDisplay().getRotation();
+                int ax = android.hardware.SensorManager.AXIS_X, ay = android.hardware.SensorManager.AXIS_Y;
+                if (r == android.view.Surface.ROTATION_90) { ax = android.hardware.SensorManager.AXIS_Y; ay = android.hardware.SensorManager.AXIS_MINUS_X; }
+                else if (r == android.view.Surface.ROTATION_180) { ax = android.hardware.SensorManager.AXIS_MINUS_X; ay = android.hardware.SensorManager.AXIS_MINUS_Y; }
+                else if (r == android.view.Surface.ROTATION_270) { ax = android.hardware.SensorManager.AXIS_MINUS_Y; ay = android.hardware.SensorManager.AXIS_X; }
+                android.hardware.SensorManager.remapCoordinateSystem(rotM, ax, ay, rotR);
+                android.hardware.SensorManager.getOrientation(rotR, orient);
+                float deg = (float) ((Math.toDegrees(orient[0]) + 360) % 360);
+                if (Float.isNaN(sensorDeg)) sensorDeg = deg;
+                else {
+                    float d = ((deg - sensorDeg) % 360 + 540) % 360 - 180;
+                    if (Math.abs(d) < 2f) return;   // ignore jitter
+                    sensorDeg = (sensorDeg + d * 0.3f + 360) % 360;
+                }
+                if (liveMap != null) liveMap.setSensorHeading(sensorDeg);
+            }
+            @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
+        };
+        sm.registerListener(compassListener, rv, android.hardware.SensorManager.SENSOR_DELAY_UI);
+    }
+
+    private void stopCompassSensor() {
+        if (compassListener == null) return;
+        android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm != null) sm.unregisterListener(compassListener);
+        compassListener = null;
+        sensorDeg = Float.NaN;
+        if (liveMap != null) liveMap.setSensorHeading(Float.NaN);
+    }
+
     private void updateCompass() {
         if (compass == null) return;
         boolean up = liveMap != null && liveMap.headingUp();
         // filled circle when the map turns with the car, outline when north is up
-        compass.setBackground(V.shape(up ? 0xF0121A24 : 0xD9121A24, 24, up ? V.accent() : 0x66FFFFFF));
+        compass.setBackground(V.shape(up ? V.accent() : 0xD9121A24, 24, up ? 0xFFFFFFFF : 0x66FFFFFF));
         compass.setRotation(liveMap == null ? 0 : liveMap.rotation());
     }
 
@@ -1600,8 +1653,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** A small Flitsmeister layer under the temperature: running or not, the latest alert, its own buttons. */
-    private void buildFm(LinearLayout dash) {
-        if (fmPkg() == null) return;
+    private void buildFm(LinearLayout dash) {   // dash: the row with the speed
         fmBox = U.col(this);
         fmBox.setGravity(Gravity.END);
         fmStatus = V.text(this, "", 13, 700, U.alpha(V.TEXT, 0.85f));
@@ -1610,14 +1662,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         fmAlert = V.text(this, "", 15, 800, 0xFFFF6B5E);
         fmAlert.setGravity(Gravity.END);
         fmAlert.setMaxLines(2);
-        fmAlert.setMaxWidth(V.dp(260));
+        fmAlert.setMaxWidth(V.dp(220));
         fmAlert.setEllipsize(android.text.TextUtils.TruncateAt.END);
         fmBox.addView(fmAlert, lp(U.WRAP, U.WRAP, 0, 3, 0, 0));
         fmButtons = U.row(this);
         fmButtons.setGravity(Gravity.END);
         fmBox.addView(fmButtons, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         fmBox.setOnClickListener(v -> openFm());
-        dash.addView(fmBox, lp(U.WRAP, U.WRAP, 0, 16, 0, 0));
+        // next to the speed, centred on the big number
+        LinearLayout.LayoutParams fl = lp(U.WRAP, U.WRAP, 0, 0, 18, 0);
+        fl.gravity = Gravity.CENTER_VERTICAL;
+        dash.addView(fmBox, fl);
+        fmBox.setVisibility(View.GONE);
         U.MAIN.postDelayed(fmTick, 30000);
     }
 
@@ -1636,6 +1692,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void updateFm() {
         if (fmBox == null) return;
+        fmBox.setVisibility(fmPkg() == null ? View.GONE : View.VISIBLE);
         MapsNav.Fm f = MapsNav.fm();
         boolean know = MapsNav.allowed(this);
         if (!know) fmStatus.setText("\u25cf Flitsmeister \u00b7 tik om te openen");

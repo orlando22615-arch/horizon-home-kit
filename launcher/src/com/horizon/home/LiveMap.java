@@ -63,6 +63,14 @@ final class LiveMap extends View {
     private float focusX = 0.5f;
     private boolean headingUp;          // map turns with the car (like Google Maps' compass mode)
     private float rot;                  // current map rotation in degrees (smoothed)
+    private float sensorHeading = Float.NaN;   // compass sensor, used while standing still
+    private boolean moving;
+
+    /** Heading from the device's compass sensor (degrees from north), or NaN when there is none. */
+    void setSensorHeading(float deg) {
+        sensorHeading = deg;
+        if (headingUp && !moving) invalidate();
+    }
 
     /** true: driving direction at the top, the map turns; false: north at the top. */
     void setHeadingUp(boolean on) { headingUp = on; invalidate(); }
@@ -121,7 +129,8 @@ final class LiveMap extends View {
     void setLocation(Location l) {
         lat = l.getLatitude();
         lon = l.getLongitude();
-        bearing = l.hasBearing() && l.hasSpeed() && l.getSpeed() > 1.5f ? l.getBearing() : bearing;
+        moving = l.hasSpeed() && l.getSpeed() > 1.5f;
+        bearing = l.hasBearing() && moving ? l.getBearing() : bearing;
         invalidate();
     }
 
@@ -150,7 +159,8 @@ final class LiveMap extends View {
         // the car sits a little below the centre, so more of the road ahead is visible
         float cx = w * focusX, cy = h * 0.62f;
         // heading-up: turn the map so the driving direction points up; ease towards the target angle
-        float target = headingUp && !Float.isNaN(bearing) ? -bearing : 0f;
+        float head = !moving && !Float.isNaN(sensorHeading) ? sensorHeading : bearing;
+        float target = headingUp && !Float.isNaN(head) ? -head : 0f;
         float diff = ((target - rot) % 360 + 540) % 360 - 180;
         if (Math.abs(diff) > 0.3f) { rot += diff * 0.25f; postInvalidateOnAnimation(); } else rot = target;
         rot = ((rot % 360) + 360) % 360;
@@ -274,7 +284,7 @@ final class LiveMap extends View {
                             : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.15 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.16 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {
