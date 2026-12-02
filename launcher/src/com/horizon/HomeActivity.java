@@ -409,16 +409,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menu.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         LinearLayout left = U.row(this);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
-        if (!V.isTv(this)) {
-            // Car screen: one tap back to navigation.
-            LinearLayout maps = V.pill(this, 34, 14, 14);
-            TextView mapsText = V.text(this, "Maps", 14, 700, V.TEXT);
-            maps.addView(mapsText);
-            V.tint(maps, V.TEXT);
-            maps.setContentDescription("Google Maps");
-            maps.setOnClickListener(v -> openMaps());
-            left.addView(maps, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
-        }
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
@@ -1437,13 +1427,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mapCard.setFocusable(true);
         mapCard.setContentDescription("Google Maps");
         mapCard.setOnClickListener(v -> openMaps());
-        panel.addView(mapCard, new LinearLayout.LayoutParams(0, U.MATCH, 1.55f));
+        liveMap.setFocusX(0.36f);   // keep the car left of the dashboard overlay
+        panel.addView(mapCard, new LinearLayout.LayoutParams(0, U.MATCH, 1f));
 
-        // dashboard card
+        // dashboard as a transparent layer over the right side of the map, on a soft dark fade
+        View scrim = new View(this);
+        scrim.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[] {0x000E1116, 0x990E1116, 0xD90E1116}));
+        mapCard.addView(scrim, new FrameLayout.LayoutParams(V.dp(340), U.MATCH, Gravity.END));
         LinearLayout dash = new LinearLayout(this);
         dash.setOrientation(LinearLayout.VERTICAL);
-        dash.setGravity(Gravity.CENTER_VERTICAL);
-        dash.setPadding(V.dp(22), V.dp(14), V.dp(22), V.dp(14));
+        dash.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        dash.setPadding(V.dp(22), V.dp(14), V.dp(26), V.dp(14));
         // no card: transparent, no border, straight on the background
         LinearLayout speedRow = U.row(this);
         speedRow.setGravity(Gravity.BOTTOM);
@@ -1459,9 +1455,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
         dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(0, U.MATCH, 1f);
-        dl.leftMargin = V.dp(14);
-        panel.addView(dash, dl);
+        shadow(dash);
+        mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
 
         col.addView(space(14));
         buildHero(col);
@@ -1483,6 +1478,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextView dashTime;
+
+    /** Soft shadow under every text in the group, so it stays readable over the map. */
+    private static void shadow(View v) {
+        if (v instanceof TextView) ((TextView) v).setShadowLayer(V.dpf(6), 0, V.dpf(1), 0xCC000000);
+        else if (v instanceof android.view.ViewGroup)
+            for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) shadow(((android.view.ViewGroup) v).getChildAt(i));
+    }
 
     private final android.location.LocationListener gpsListener = new android.location.LocationListener() {
         @Override public void onLocationChanged(android.location.Location l) { onFix(l); }

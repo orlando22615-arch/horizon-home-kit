@@ -12,7 +12,17 @@ import android.location.Location;
 import android.util.LruCache;
 import android.view.View;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashSet;
@@ -34,6 +44,11 @@ final class LiveMap extends View {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
     private final Set<String> loading = new HashSet<>();
+    private final Map<String, Long> failed = new HashMap<>();
+    // own small pool so map tiles don't queue behind artwork and weather downloads
+    private static final ExecutorService NET = Executors.newFixedThreadPool(6);
+    private static final long DISK_TTL = 30L * 24 * 3600 * 1000;
+    private final File dir;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -41,9 +56,15 @@ final class LiveMap extends View {
     private final RectF dst = new RectF();
     private double lat = Double.NaN, lon;
     private float bearing = Float.NaN;
+    private float focusX = 0.5f;
+
+    /** Horizontal spot of the car on the map (0..1), e.g. left of an overlay on the right. */
+    void setFocusX(float f) { focusX = f; invalidate(); }
 
     LiveMap(Context c) {
         super(c);
+        dir = new File(c.getCacheDir(), "maptiles/" + ZOOM);
+        dir.mkdirs();
         // Night style: invert the light OSM map, then shift it towards dark blue-grey.
         android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(new float[] {
                 -0.85f, 0, 0, 0, 225,
@@ -81,7 +102,7 @@ final class LiveMap extends View {
         if (Double.isNaN(lat)) {
             text.setTextAlign(Paint.Align.CENTER);
             text.setTextSize(V.dpf(12));
-            c.drawText("Wachten op GPS…", w / 2f, h / 2f, text);
+            c.drawText("Wachten op GPS…", w * focusX, h / 2f, text);
             text.setTextSize(V.dpf(8));
             return;
         }
@@ -91,18 +112,25 @@ final class LiveMap extends View {
         double latR = Math.toRadians(lat);
         double wy = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n;
         // the car sits a little below the centre, so more of the road ahead is visible
-        float cx = w / 2f, cy = h * 0.62f;
+        float cx = w * focusX, cy = h * 0.62f;
         int x0 = (int) Math.floor(wx - cx / tile), x1 = (int) Math.floor(wx + (w - cx) / tile);
         int y0 = (int) Math.floor(wy - cy / tile), y1 = (int) Math.floor(wy + (h - cy) / tile);
-        for (int ty = y0; ty <= y1; ty++) {
-            for (int tx = x0; tx <= x1; tx++) {
-                Bitmap b = tile(tx, ty);
-                float left = (float) (cx + (tx - wx) * tile), top = (float) (cy + (ty - wy) * tile);
-                if (b != null) {
-                    src.set(0, 0, b.getWidth(), b.getHeight());
-                    dst.set(left, top, left + tile + 1, top + tile + 1);
-                    c.drawBitmap(b, src, dst, paint);
-                }
+        // request the tiles nearest the car first, then one ring around the screen (prefetch)
+        final double fx = wx, fy = wy;
+        List<int[]> order = new ArrayList<>();
+        for (int ty = y0 - 1; ty <= y1 + 1; ty++)
+            for (int tx = x0 - 1; tx <= x1 + 1; tx++) order.add(new int[] {tx, ty});
+        Collections.sort(order, (a, b) -> Double.compare(
+                Math.hypot(a[0] + 0.5 - fx, a[1] + 0.5 - fy), Math.hypot(b[0] + 0.5 - fx, b[1] + 0.5 - fy)));
+        for (int[] t : order) {
+            int tx = t[0], ty = t[1];
+            Bitmap b = tile(tx, ty);
+            if (tx < x0 || tx > x1 || ty < y0 || ty > y1) continue;   // prefetch only
+            float left = (float) (cx + (tx - wx) * tile), top = (float) (cy + (ty - wy) * tile);
+            if (b != null) {
+                src.set(0, 0, b.getWidth(), b.getHeight());
+                dst.set(left, top, left + tile + 1, top + tile + 1);
+                c.drawBitmap(b, src, dst, paint);
             }
         }
         // the car: an arrow in the accent colour when moving, a dot when standing still
@@ -134,8 +162,8 @@ final class LiveMap extends View {
             c.drawPath(a, mark);
             c.restore();
         }
-        text.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("© OpenStreetMap-bijdragers", w - V.dpf(8), h - V.dpf(6), text);
+        text.setTextAlign(Paint.Align.LEFT);
+        c.drawText("© OpenStreetMap-bijdragers", V.dpf(10), h - V.dpf(6), text);
     }
 
     private Bitmap tile(final int x, final int y) {
@@ -144,22 +172,46 @@ final class LiveMap extends View {
         final int xx = ((x % max) + max) % max;
         final String key = xx + "/" + y;
         Bitmap b = cache.get(key);
-        if (b != null || loading.contains(key) || loading.size() > 8) return b;
+        if (b != null || loading.contains(key) || loading.size() > 30) return b;
+        Long f = failed.get(key);
+        if (f != null && System.currentTimeMillis() - f < 4000) {
+            postInvalidateDelayed(4000);   // try again shortly
+            return null;
+        }
         loading.add(key);
-        U.IO.execute(() -> {
+        final File file = new File(dir, xx + "_" + y + ".png");
+        NET.execute(() -> {
             Bitmap got = null;
-            try {
-                HttpURLConnection con = (HttpURLConnection) new URL(String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
-                con.setConnectTimeout(8000);
-                con.setReadTimeout(10000);
-                con.setRequestProperty("User-Agent", "HorizonHome-car/3.10 (personal Android launcher)");
-                if (con.getResponseCode() == 200) try (InputStream in = con.getInputStream()) { got = BitmapFactory.decodeStream(in); }
-                con.disconnect();
-            } catch (Throwable ignored) {}
+            boolean fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < DISK_TTL;
+            if (file.exists()) got = BitmapFactory.decodeFile(file.getPath());
+            if (got == null || !fresh) {
+                try {
+                    HttpURLConnection con = (HttpURLConnection) new URL(String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
+                    con.setConnectTimeout(6000);
+                    con.setReadTimeout(8000);
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.11 (personal Android launcher)");
+                    if (con.getResponseCode() == 200) {
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                        try (InputStream in = con.getInputStream()) {
+                            byte[] buf = new byte[16384];
+                            for (int r; (r = in.read(buf)) > 0; ) out.write(buf, 0, r);
+                        }
+                        byte[] data = out.toByteArray();
+                        Bitmap net = BitmapFactory.decodeByteArray(data, 0, data.length);
+                        if (net != null) {
+                            got = net;
+                            try (FileOutputStream fo = new FileOutputStream(file)) { fo.write(data); } catch (Throwable ignored) {}
+                        }
+                    }
+                    con.disconnect();
+                } catch (Throwable ignored) {}
+            }
             final Bitmap done = got;
             post(() -> {
                 loading.remove(key);
-                if (done != null) { cache.put(key, done); invalidate(); }
+                if (done != null) { failed.remove(key); cache.put(key, done); }
+                else failed.put(key, System.currentTimeMillis());
+                invalidate();
             });
         });
         return null;
