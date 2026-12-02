@@ -39,6 +39,10 @@ final class LiveMap extends View {
     // Standard OpenStreetMap tiles (no key). Drawn dark with a colour filter below. Use within the
     // OSM tile policy: a real User-Agent, attribution, caching, light personal use.
     private static final String TILES = "https://tile.openstreetmap.org/%d/%d/%d.png";
+    // Satellite: Esri World Imagery (no key; attribution required; light personal use). z/y/x order.
+    private static final String SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%d/%d/%d";
+    private boolean sat;
+    private final android.graphics.ColorFilter night, satDim;
 
     private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
@@ -48,7 +52,7 @@ final class LiveMap extends View {
     // own small pool so map tiles don't queue behind artwork and weather downloads
     private static final ExecutorService NET = Executors.newFixedThreadPool(6);
     private static final long DISK_TTL = 30L * 24 * 3600 * 1000;
-    private final File dir;
+    private File dir;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -63,8 +67,6 @@ final class LiveMap extends View {
 
     LiveMap(Context c) {
         super(c);
-        dir = new File(c.getCacheDir(), "maptiles/" + ZOOM);
-        dir.mkdirs();
         // Night style: invert the light OSM map, then shift it towards dark blue-grey.
         android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(new float[] {
                 -0.85f, 0, 0, 0, 225,
@@ -77,9 +79,26 @@ final class LiveMap extends View {
         android.graphics.ColorMatrix dim = new android.graphics.ColorMatrix();
         dim.setScale(0.62f, 0.70f, 0.82f, 1f);
         m.postConcat(dim);
-        paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(m));
+        night = new android.graphics.ColorMatrixColorFilter(m);
+        android.graphics.ColorMatrix sd = new android.graphics.ColorMatrix();
+        sd.setScale(0.78f, 0.78f, 0.82f, 1f);   // satellite: a bit darker for night driving
+        satDim = new android.graphics.ColorMatrixColorFilter(sd);
+        setSatellite("sat".equals(U.prefs(c).getString(U.P_MAP, "street")));
         text.setColor(0x99FFFFFF);
         text.setTextSize(V.dpf(8));
+    }
+
+    /** Switch between the night street map and satellite photos. */
+    void setSatellite(boolean s) {
+        if (dir != null && s == sat) return;
+        sat = s;
+        dir = new File(getContext().getCacheDir(), "maptiles/" + (sat ? "sat/" : "") + ZOOM);
+        dir.mkdirs();
+        cache.evictAll();
+        loading.clear();
+        failed.clear();
+        paint.setColorFilter(sat ? satDim : night);
+        invalidate();
     }
 
     void setLocation(Location l) {
@@ -163,14 +182,15 @@ final class LiveMap extends View {
             c.restore();
         }
         text.setTextAlign(Paint.Align.LEFT);
-        c.drawText("© OpenStreetMap-bijdragers", V.dpf(10), h - V.dpf(6), text);
+        c.drawText(sat ? "© Esri, Maxar, Earthstar Geographics" : "© OpenStreetMap-bijdragers", V.dpf(10), h - V.dpf(6), text);
     }
 
     private Bitmap tile(final int x, final int y) {
         int max = 1 << ZOOM;
         if (y < 0 || y >= max) return null;
         final int xx = ((x % max) + max) % max;
-        final String key = xx + "/" + y;
+        final boolean s = sat;
+        final String key = (s ? "s" : "m") + xx + "/" + y;
         Bitmap b = cache.get(key);
         if (b != null || loading.contains(key) || loading.size() > 30) return b;
         Long f = failed.get(key);
@@ -179,17 +199,18 @@ final class LiveMap extends View {
             return null;
         }
         loading.add(key);
-        final File file = new File(dir, xx + "_" + y + ".png");
+        final File file = new File(dir, xx + "_" + y + (s ? ".jpg" : ".png"));
         NET.execute(() -> {
             Bitmap got = null;
             boolean fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < DISK_TTL;
             if (file.exists()) got = BitmapFactory.decodeFile(file.getPath());
             if (got == null || !fresh) {
                 try {
-                    HttpURLConnection con = (HttpURLConnection) new URL(String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
+                    HttpURLConnection con = (HttpURLConnection) new URL(s ? String.format(java.util.Locale.ROOT, SAT, ZOOM, y, xx)
+                            : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.11 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.12 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {
@@ -209,6 +230,7 @@ final class LiveMap extends View {
             final Bitmap done = got;
             post(() -> {
                 loading.remove(key);
+                if (s != sat) return;   // style switched meanwhile
                 if (done != null) { failed.remove(key); cache.put(key, done); }
                 else failed.put(key, System.currentTimeMillis());
                 invalidate();

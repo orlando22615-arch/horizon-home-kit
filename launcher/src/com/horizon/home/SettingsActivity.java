@@ -179,6 +179,12 @@ public class SettingsActivity extends Activity {
                     () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_HOME_SETTINGS)));
             action("Films openen in", this::nuvioLabel, this::pickNuvio);
             action("Achtergrond", this::backgroundLabel, this::pickBackground);
+            action("Kaartweergave", () -> "sat".equals(prefs.getString(U.P_MAP, "street"))
+                            ? "Satelliet (Esri) \u00b7 tik om te wisselen" : "Stratenkaart (nacht) \u00b7 tik om te wisselen",
+                    () -> {
+                        prefs.edit().putString(U.P_MAP, "sat".equals(prefs.getString(U.P_MAP, "street")) ? "street" : "sat").apply();
+                        for (Runnable r : refreshers) r.run();
+                    });
         }
         action("Show hidden apps again", () -> hiddenCount() + " hidden", this::unhideAll);
         action("Projector settings", () -> "Picture, keystone, 3D, sound", () -> Apps.start(this, new Intent(Settings.ACTION_SETTINGS)));

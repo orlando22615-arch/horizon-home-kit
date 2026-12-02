@@ -74,6 +74,8 @@ final class U {
     static final String P_NUVIO_APP = "nuvio_app";
     /** Setting: home background. "" = standard (artwork / scenes), "photo" = files/background.img, "black". */
     static final String P_BG = "bg";
+    /** Car map tiles: "street" (OpenStreetMap, night style) or "sat" (Esri World Imagery). */
+    static final String P_MAP = "map_style";
 
     /** "nav" (made-up night map, default on a car screen), "art" (artwork / scenes, default on a TV), "photo", "black". */
     static String background(Context c) {

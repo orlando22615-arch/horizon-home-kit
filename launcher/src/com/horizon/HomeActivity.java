@@ -262,7 +262,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fillRows();
         } else if (U.P_SCENE_SECS.equals(key) || U.P_SCENES_OFF.equals(key) || U.P_LIFT.equals(key) || U.P_SOUND.equals(key)) {
             if (player != null) { player.stop(); configurePlayer(); if (started) player.start(false); }
+        } else if (U.P_MAP.equals(key)) {
+            if (liveMap != null) liveMap.setSatellite("sat".equals(prefs.getString(U.P_MAP, "street")));
         } else if (U.P_NAME.equals(key) || U.P_GREET.equals(key)) {
+            updateTitleName();
             if (heroKey == null) showGreeting();
         } else if (U.P_HERO_FILL.equals(key) || "tmdb_key".equals(key)) {
             loadNuvio();
@@ -400,6 +403,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Icon mi = new Icon(this, Icon.ORBIT);
         menu.addView(mi, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
         TextView mt = V.text(this, "horizon", 15, 800, V.TEXT);
+        if (!V.isTv(this)) {
+            titleName = mt;
+            mt.setSingleLine(true);
+            mt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            mt.setMaxWidth(V.dp(240));
+            updateTitleName();
+        }
         mt.setLetterSpacing(-0.02f);
         menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 6, 0));
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
@@ -1478,6 +1488,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextView dashTime;
+    private TextView titleName;
+
+    /** Car: the menu at the top left shows the name from Settings > Your name, else "horizon". */
+    private void updateTitleName() {
+        if (titleName == null) return;
+        String n = U.prefs(this).getString(U.P_NAME, "").trim();
+        titleName.setText(n.isEmpty() ? "horizon" : n);
+    }
 
     /** Soft shadow under every text in the group, so it stays readable over the map. */
     private static void shadow(View v) {
