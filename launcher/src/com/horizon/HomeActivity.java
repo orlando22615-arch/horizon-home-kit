@@ -488,6 +488,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         right.addView(wifi, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         right.addView(roundButton(Icon.GEAR, "Projector settings", v -> openProjectorSettings()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
+        if (!V.isTv(this)) {
+            // Car: no top bar, the map runs to the top. Only the name stays, centred over the map
+            // (tap: Horizon settings). Clock, weather, memory, ad blocking and Wi-Fi are left out.
+            mid.setVisibility(View.GONE);
+            right.setVisibility(View.GONE);
+            left.setLayoutParams(U.flp(U.WRAP, U.WRAP, Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL));
+            menu.setBackground(V.shape(0x99121A24, 17, 0x33FFFFFF));
+            ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(22);
+        }
     }
 
     // ------------------------------------------------------------------ privacy panel (NextDNS)
@@ -1312,6 +1321,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 final boolean day = w.optInt("is_day", 1) == 1;
                 U.MAIN.post(() -> {
                     weatherIcon.setType(code >= 51 ? Icon.RAIN : code >= 2 ? Icon.CLOUD : day ? Icon.SUN : Icon.MOON);
+                    if (dashWx != null) { dashWx.setType(code >= 51 ? Icon.RAIN : code >= 2 ? Icon.CLOUD : day ? Icon.SUN : Icon.MOON); dashWx.setVisibility(View.VISIBLE); }
                     weatherIcon.setVisibility(View.VISIBLE);
                     weatherText.setText(temp + "°");
                     if (dashTemp != null) dashTemp.setText("Buiten " + temp + " °C");
@@ -1407,6 +1417,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // the GPS position (instead of the IP address) and is refreshed every 15 minutes.
 
     private TextView dashSpeed, dashDate, dashTemp;
+    private Icon dashWx;
     private android.location.LocationManager gps;
     private android.location.Location lastFix;
     private long lastFixAt;
@@ -1425,7 +1436,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         col.setClipChildren(false);
         col.setClipToPadding(false);
         ui.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        col.setPadding(0, V.dp(26 + (EDGE - 48) / 2 + 34 + 16), 0, V.dp(16 + (EDGE - 48) / 2));
+        col.setPadding(0, V.dp(12), 0, V.dp(16 + (EDGE - 48) / 2));   // map up to the top; the name floats over it
 
         LinearLayout panel = U.row(this);
         panel.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
@@ -1537,8 +1548,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.addView(dashTime);
         dashDate = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
         dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
-        dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
-        dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        LinearLayout tempRow = U.row(this);
+        tempRow.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        dashWx = new Icon(this, Icon.CLOUD);
+        dashWx.setColor(U.alpha(V.TEXT, 0.95f));
+        dashWx.setVisibility(View.GONE);
+        tempRow.addView(dashWx, lp(V.dp(22), V.dp(22), 0, 0, 8, 0));
+        dashTemp = V.text(this, "", 15, 600, U.alpha(V.TEXT, 0.85f));
+        tempRow.addView(dashTemp);
+        dash.addView(tempRow, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
         dash.addView(speedRow, lp(U.WRAP, U.WRAP, 0, 10, 0, 0));
         shadow(dash);
         mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
@@ -1550,6 +1568,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (p.leftMargin != want) { p.leftMargin = want; fmBox.post(() -> fmBox.setLayoutParams(p)); }
         });
         compass.bringToFront();   // above the dashboard layer
+        topBar.bringToFront();    // the name pill floats over the map
 
         col.addView(space(14));
         buildHero(col);
