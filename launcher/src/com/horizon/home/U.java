@@ -60,9 +60,41 @@ final class U {
      * with touch); on a TV the TV app. Falls back to whichever of the two is installed.
      */
     static String nuvio(android.content.Context c) {
-        String first = V.isTv(c) ? NUVIO : NUVIO_MOBILE, second = V.isTv(c) ? NUVIO_MOBILE : NUVIO;
-        if (installed(c, first)) return first;
-        return installed(c, second) ? second : first;
+        String chosen = prefs(c).getString(P_NUVIO_APP, null);
+        if (chosen != null && installed(c, chosen)) return chosen;
+        if (V.isTv(c)) return installed(c, NUVIO) ? NUVIO : installed(c, NUVIO_MOBILE) ? NUVIO_MOBILE : NUVIO;
+        // Car screen / tablet: a Nuvio variant called "... One ..." first (e.g. "Nuvio One"), then
+        // the mobile app, then the TV app.
+        for (String[] a : nuvioApps(c)) if (a[1].toLowerCase(java.util.Locale.ROOT).contains("one")) return a[0];
+        if (installed(c, NUVIO_MOBILE)) return NUVIO_MOBILE;
+        return installed(c, NUVIO) ? NUVIO : NUVIO_MOBILE;
+    }
+
+    /** Setting: the package to open films in (empty: automatic). */
+    static final String P_NUVIO_APP = "nuvio_app";
+    /** Setting: home background. "" = standard (artwork / scenes), "photo" = files/background.img, "black". */
+    static final String P_BG = "bg";
+
+    /**
+     * Installed apps that can open Nuvio links, or whose name contains "Nuvio": {package, label}.
+     * Covers renamed builds such as "Nuvio One".
+     */
+    static java.util.List<String[]> nuvioApps(android.content.Context c) {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        java.util.LinkedHashMap<String, String> found = new java.util.LinkedHashMap<>();
+        try {
+            android.content.Intent view = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("nuvio://tmdb/movie/603"));
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(view, 0))
+                found.put(r.activityInfo.packageName, String.valueOf(r.loadLabel(pm)));
+            android.content.Intent main = new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER);
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(main, 0)) {
+                String label = String.valueOf(r.loadLabel(pm));
+                if (label.toLowerCase(java.util.Locale.ROOT).contains("nuvio")) found.put(r.activityInfo.packageName, label);
+            }
+        } catch (Throwable ignored) {}
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, String> e : found.entrySet()) out.add(new String[] {e.getKey(), e.getValue()});
+        return out;
     }
 
     /** Package to launch for [pkg]: Nuvio TV is swapped for the Nuvio app on this device. */

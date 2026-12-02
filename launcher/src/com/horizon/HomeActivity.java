@@ -252,7 +252,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) {
         if (key == null || key.startsWith("last_") || key.startsWith("count_") || key.equals("svc")) return;
-        if (U.P_MODE.equals(key) || "edge".equals(key) || "theme".equals(key) || "art_colours".equals(key)) {
+        if (U.P_MODE.equals(key) || "edge".equals(key) || "theme".equals(key) || "art_colours".equals(key)
+                || U.P_BG.equals(key) || (U.P_BG + "_at").equals(key)) {
             V.loadTheme(this);
             if (player != null) player.stop();
             build();
@@ -340,6 +341,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 @Override public void onProgress(float f) {}
             });
         }
+        addOwnBackground();
         shade = new Shade(this);
         root.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         shade.set(V.BG, null);
@@ -1167,12 +1169,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         "Channels with a full TV guide · watch here or in Nuvio", 0, null, null);
             }
         });
-        // Orlando's build: TiviMate when it is installed, otherwise Horizon's own guide.
-        t.setOnClickListener(v -> {
-            Intent li = getPackageManager().getLaunchIntentForPackage("ar.tvplayer.tv");
-            if (li != null) { Apps.task(this, li, 0); startActivity(li); }
-            else startActivity(new Intent(this, GuideActivity.class));
-        });
+        // Horizon's own guide (with the Xtream login of Orlando's guide-xtream build).
+        t.setOnClickListener(v -> startActivity(new Intent(this, GuideActivity.class)));
         addToRow(svcRow, t);
     }
 
@@ -1320,7 +1318,42 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 prefs.getBoolean(U.P_LIFT, true), prefs.getBoolean(U.P_SOUND, false));
     }
 
+    /** Own photo or plain black chosen in the settings ("Achtergrond"): covers the artwork / scenes. */
+    private boolean ownBackground() {
+        String bg = prefs.getString(U.P_BG, "");
+        return "black".equals(bg) || ("photo".equals(bg) && new java.io.File(getFilesDir(), "background.img").exists());
+    }
+
+    private void addOwnBackground() {
+        if (!ownBackground()) return;
+        if ("black".equals(prefs.getString(U.P_BG, ""))) {
+            View black = new View(this);
+            black.setBackgroundColor(0xFF000000);
+            root.addView(black, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            return;
+        }
+        final ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final java.io.File f = new java.io.File(getFilesDir(), "background.img");
+        final int w = Math.max(getResources().getDisplayMetrics().widthPixels, 640);
+        U.IO.execute(() -> {
+            try {
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+                int s = 1;
+                while (o.outWidth / (s * 2) >= w) s *= 2;
+                o = new android.graphics.BitmapFactory.Options();
+                o.inSampleSize = s;
+                final android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+                if (bm != null) U.MAIN.post(() -> iv.setImageBitmap(bm));
+            } catch (Throwable ignored) {}
+        });
+    }
+
     private void startBackground() {
+        if (ownBackground()) { loadNuvio(); return; }   // no video / artwork drift behind a photo
         if (player != null) {
             if (player.count() == 0) configurePlayer();
             player.start(coldStart && prefs.getBoolean(U.P_START_MARS, true));

@@ -169,6 +169,14 @@ public class SettingsActivity extends Activity {
         if (!V.isTv(this)) {
             // On a car screen or tablet Horizon is not the home screen; this opens it.
             action("Open Horizon", () -> "The Horizon home screen, as an app", () -> startActivity(new Intent(this, HomeActivity.class)));
+
+            section("AUTO");
+            action("Zwevende terugknop", () -> CarButtons.running
+                            ? "Aan \u00b7 \u2190 en \u2302 staan boven elke app"
+                            : "Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid",
+                    () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+            action("Films openen in", this::nuvioLabel, this::pickNuvio);
+            action("Achtergrond", this::backgroundLabel, this::pickBackground);
         }
         action("Show hidden apps again", () -> hiddenCount() + " hidden", this::unhideAll);
         action("Projector settings", () -> "Picture, keystone, 3D, sound", () -> Apps.start(this, new Intent(Settings.ACTION_SETTINGS)));
@@ -508,6 +516,79 @@ public class SettingsActivity extends Activity {
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) {
         super.onRequestPermissionsResult(c, p, r);
         for (Runnable x : refreshers) x.run();
+    }
+
+    // ------------------------------------------------------------------ car settings
+
+    private String nuvioLabel() {
+        String pkg = U.nuvio(this);
+        for (String[] a : U.nuvioApps(this)) if (a[0].equals(pkg)) return a[1] + (prefs.contains(U.P_NUVIO_APP) ? "" : " (automatisch)");
+        return "Geen Nuvio-app gevonden";
+    }
+
+    private void pickNuvio() {
+        final java.util.List<String[]> apps = U.nuvioApps(this);
+        if (apps.isEmpty()) {
+            android.widget.Toast.makeText(this, "Geen Nuvio-app gevonden op dit apparaat", android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[apps.size() + 1];
+        names[0] = "Automatisch";
+        for (int i = 0; i < apps.size(); i++) names[i + 1] = apps.get(i)[1] + "  \u00b7  " + apps.get(i)[0];
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Films openen in")
+                .setItems(names, (d, w) -> {
+                    if (w == 0) prefs.edit().remove(U.P_NUVIO_APP).apply();
+                    else prefs.edit().putString(U.P_NUVIO_APP, apps.get(w - 1)[0]).apply();
+                    for (Runnable r : refreshers) r.run();
+                })
+                .show();
+    }
+
+    private static final int PICK_BG = 41;
+
+    private String backgroundLabel() {
+        String bg = prefs.getString(U.P_BG, "");
+        return "photo".equals(bg) ? "Eigen foto" : "black".equals(bg) ? "Effen zwart" : "Standaard (kunstwerk en thema)";
+    }
+
+    private void pickBackground() {
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Achtergrond")
+                .setItems(new String[] {"Standaard (kunstwerk en thema)", "Eigen foto kiezen\u2026", "Effen zwart"}, (d, w) -> {
+                    if (w == 1) {
+                        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                        try { startActivityForResult(i, PICK_BG); } catch (Throwable t) {
+                            android.widget.Toast.makeText(this, "Geen app om een foto te kiezen", android.widget.Toast.LENGTH_LONG).show();
+                        }
+                        return;
+                    }
+                    prefs.edit().putString(U.P_BG, w == 2 ? "black" : "").apply();
+                    for (Runnable r : refreshers) r.run();
+                })
+                .show();
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PICK_BG || result != RESULT_OK || data == null || data.getData() == null) return;
+        final android.net.Uri uri = data.getData();
+        U.IO.execute(() -> {
+            boolean ok = false;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "background.img"))) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                ok = true;
+            } catch (Throwable ignored) {}
+            final boolean done = ok;
+            U.MAIN.post(() -> {
+                if (done) prefs.edit().putString(U.P_BG, "photo").putLong(U.P_BG + "_at", System.currentTimeMillis()).apply();
+                else android.widget.Toast.makeText(this, "Kon de foto niet lezen", android.widget.Toast.LENGTH_LONG).show();
+                for (Runnable r : refreshers) r.run();
+            });
+        });
     }
 
     private void editName() {

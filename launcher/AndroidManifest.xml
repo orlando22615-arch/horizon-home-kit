@@ -92,6 +92,20 @@
                 android:resource="@xml/home_button_service" />
         </service>
 
+        <!-- Car screens: floating Back and Horizon buttons above every app (switched on by the user). -->
+        <service
+            android:name=".CarButtons"
+            android:exported="true"
+            android:label="@string/car_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/car_buttons" />
+        </service>
+
         <activity
             android:name=".AllAppsActivity"
             android:exported="false"
