@@ -175,6 +175,8 @@ public class SettingsActivity extends Activity {
                             ? "Aan \u00b7 \u2190 en \u2302 staan boven elke app"
                             : "Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid",
                     () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+            action("Startscherm-app", () -> horizonIsHome() ? "Horizon" : "Startscherm van de auto \u00b7 tik om te wisselen",
+                    () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_HOME_SETTINGS)));
             action("Films openen in", this::nuvioLabel, this::pickNuvio);
             action("Achtergrond", this::backgroundLabel, this::pickBackground);
         }
