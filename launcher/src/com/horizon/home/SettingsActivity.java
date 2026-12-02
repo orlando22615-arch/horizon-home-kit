@@ -550,22 +550,22 @@ public class SettingsActivity extends Activity {
     private static final int PICK_BG = 41;
 
     private String backgroundLabel() {
-        String bg = prefs.getString(U.P_BG, "");
-        return "photo".equals(bg) ? "Eigen foto" : "black".equals(bg) ? "Effen zwart" : "Standaard (kunstwerk en thema)";
+        String bg = U.background(this);
+        return "nav".equals(bg) ? "Navigatiekaart (nacht)" : "photo".equals(bg) ? "Eigen foto" : "black".equals(bg) ? "Effen zwart" : "Kunstwerk en thema";
     }
 
     private void pickBackground() {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Achtergrond")
-                .setItems(new String[] {"Standaard (kunstwerk en thema)", "Eigen foto kiezen\u2026", "Effen zwart"}, (d, w) -> {
-                    if (w == 1) {
+                .setItems(new String[] {"Navigatiekaart (nacht)", "Kunstwerk en thema", "Eigen foto kiezen\u2026", "Effen zwart"}, (d, w) -> {
+                    if (w == 2) {
                         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
                         try { startActivityForResult(i, PICK_BG); } catch (Throwable t) {
                             android.widget.Toast.makeText(this, "Geen app om een foto te kiezen", android.widget.Toast.LENGTH_LONG).show();
                         }
                         return;
                     }
-                    prefs.edit().putString(U.P_BG, w == 2 ? "black" : "").apply();
+                    prefs.edit().putString(U.P_BG, w == 0 ? "nav" : w == 1 ? "art" : "black").apply();
                     for (Runnable r : refreshers) r.run();
                 })
                 .show();

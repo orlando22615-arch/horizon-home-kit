@@ -75,6 +75,12 @@ final class U {
     /** Setting: home background. "" = standard (artwork / scenes), "photo" = files/background.img, "black". */
     static final String P_BG = "bg";
 
+    /** "nav" (made-up night map, default on a car screen), "art" (artwork / scenes, default on a TV), "photo", "black". */
+    static String background(Context c) {
+        String bg = prefs(c).getString(P_BG, "");
+        return bg.isEmpty() ? (V.isTv(c) ? "art" : "nav") : bg;
+    }
+
     /**
      * Installed apps that can open Nuvio links, or whose name contains "Nuvio": {package, label}.
      * Covers renamed builds such as "Nuvio One".

@@ -1320,13 +1320,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Own photo or plain black chosen in the settings ("Achtergrond"): covers the artwork / scenes. */
     private boolean ownBackground() {
-        String bg = prefs.getString(U.P_BG, "");
-        return "black".equals(bg) || ("photo".equals(bg) && new java.io.File(getFilesDir(), "background.img").exists());
+        String bg = U.background(this);
+        return "black".equals(bg) || "nav".equals(bg) || ("photo".equals(bg) && new java.io.File(getFilesDir(), "background.img").exists());
     }
 
     private void addOwnBackground() {
         if (!ownBackground()) return;
-        if ("black".equals(prefs.getString(U.P_BG, ""))) {
+        if ("nav".equals(U.background(this))) {
+            root.addView(new NavMap(this), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            return;
+        }
+        if ("black".equals(U.background(this))) {
             View black = new View(this);
             black.setBackgroundColor(0xFF000000);
             root.addView(black, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
