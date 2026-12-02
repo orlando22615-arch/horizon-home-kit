@@ -108,7 +108,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override public void run() {
             if (!started) return;
             int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
-            if (!ambient && mins > 0 && System.currentTimeMillis() - lastInput > mins * 60000L) enterAmbient();
+            // No ambient mode on a car screen: the speedometer and the map must stay in view.
+            if (!ambient && mins > 0 && V.isTv(HomeActivity.this) && System.currentTimeMillis() - lastInput > mins * 60000L) enterAmbient();
             U.MAIN.postDelayed(this, 10000);
         }
     };
@@ -204,7 +205,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override public void onBackPressed() {
         if (ambient) { exitAmbient(true); return; }
         View f = getCurrentFocus();
-        if (f != null && f.getId() != defaultFocusId) focusDefault(); else enterAmbient();
+        if (f != null && f.getId() != defaultFocusId) focusDefault(); else if (V.isTv(this)) enterAmbient();
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -349,7 +350,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui = new FrameLayout(this);
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         buildTopBar();
-        if (!V.isTv(this)) buildDashboard();
+        if (!V.isTv(this)) { buildCarHome(); return; }
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -996,7 +997,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwRow.removeAllViews();
         cwItems.clear();
         if (nuvio != null) for (Nuvio.Item it : nuvio.continueWatching) { if (cwItems.size() < 12) cwItems.add(it); }
-        cwBlock.setVisibility(cwItems.isEmpty() ? View.GONE : View.VISIBLE);
+        cwBlock.setVisibility(cwItems.isEmpty() || !V.isTv(this) ? View.GONE : View.VISIBLE);
         int queued = 0;
         for (int i = 0; i < cwItems.size(); i++) {
             final Nuvio.Item it = cwItems.get(i);
@@ -1402,26 +1403,89 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private long lastFixAt;
     private boolean gpsOn;
 
-    private void buildDashboard() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.END);
+    private LiveMap liveMap;
+
+    /**
+     * Car home screen (no Android TV): below the top bar a large live map of where the car is (tap:
+     * Google Maps) and a dashboard card with speed, time, date and outside temperature; below that
+     * the streaming tiles and the apps. Horizon's hero text and "Continue watching" are left out.
+     */
+    private void buildCarHome() {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+        ui.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        col.setPadding(0, V.dp(26 + (EDGE - 48) / 2 + 34 + 16), 0, V.dp(16 + (EDGE - 48) / 2));
+
+        LinearLayout panel = U.row(this);
+        panel.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
+        panel.setGravity(Gravity.CENTER_VERTICAL);
+        col.addView(panel, new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
+
+        // live map card
+        FrameLayout mapCard = new FrameLayout(this);
+        V.round(mapCard, 18);
+        liveMap = new LiveMap(this);
+        mapCard.addView(liveMap, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        TextView mapLabel = V.text(this, "Google Maps", 12, 700, V.TEXT);
+        mapLabel.setPadding(V.dp(10), V.dp(5), V.dp(10), V.dp(5));
+        mapLabel.setBackground(V.shape(0xB315171C, 12, 0));
+        FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
+        ml.setMargins(V.dp(10), V.dp(10), 0, 0);
+        mapCard.addView(mapLabel, ml);
+        mapCard.setFocusable(true);
+        mapCard.setContentDescription("Google Maps");
+        mapCard.setOnClickListener(v -> openMaps());
+        panel.addView(mapCard, new LinearLayout.LayoutParams(0, U.MATCH, 1.55f));
+
+        // dashboard card
+        LinearLayout dash = new LinearLayout(this);
+        dash.setOrientation(LinearLayout.VERTICAL);
+        dash.setGravity(Gravity.CENTER_VERTICAL);
+        dash.setPadding(V.dp(22), V.dp(14), V.dp(22), V.dp(14));
+        dash.setBackground(V.shape(0x8C0E1218, 18, V.LINE));
         LinearLayout speedRow = U.row(this);
         speedRow.setGravity(Gravity.BOTTOM);
-        dashSpeed = V.text(this, "–", 64, 800, V.TEXT);
+        dashSpeed = V.text(this, "\u2013", 62, 800, V.TEXT);
         dashSpeed.setIncludeFontPadding(false);
         speedRow.addView(dashSpeed);
         speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
-        box.addView(speedRow);
-        dashDate = V.text(this, "", 15, 600, U.alpha(V.TEXT, 0.85f));
-        box.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
-        dashTemp = V.text(this, "", 15, 600, U.alpha(V.TEXT, 0.85f));
-        box.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
-        p.setMargins(0, V.dp(26 + (EDGE - 48) / 2 + 48), V.dp(EDGE), 0);
-        root.addView(box, p);   // on root, not ui: stays visible in ambient mode
+        dash.addView(speedRow);
+        View line = new View(this);
+        line.setBackgroundColor(V.LINE);
+        dash.addView(line, lp(U.MATCH, V.dp(1), 0, 12, 0, 12));
+        dashTime = V.text(this, "", 34, 700, V.TEXT);
+        dashTime.setIncludeFontPadding(false);
+        dash.addView(dashTime);
+        dashDate = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
+        dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
+        dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(0, U.MATCH, 1f);
+        dl.leftMargin = V.dp(14);
+        panel.addView(dash, dl);
+
+        col.addView(space(14));
+        buildHero(col);
+        hero.setVisibility(View.GONE);
+        buildContinue(col);
+        buildServices(col);
+        col.addView(space(10));
+        buildApps(col);
+        showGreeting();
         updateClock();
+        updateNetwork();
+        updatePrivacy();
+        updateMemory();
+        loadWeather();
+        // where to start the map before the first GPS fix
+        double la = Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
+        double lo = Double.longBitsToDouble(prefs.getLong("wx_lon", Double.doubleToLongBits(Double.NaN)));
+        liveMap.setLocation(la, lo);
     }
+
+    private TextView dashTime;
 
     private final android.location.LocationListener gpsListener = new android.location.LocationListener() {
         @Override public void onLocationChanged(android.location.Location l) { onFix(l); }
@@ -1452,6 +1516,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         try {
             gps = getSystemService(android.location.LocationManager.class);
             gps.requestLocationUpdates(android.location.LocationManager.GPS_PROVIDER, 1000, 0, gpsListener, android.os.Looper.getMainLooper());
+            if (liveMap != null) {
+                android.location.Location last = gps.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER);
+                if (last == null) last = gps.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER);
+                if (last != null) liveMap.setLocation(last.getLatitude(), last.getLongitude());
+            }
             gpsOn = true;
         } catch (Throwable ignored) {}
     }
@@ -1483,6 +1552,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             loadWeather();
         }
         lastFix = l;
+        if (liveMap != null) liveMap.setLocation(l);
     }
 
     // ================================================================== top bar data
@@ -1490,6 +1560,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void updateClock() {
         if (clock == null) return;
         clock.setText(DateFormat.getTimeFormat(this).format(new Date()));
+        if (dashTime != null) dashTime.setText(DateFormat.getTimeFormat(this).format(new Date()));
         if (dashDate != null) {
             String d = new java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"), Locale.getDefault()).format(new Date());
             dashDate.setText(d.isEmpty() ? d : Character.toUpperCase(d.charAt(0)) + d.substring(1));
