@@ -1529,7 +1529,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         speedRow.setGravity(Gravity.BOTTOM);
         dashSpeed = V.text(this, "\u2013", 62, 800, V.TEXT);
         dashSpeed.setIncludeFontPadding(false);
-        buildFm(speedRow);
         speedRow.addView(dashSpeed);
         speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
         dash.addView(speedRow);
@@ -1542,6 +1541,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
         shadow(dash);
         mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
+        buildFm(mapCard);
         compass.bringToFront();   // above the dashboard layer
 
         col.addView(space(14));
@@ -1653,26 +1653,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** A small Flitsmeister layer under the temperature: running or not, the latest alert, its own buttons. */
-    private void buildFm(LinearLayout dash) {   // dash: the row with the speed
-        fmBox = U.col(this);
-        fmBox.setGravity(Gravity.END);
-        fmStatus = V.text(this, "", 13, 700, U.alpha(V.TEXT, 0.85f));
-        fmStatus.setGravity(Gravity.END);
-        fmBox.addView(fmStatus);
-        fmAlert = V.text(this, "", 15, 800, 0xFFFF6B5E);
-        fmAlert.setGravity(Gravity.END);
-        fmAlert.setMaxLines(2);
-        fmAlert.setMaxWidth(V.dp(220));
-        fmAlert.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        fmBox.addView(fmAlert, lp(U.WRAP, U.WRAP, 0, 3, 0, 0));
+    /** Flitsmeister as one pill at the top of the map, left of the compass: status, or the latest alert in red. */
+    private void buildFm(FrameLayout mapCard) {
+        fmBox = U.row(this);
+        fmBox.setGravity(Gravity.CENTER_VERTICAL);
+        fmBox.setPadding(V.dp(14), V.dp(8), V.dp(8), V.dp(8));
+        fmStatus = V.text(this, "", 14, 700, V.TEXT);
+        fmStatus.setSingleLine(true);
+        fmStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        fmStatus.setMaxWidth(V.dp(380));
+        fmBox.addView(fmStatus, lp(U.WRAP, U.WRAP, 0, 0, 6, 0));
+        fmAlert = fmStatus;   // one line: the alert replaces the status while it is fresh
         fmButtons = U.row(this);
-        fmButtons.setGravity(Gravity.END);
-        fmBox.addView(fmButtons, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        fmBox.addView(fmButtons);
         fmBox.setOnClickListener(v -> openFm());
-        // next to the speed, centred on the big number
-        LinearLayout.LayoutParams fl = lp(U.WRAP, U.WRAP, 0, 0, 18, 0);
-        fl.gravity = Gravity.CENTER_VERTICAL;
-        dash.addView(fmBox, fl);
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
+        fl.setMargins(0, V.dp(16), V.dp(14 + 48 + 10), 0);
+        mapCard.addView(fmBox, fl);
         fmBox.setVisibility(View.GONE);
         U.MAIN.postDelayed(fmTick, 30000);
     }
@@ -1695,23 +1692,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         fmBox.setVisibility(fmPkg() == null ? View.GONE : View.VISIBLE);
         MapsNav.Fm f = MapsNav.fm();
         boolean know = MapsNav.allowed(this);
-        if (!know) fmStatus.setText("\u25cf Flitsmeister \u00b7 tik om te openen");
-        else fmStatus.setText(f.active ? "\u25cf Flitsmeister actief" : "\u25cb Flitsmeister staat uit \u00b7 tik om te starten");
-        fmStatus.setTextColor(f.active ? 0xFF7CE38B : U.alpha(V.TEXT, 0.75f));
         boolean fresh = !f.alert.isEmpty() && System.currentTimeMillis() - f.alertAt < 3 * 60 * 1000;
-        fmAlert.setText(f.alert);
-        fmAlert.setVisibility(fresh ? View.VISIBLE : View.GONE);
+        if (fresh) {
+            fmStatus.setText("\u26a0  " + f.alert);
+            fmStatus.setTextColor(0xFFFFFFFF);
+            fmBox.setBackground(V.shape(0xF0C62828, 18, 0));
+        } else {
+            if (!know) fmStatus.setText("\u25cf  Flitsmeister \u00b7 tik om te openen");
+            else fmStatus.setText(f.active ? "\u25cf  Flitsmeister actief" : "\u25cb  Flitsmeister staat uit \u00b7 tik om te starten");
+            fmStatus.setTextColor(f.active ? 0xFF7CE38B : U.alpha(V.TEXT, 0.8f));
+            fmBox.setBackground(V.shape(0xD9121A24, 18, 0x40FFFFFF));
+        }
         // Flitsmeister's own notification buttons (Android can't mute one app; these are its own controls)
         fmButtons.removeAllViews();
         if (f.actions != null) {
             int shown = 0;
             for (final android.app.Notification.Action a : f.actions) {
-                if (a == null || a.actionIntent == null || a.title == null || shown >= 2) continue;
+                if (a == null || a.actionIntent == null || a.title == null || shown >= 1) continue;
+                // never offer Flitsmeister's own Exit/Stop here: that would switch the alerts off
+                String t = String.valueOf(a.title).toLowerCase(Locale.ROOT);
+                if (t.contains("exit") || t.contains("stop") || t.contains("sluit") || t.contains("quit") || t.contains("afsluiten")) continue;
                 TextView b = V.text(this, String.valueOf(a.title), 12, 700, V.TEXT);
                 b.setPadding(V.dp(12), V.dp(6), V.dp(12), V.dp(6));
                 b.setBackground(V.shape(0xB3121A24, 14, 0x40FFFFFF));
                 b.setOnClickListener(v -> { try { a.actionIntent.send(); } catch (Throwable ignored) {} });
-                fmButtons.addView(b, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+                fmButtons.addView(b, lp(U.WRAP, U.WRAP, 4, 0, 0, 0));
                 shown++;
             }
         }
