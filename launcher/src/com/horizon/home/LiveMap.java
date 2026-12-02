@@ -19,14 +19,16 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Car home screen: a live map tile of where the car is, in a dark style. Map data © OpenStreetMap
- * contributors, dark tiles © CARTO (basemaps.cartocdn.com, free for light personal use, no key).
+ * Car home screen: a live map tile of where the car is, in a dark style. Map data and tiles
+ * © OpenStreetMap contributors (tile.openstreetmap.org, no key), darkened with a colour filter.
  * Follows the GPS position and heading; tiles are cached in memory and fetched only when the car
  * reaches a new area. Tap opens Google Maps (set by HomeActivity).
  */
 final class LiveMap extends View {
     private static final int ZOOM = 16;
-    private static final String TILES = "https://a.basemaps.cartocdn.com/dark_all/%d/%d/%d@2x.png";
+    // Standard OpenStreetMap tiles (no key). Drawn dark with a colour filter below. Use within the
+    // OSM tile policy: a real User-Agent, attribution, caching, light personal use.
+    private static final String TILES = "https://tile.openstreetmap.org/%d/%d/%d.png";
 
     private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
@@ -42,6 +44,19 @@ final class LiveMap extends View {
 
     LiveMap(Context c) {
         super(c);
+        // Night style: invert the light OSM map, then shift it towards dark blue-grey.
+        android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(new float[] {
+                -0.85f, 0, 0, 0, 225,
+                0, -0.85f, 0, 0, 230,
+                0, 0, -0.80f, 0, 245,
+                0, 0, 0, 1, 0});
+        android.graphics.ColorMatrix sat = new android.graphics.ColorMatrix();
+        sat.setSaturation(0.35f);
+        m.postConcat(sat);
+        android.graphics.ColorMatrix dim = new android.graphics.ColorMatrix();
+        dim.setScale(0.62f, 0.70f, 0.82f, 1f);
+        m.postConcat(dim);
+        paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(m));
         text.setColor(0x99FFFFFF);
         text.setTextSize(V.dpf(8));
     }
@@ -70,7 +85,7 @@ final class LiveMap extends View {
             text.setTextSize(V.dpf(8));
             return;
         }
-        float tile = V.dpf(200);                     // on-screen size of one map tile
+        float tile = V.dpf(150);                     // on-screen size of one map tile
         double n = 1 << ZOOM;
         double wx = (lon + 180) / 360 * n;           // position in tiles
         double latR = Math.toRadians(lat);
@@ -120,7 +135,7 @@ final class LiveMap extends View {
             c.restore();
         }
         text.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("© OpenStreetMap · © CARTO", w - V.dpf(8), h - V.dpf(6), text);
+        c.drawText("© OpenStreetMap-bijdragers", w - V.dpf(8), h - V.dpf(6), text);
     }
 
     private Bitmap tile(final int x, final int y) {
@@ -137,7 +152,7 @@ final class LiveMap extends View {
                 HttpURLConnection con = (HttpURLConnection) new URL(String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                 con.setConnectTimeout(8000);
                 con.setReadTimeout(10000);
-                con.setRequestProperty("User-Agent", "HorizonHome/3.9 (Android car screen)");
+                con.setRequestProperty("User-Agent", "HorizonHome-car/3.10 (personal Android launcher)");
                 if (con.getResponseCode() == 200) try (InputStream in = con.getInputStream()) { got = BitmapFactory.decodeStream(in); }
                 con.disconnect();
             } catch (Throwable ignored) {}

@@ -1444,7 +1444,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.setOrientation(LinearLayout.VERTICAL);
         dash.setGravity(Gravity.CENTER_VERTICAL);
         dash.setPadding(V.dp(22), V.dp(14), V.dp(22), V.dp(14));
-        dash.setBackground(V.shape(0x8C0E1218, 18, V.LINE));
+        // no card: transparent, no border, straight on the background
         LinearLayout speedRow = U.row(this);
         speedRow.setGravity(Gravity.BOTTOM);
         dashSpeed = V.text(this, "\u2013", 62, 800, V.TEXT);
@@ -1452,12 +1452,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         speedRow.addView(dashSpeed);
         speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
         dash.addView(speedRow);
-        View line = new View(this);
-        line.setBackgroundColor(V.LINE);
-        dash.addView(line, lp(U.MATCH, V.dp(1), 0, 12, 0, 12));
         dashTime = V.text(this, "", 34, 700, V.TEXT);
         dashTime.setIncludeFontPadding(false);
-        dash.addView(dashTime);
+        dash.addView(dashTime, lp(U.WRAP, U.WRAP, 0, 14, 0, 0));
         dashDate = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
         dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
