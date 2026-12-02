@@ -940,7 +940,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         r.setClipChildren(false);
         r.setTag(spacing);
         hs.addView(r, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
-        block.addView(hs, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        if (!V.isTv(this)) {
+            // car: rows stop at the same left and right edge as the map above them
+            hl.leftMargin = V.dp(EDGE);
+            hl.rightMargin = V.dp(EDGE);
+            r.setPadding(0, V.dp(6), 0, V.dp(8));
+        }
+        block.addView(hs, hl);
         return r;
     }
 
@@ -1735,6 +1742,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Flitsmeister just stopped (e.g. "Clear all") while Horizon is on screen: start it again
         if (fmWasActive && !f.active && started) autoStartFm();
         fmWasActive = f.active;
+        if (f.active) fmGaveUp = false;
         boolean know = MapsNav.allowed(this);
         boolean fresh = !f.alert.isEmpty() && System.currentTimeMillis() - f.alertAt < 3 * 60 * 1000;
         if (fresh) {
@@ -1743,7 +1751,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fmBox.setBackground(V.shape(0xF0C62828, 18, 0));
         } else {
             if (!know) fmStatus.setText("\u25cf  Flitsmeister \u00b7 tik om te openen");
-            else fmStatus.setText(f.active ? "\u25cf  Flitsmeister actief" : "\u25cb  Flitsmeister staat uit \u00b7 tik om te starten");
+            else if (f.active) fmStatus.setText("\u25cf  Flitsmeister actief");
+            else if (System.currentTimeMillis() - fmStartAt < 30000) fmStatus.setText("\u25cb  Flitsmeister wordt gestart\u2026");
+            else fmStatus.setText("\u25cb  Flitsmeister staat uit \u00b7 tik om te starten");
             fmStatus.setTextColor(f.active ? 0xFF7CE38B : U.alpha(V.TEXT, 0.8f));
             fmBox.setBackground(V.shape(0xD9121A24, 18, 0x40FFFFFF));
         }
@@ -1769,6 +1779,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Car: start Flitsmeister once after Horizon starts when it isn't running, then come back to Horizon. */
     private static long fmStartAt;
+    private static boolean fmGaveUp;
     private boolean fmWasActive;
 
     /**
@@ -1783,6 +1794,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (p == null) return;
         boolean know = MapsNav.allowed(this);
         if (!know && fmStartedOnce) return;               // without notification access: once per start
+        if (fmGaveUp) return;
         if (System.currentTimeMillis() - fmStartAt < 90000) return;
         // give the notification listener a moment to report whether Flitsmeister already runs
         U.MAIN.postDelayed(() -> {
@@ -1793,6 +1805,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (i == null) return;
             fmStartedOnce = true;
             fmStartAt = System.currentTimeMillis();
+            // Flitsmeister may not show its "running" notification while you stand still; then don't
+            // keep opening it every 90 s: wait until it has been seen running again
+            U.MAIN.postDelayed(() -> { if (!MapsNav.fm().active) fmGaveUp = true; updateFm(); }, 30000);
             try {
                 startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 U.MAIN.postDelayed(() -> startActivity(new Intent(this, HomeActivity.class)
