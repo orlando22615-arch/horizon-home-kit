@@ -1692,6 +1692,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (fmBox == null) return;
         fmBox.setVisibility(fmPkg() == null ? View.GONE : View.VISIBLE);
         MapsNav.Fm f = MapsNav.fm();
+        // Flitsmeister just stopped (e.g. "Clear all") while Horizon is on screen: start it again
+        if (fmWasActive && !f.active && started) autoStartFm();
+        fmWasActive = f.active;
         boolean know = MapsNav.allowed(this);
         boolean fresh = !f.alert.isEmpty() && System.currentTimeMillis() - f.alertAt < 3 * 60 * 1000;
         if (fresh) {
@@ -1725,16 +1728,31 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Car: start Flitsmeister once after Horizon starts when it isn't running, then come back to Horizon. */
+    private static long fmStartAt;
+    private boolean fmWasActive;
+
+    /**
+     * Car: keep Flitsmeister running. Whenever Horizon is on screen and Flitsmeister is not running
+     * (not started yet, or closed with "Clear all"), Horizon opens it and comes back after a few
+     * seconds. Android doesn't let an app start another app from the background, so this happens
+     * when you return to Horizon. At most once a minute and a half.
+     */
     private void autoStartFm() {
-        if (fmStartedOnce || !prefs.getBoolean("fm_autostart", true)) return;
+        if (!prefs.getBoolean("fm_autostart", true)) return;
         final String p = fmPkg();
         if (p == null) return;
-        fmStartedOnce = true;
+        boolean know = MapsNav.allowed(this);
+        if (!know && fmStartedOnce) return;               // without notification access: once per start
+        if (System.currentTimeMillis() - fmStartAt < 90000) return;
         // give the notification listener a moment to report whether Flitsmeister already runs
         U.MAIN.postDelayed(() -> {
+            if (!started) return;
             if (MapsNav.allowed(this) && MapsNav.fm().active) return;
+            if (System.currentTimeMillis() - fmStartAt < 90000) return;
             Intent i = getPackageManager().getLaunchIntentForPackage(p);
             if (i == null) return;
+            fmStartedOnce = true;
+            fmStartAt = System.currentTimeMillis();
             try {
                 startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 U.MAIN.postDelayed(() -> startActivity(new Intent(this, HomeActivity.class)
