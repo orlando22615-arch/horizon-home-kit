@@ -1631,7 +1631,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (compass == null) return;
         boolean up = liveMap != null && liveMap.headingUp();
         // filled circle when the map turns with the car, outline when north is up
-        compass.setBackground(V.shape(up ? V.accent() : 0xD9121A24, 24, up ? 0xFFFFFFFF : 0x66FFFFFF));
+        compass.setBackground(V.shape(0xD9121A24, 24, up ? 0xE6FFFFFF : 0x66FFFFFF));   // neutral; brighter ring = turning with you
         compass.setRotation(liveMap == null ? 0 : liveMap.rotation());
     }
 

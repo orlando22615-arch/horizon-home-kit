@@ -44,7 +44,7 @@ final class LiveMap extends View {
     private boolean sat;
     private final android.graphics.ColorFilter night, satDim;
 
-    private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
+    private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(64 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
     private final Set<String> loading = new HashSet<>();
@@ -169,10 +169,16 @@ final class LiveMap extends View {
             x0 = (int) Math.floor(wx - cx / tile); x1 = (int) Math.floor(wx + (w - cx) / tile);
             y0 = (int) Math.floor(wy - cy / tile); y1 = (int) Math.floor(wy + (h - cy) / tile);
         } else {
-            // turned map: cover the circle around the car that reaches the farthest screen corner
-            double r = Math.max(Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy)), Math.max(Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy))) / tile;
-            x0 = (int) Math.floor(wx - r); x1 = (int) Math.floor(wx + r);
-            y0 = (int) Math.floor(wy - r); y1 = (int) Math.floor(wy + r);
+            // turned map: only the tiles under the turned screen rectangle (its corners turned back)
+            double a = Math.toRadians(-rot), ca = Math.cos(a), sa = Math.sin(a);
+            double mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+            float[][] corners = {{-cx, -cy}, {w - cx, -cy}, {-cx, h - cy}, {w - cx, h - cy}};
+            for (float[] k : corners) {
+                double px = k[0] * ca - k[1] * sa, py = k[0] * sa + k[1] * ca;
+                mnx = Math.min(mnx, px); mxx = Math.max(mxx, px); mny = Math.min(mny, py); mxy = Math.max(mxy, py);
+            }
+            x0 = (int) Math.floor(wx + mnx / tile); x1 = (int) Math.floor(wx + mxx / tile);
+            y0 = (int) Math.floor(wy + mny / tile); y1 = (int) Math.floor(wy + mxy / tile);
         }
         if (rot != lastRot) { lastRot = rot; if (onRotate != null) onRotate.run(); }
         c.save();
@@ -266,7 +272,7 @@ final class LiveMap extends View {
         final boolean s = sat;
         final String key = (s ? "s" : "m") + xx + "/" + y;
         Bitmap b = cache.get(key);
-        if (b != null || loading.contains(key) || loading.size() > 30) return b;
+        if (b != null || loading.contains(key) || loading.size() > 48) return b;
         Long f = failed.get(key);
         if (f != null && System.currentTimeMillis() - f < 4000) {
             postInvalidateDelayed(4000);   // try again shortly
@@ -277,14 +283,16 @@ final class LiveMap extends View {
         NET.execute(() -> {
             Bitmap got = null;
             boolean fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < DISK_TTL;
-            if (file.exists()) got = BitmapFactory.decodeFile(file.getPath());
+            BitmapFactory.Options op = new BitmapFactory.Options();
+            op.inPreferredConfig = Bitmap.Config.RGB_565;   // map tiles have no transparency: half the memory
+            if (file.exists()) got = BitmapFactory.decodeFile(file.getPath(), op);
             if (got == null || !fresh) {
                 try {
                     HttpURLConnection con = (HttpURLConnection) new URL(s ? String.format(java.util.Locale.ROOT, SAT, ZOOM, y, xx)
                             : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.18 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.19 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {
@@ -292,7 +300,7 @@ final class LiveMap extends View {
                             for (int r; (r = in.read(buf)) > 0; ) out.write(buf, 0, r);
                         }
                         byte[] data = out.toByteArray();
-                        Bitmap net = BitmapFactory.decodeByteArray(data, 0, data.length);
+                        Bitmap net = BitmapFactory.decodeByteArray(data, 0, data.length, op);
                         if (net != null) {
                             got = net;
                             try (FileOutputStream fo = new FileOutputStream(file)) { fo.write(data); } catch (Throwable ignored) {}
