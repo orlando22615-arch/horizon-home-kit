@@ -1501,7 +1501,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(V.dp(48), V.dp(48), Gravity.BOTTOM | Gravity.END);
         cl.setMargins(0, 0, V.dp(16), V.dp(18));
         mapCard.addView(compass, cl);
-        liveMap.setHeadingUp(prefs.getBoolean("map_heading", false));
+        compass.setVisibility(View.GONE);   // no button: the map always turns with the driving direction
+        liveMap.setHeadingUp(true);
         liveMap.onRotate(() -> compass.setRotation(liveMap.rotation()));
         updateCompass();
         updateGoBtn();
