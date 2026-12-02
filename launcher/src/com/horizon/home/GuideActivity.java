@@ -1047,6 +1047,19 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ keys
 
+    /**
+     * Touch screens: full-screen video has no buttons, so a tap opens the guide over the video
+     * (like OK on a remote). Back (on screen or in the navigation bar) returns, as with a remote.
+     */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (mode == PLAYER && !menuOpen() && !dropOpen()) {
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) { setMode(OVERLAY); onFocusChanged(); }
+            return true;
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
     private boolean okDown;
 
     @Override
@@ -1238,6 +1251,79 @@ public class GuideActivity extends Activity {
 
         @Override
         protected void onSizeChanged(int w, int h, int ow, int oh) { ensureVisible(); }
+
+        // ---- touch (car units, tablets): tap a channel to watch it, hold for its menu, drag to scroll.
+
+        private final android.view.GestureDetector gestures = new android.view.GestureDetector(getContext(),
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    private float dx, dy;
+
+                    @Override public boolean onDown(android.view.MotionEvent e) { dx = 0; dy = 0; return true; }
+
+                    @Override public boolean onSingleTapUp(android.view.MotionEvent e) {
+                        int i = rowAt(e.getY());
+                        if (i < 0) return false;
+                        sel = i;
+                        invalidate();
+                        GuideActivity.this.onFocusChanged();
+                        watch(list.get(i));
+                        return true;
+                    }
+
+                    @Override public void onLongPress(android.view.MotionEvent e) {
+                        int i = rowAt(e.getY());
+                        if (i < 0) return;
+                        sel = i;
+                        invalidate();
+                        GuideActivity.this.onFocusChanged();
+                        openMenu(list.get(i));
+                    }
+
+                    @Override public boolean onScroll(android.view.MotionEvent a, android.view.MotionEvent b, float sx, float sy) {
+                        dy += sy;
+                        dx += sx;
+                        int rows = (int) (dy / rowH);
+                        if (rows != 0) { dy -= rows * rowH; scrollRows(rows); }
+                        float half = 30 * pxMin;   // half an hour on the time axis
+                        int steps = (int) (dx / half);
+                        if (steps != 0) { dx -= steps * half; shiftTime(steps); }
+                        return true;
+                    }
+                });
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent e) {
+            return gestures.onTouchEvent(e) || super.onTouchEvent(e);
+        }
+
+        /** The channel under [y], or -1 (time header, empty space). */
+        private int rowAt(float y) {
+            if (y < headH) return -1;
+            int i = top + (int) ((y - headH) / rowH);
+            return i >= 0 && i < list.size() ? i : -1;
+        }
+
+        /** Scrolls the list by [n] rows; the selection stays on screen. */
+        private void scrollRows(int n) {
+            if (list.isEmpty()) return;
+            int vis = visibleRows();
+            top = Math.max(0, Math.min(Math.max(0, list.size() - vis), top + n));
+            int was = sel;
+            sel = Math.max(top, Math.min(Math.min(list.size() - 1, top + vis - 1), sel));
+            invalidate();
+            if (sel != was) GuideActivity.this.onFocusChanged();
+        }
+
+        /** Moves the time axis by [n] half hours: from now up to three days ahead. */
+        private void shiftTime(int n) {
+            float w = getWidth() - padX * 2 - chanW;
+            long span = (long) (w / pxMin * 60);
+            long le = leftEdge();
+            t0 = Math.max(le, Math.min(now() + 3 * 86400, t0 + n * 1800L));
+            if (cursor < t0 || cursor > t0 + span) cursor = Math.max(t0, now());
+            invalidate();
+            GuideActivity.this.onFocusChanged();
+        }
 
         @Override
         protected void onDraw(Canvas cv) {

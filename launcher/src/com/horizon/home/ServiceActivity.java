@@ -216,7 +216,7 @@ public class ServiceActivity extends Activity {
     private View posterCard(Nuvio.Item it, int w, int h, Runnable onFocus) {
         final FrameLayout card = new FrameLayout(this);
         card.setFocusable(true);
-        card.setFocusableInTouchMode(true);
+        V.touchFocus(card);
         card.setBackground(V.shape(0xFF181A20, 8, 0));
         card.setClipToOutline(true);
         final ImageView iv = new ImageView(this);

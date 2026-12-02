@@ -65,6 +65,31 @@ final class V {
         loadTheme(c);
     }
 
+    // ------------------------------------------------------------------ touch screens (car units, tablets)
+
+    private static Boolean touch, tv;
+
+    /** True on a device with a real touch screen (a car head unit, a tablet). TVs and projectors: false. */
+    static boolean touch(Context c) {
+        if (touch == null) touch = c.getPackageManager().hasSystemFeature("android.hardware.touchscreen");
+        return touch;
+    }
+
+    /** True on Android TV / Google TV (leanback). False on a car head unit or a tablet. */
+    static boolean isTv(Context c) {
+        if (tv == null) tv = c.getPackageManager().hasSystemFeature("android.software.leanback");
+        return tv;
+    }
+
+    /**
+     * Use instead of setFocusableInTouchMode(true). A view that may take focus in touch mode spends the
+     * first tap on getting focus, so every card needed two taps on a touch screen. On a touch screen a
+     * view stays focusable for a remote or keyboard, but one tap opens it.
+     */
+    static void touchFocus(View v) {
+        v.setFocusableInTouchMode(!touch(v.getContext()));
+    }
+
     static int dp(float v) { return Math.round(v * scale); }
     static float dpf(float v) { return v * scale; }
 
@@ -138,7 +163,7 @@ final class V {
         p.setGravity(Gravity.CENTER_VERTICAL);
         p.setPadding(dp(padStart), 0, dp(padEnd), 0);
         p.setFocusable(true);
-        p.setFocusableInTouchMode(true);
+        V.touchFocus(p);
         p.setBackground(shape(GLASS, heightDp / 2f, LINE));
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(heightDp)));
         final float r = heightDp / 2f;
@@ -223,7 +248,7 @@ final class V {
     static View iconButton(Context c, Icon icon, String label) {
         final android.widget.FrameLayout b = new android.widget.FrameLayout(c);
         b.setFocusable(true);
-        b.setFocusableInTouchMode(true);
+        V.touchFocus(b);
         b.setContentDescription(label);
         b.setBackground(shape(GLASS_STRONG, 15, 0));
         b.addView(icon, U.flp(dp(13), dp(13), Gravity.CENTER));

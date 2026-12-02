@@ -88,7 +88,7 @@ public class AllAppsActivity extends Activity {
     private View tile(final Apps.App a, int w, int h) {
         final FrameLayout t = new FrameLayout(this);
         t.setFocusable(true);
-        t.setFocusableInTouchMode(true);
+        V.touchFocus(t);
         V.round(t, 14);
         if (a.banner != null) {
             t.setBackgroundColor(0xFF1A1C22);

@@ -60,6 +60,21 @@
             </intent-filter>
         </activity>
 
+        <!-- App icon for car screens and tablets, where Horizon is an app and not the home screen.
+             Off by default, so TVs are unchanged. On a device without leanback, opening
+             "Horizon Home settings" once switches it on (SettingsActivity.onCreate). -->
+        <activity-alias
+            android:name=".CarLauncher"
+            android:targetActivity=".HomeActivity"
+            android:label="Horizon Home"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <service
             android:name=".HomeButtonService"
             android:exported="true"

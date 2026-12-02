@@ -29,6 +29,7 @@ import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
@@ -222,6 +223,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             U.MAIN.postDelayed(resumeWall, 1500);
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    private boolean swallowTouch;
+
+    /**
+     * Touch screens (car units, tablets). Keys alone kept the idle timer running, so ambient mode
+     * started while someone was tapping. In ambient mode the cards are invisible but still there:
+     * the first touch only wakes the screen and is not passed on, so it cannot open a hidden card.
+     */
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        lastInput = System.currentTimeMillis();
+        int a = e.getActionMasked();
+        if (ambient && a == MotionEvent.ACTION_DOWN) { exitAmbient(true); swallowTouch = true; }
+        if (swallowTouch) {
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) swallowTouch = false;
+            return true;
+        }
+        if (wall != null && a == MotionEvent.ACTION_DOWN) {
+            wall.pause();
+            U.MAIN.removeCallbacks(resumeWall);
+            U.MAIN.postDelayed(resumeWall, 1500);
+        }
+        return super.dispatchTouchEvent(e);
     }
 
     @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) {
@@ -1041,7 +1065,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (final Streaming.Service sv : Streaming.ALL) {
             final FrameLayout t = new FrameLayout(this);
             t.setFocusable(true);
-            t.setFocusableInTouchMode(true);
+            V.touchFocus(t);
             t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
             V.round(t, 12);
             t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -1083,7 +1107,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void addLiveTile(int tw, int th) {
         final FrameLayout t = new FrameLayout(this);
         t.setFocusable(true);
-        t.setFocusableInTouchMode(true);
+        V.touchFocus(t);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
         t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF7A1420, 0xFF1A0A0E}));

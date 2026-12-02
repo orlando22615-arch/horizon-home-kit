@@ -44,6 +44,14 @@ public class SettingsActivity extends Activity {
         U.init(this);
         V.init(this);
         prefs = U.prefs(this);
+        // Car screen or tablet: Horizon is an app there, not the home screen. Show a "Horizon Home"
+        // icon in the app list (it opens HomeActivity). TVs keep only this settings icon.
+        if (!V.isTv(this)) {
+            try {
+                getPackageManager().setComponentEnabledSetting(new ComponentName(this, getPackageName() + ".CarLauncher"),
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            } catch (Throwable ignored) {}
+        }
         accent = V.themeAccent;
 
         FrameLayout root = new FrameLayout(this);
@@ -104,13 +112,6 @@ public class SettingsActivity extends Activity {
                     on ? "settings delete global private_dns_mode; settings delete global private_dns_specifier"
                        : "settings put global private_dns_specifier " + NextDnsStats.profile(this) + ".dns.nextdns.io; settings put global private_dns_mode hostname");
         });
-        action("Power button", () -> fullOff() ? "Full shutdown \u00b7 logo on every start" : "Quick standby", () -> {
-            final boolean full = fullOff();
-            confirmRun(full ? "Switch Power Off to quick standby?" : "Make Power Off a full shutdown?",
-                    full ? "Turning on takes about 2 seconds. The XGIMI logo only plays after a full start (XGIMI does one on every 15th power-off)."
-                         : "Every Power Off uses XGIMI's own shutdown (cover closes). The XGIMI logo plays each time, but starting takes about 30\u201340 seconds.",
-                    full ? "settings delete system power_key_definition" : "settings put system power_key_definition 1");
-        });
         action("Animation speed", () -> fastAnim() ? "Fast (0.5\u00d7)" : "Normal", () -> {
             final boolean fast = fastAnim();
             confirmRun(fast ? "Back to normal animation speed?" : "Use fast animations?",
@@ -118,31 +119,42 @@ public class SettingsActivity extends Activity {
                     fast ? "settings put global window_animation_scale 1.0; settings put global transition_animation_scale 1.0; settings delete global animator_duration_scale"
                          : "settings put global window_animation_scale 0.5; settings put global transition_animation_scale 0.5; settings put global animator_duration_scale 0.5");
         });
-        action("Google TV recommendations", () -> enabled(TVREC) ? "On" : "Off", () -> {
-            final boolean on = enabled(TVREC);
-            confirmRun(on ? "Turn off Google TV recommendations?" : "Turn Google TV recommendations back on?",
-                    "A background service only Google's home screen uses. Off saves memory.",
-                    (on ? "pm disable-user --user 0 " : "pm enable ") + TVREC);
-        });
-        action("Home screen", () -> horizonIsHome() ? "Horizon" : "Google TV", () -> {
-            if (horizonIsHome()) {
-                confirmRun("Go back to the Google TV home screen?",
-                        "Turns Google's home and its recommendations back on and makes it the home screen. "
-                                + "Horizon stays installed: open it from your apps any time to switch back.",
-                        "pm enable " + TVLAUNCHER + "; pm enable " + TVREC
-                                + "; cmd package set-home-activity " + TVLAUNCHER + "/.MainActivity"
-                                + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0"
-                                + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME");
-            } else {
-                confirmRun("Make Horizon your home screen?",
-                        "Switches Google's home off (it stays installed) and makes the Home button open Horizon.",
-                        "cmd package set-home-activity " + getPackageName() + "/.HomeActivity"
-                                + "; settings put secure enabled_accessibility_services " + getPackageName() + "/" + getPackageName() + ".HomeButtonService"
-                                + "; settings put secure accessibility_enabled 1"
-                                + "; pm disable-user --user 0 " + TVREC + "; pm disable-user --user 0 " + TVLAUNCHER
-                                + "; am start -n " + getPackageName() + "/.HomeActivity");
-            }
-        });
+        // Projector and Google TV changes. Not on a car screen or a tablet: there they would change the
+        // power key or the home screen of a device that has its own launcher (radio, camera, steering wheel keys).
+        if (V.isTv(this)) {
+            action("Power button", () -> fullOff() ? "Full shutdown \u00b7 logo on every start" : "Quick standby", () -> {
+                final boolean full = fullOff();
+                confirmRun(full ? "Switch Power Off to quick standby?" : "Make Power Off a full shutdown?",
+                        full ? "Turning on takes about 2 seconds. The XGIMI logo only plays after a full start (XGIMI does one on every 15th power-off)."
+                             : "Every Power Off uses XGIMI's own shutdown (cover closes). The XGIMI logo plays each time, but starting takes about 30\u201340 seconds.",
+                        full ? "settings delete system power_key_definition" : "settings put system power_key_definition 1");
+            });
+            action("Google TV recommendations", () -> enabled(TVREC) ? "On" : "Off", () -> {
+                final boolean on = enabled(TVREC);
+                confirmRun(on ? "Turn off Google TV recommendations?" : "Turn Google TV recommendations back on?",
+                        "A background service only Google's home screen uses. Off saves memory.",
+                        (on ? "pm disable-user --user 0 " : "pm enable ") + TVREC);
+            });
+            action("Home screen", () -> horizonIsHome() ? "Horizon" : "Google TV", () -> {
+                if (horizonIsHome()) {
+                    confirmRun("Go back to the Google TV home screen?",
+                            "Turns Google's home and its recommendations back on and makes it the home screen. "
+                                    + "Horizon stays installed: open it from your apps any time to switch back.",
+                            "pm enable " + TVLAUNCHER + "; pm enable " + TVREC
+                                    + "; cmd package set-home-activity " + TVLAUNCHER + "/.MainActivity"
+                                    + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0"
+                                    + "; am start -a android.intent.action.MAIN -c android.intent.category.HOME");
+                } else {
+                    confirmRun("Make Horizon your home screen?",
+                            "Switches Google's home off (it stays installed) and makes the Home button open Horizon.",
+                            "cmd package set-home-activity " + getPackageName() + "/.HomeActivity"
+                                    + "; settings put secure enabled_accessibility_services " + getPackageName() + "/" + getPackageName() + ".HomeButtonService"
+                                    + "; settings put secure accessibility_enabled 1"
+                                    + "; pm disable-user --user 0 " + TVREC + "; pm disable-user --user 0 " + TVLAUNCHER
+                                    + "; am start -n " + getPackageName() + "/.HomeActivity");
+                }
+            });
+        }
 
         section("LIVE TV");
         action("Open TV guide", () -> "Channels and listings from your Live TV addon", () -> startActivity(new Intent(this, GuideActivity.class)));
@@ -153,6 +165,10 @@ public class SettingsActivity extends Activity {
                 new int[] {0, 1, 3, 5, 10, 20}, new String[] {"Never", "1 minute", "3 minutes", "5 minutes", "10 minutes", "20 minutes"});
         toggle("Show greeting", null, U.P_GREET, true);
         action("Your name", () -> prefs.getString(U.P_NAME, ""), this::editName);
+        if (!V.isTv(this)) {
+            // On a car screen or tablet Horizon is not the home screen; this opens it.
+            action("Open Horizon", () -> "The Horizon home screen, as an app", () -> startActivity(new Intent(this, HomeActivity.class)));
+        }
         action("Show hidden apps again", () -> hiddenCount() + " hidden", this::unhideAll);
         action("Projector settings", () -> "Picture, keystone, 3D, sound", () -> Apps.start(this, new Intent(Settings.ACTION_SETTINGS)));
         action("About", () -> "Version " + version() + "  ·  ad-free home for your XGIMI", null);
@@ -186,7 +202,7 @@ public class SettingsActivity extends Activity {
         final LinearLayout row = U.row(this);
         row.setPadding(U.s(18), U.s(13), U.s(18), U.s(13));
         row.setFocusable(true);
-        row.setFocusableInTouchMode(true);
+        V.touchFocus(row);
         row.setBackground(U.round(0x0DFFFFFF, 14));
         LinearLayout texts = U.col(this);
         TextView tt = U.text(this, title, 16, 0xFFFFFFFF, U.MED);
@@ -233,6 +249,12 @@ public class SettingsActivity extends Activity {
             prefs.edit().putInt(key, values[n]).apply();
             refresh.run();
             return true;
+        });
+        // Touch screens have no left/right keys: a tap steps to the next value.
+        row.setOnClickListener(v -> {
+            int n = (indexOf(values, prefs.getInt(key, def)) + 1) % values.length;
+            prefs.edit().putInt(key, values[n]).apply();
+            refresh.run();
         });
         refresh.run();
     }
@@ -342,7 +364,7 @@ public class SettingsActivity extends Activity {
             final String m = modes[i];
             final FrameLayout card = new FrameLayout(this);
             card.setFocusable(true);
-            card.setFocusableInTouchMode(true);
+            V.touchFocus(card);
             Ui.rounded(card, 16);
             ImageView art = new ImageView(this);
             art.setScaleType(ImageView.ScaleType.CENTER_CROP);

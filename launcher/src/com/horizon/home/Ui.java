@@ -35,7 +35,7 @@ final class Ui {
     /** Grow + ring + shadow when focused. */
     static void focusCard(final View card, final View ring, final float scale, final Runnable onFocus) {
         card.setFocusable(true);
-        card.setFocusableInTouchMode(true);
+        V.touchFocus(card);
         try { card.setOutlineSpotShadowColor(accent); card.setOutlineAmbientShadowColor(accent); } catch (Throwable ignored) {}
         card.setOnFocusChangeListener((v, has) -> {
             v.animate().scaleX(has ? scale : 1f).scaleY(has ? scale : 1f)
@@ -136,7 +136,7 @@ final class Ui {
         t.setGravity(Gravity.CENTER);
         t.setPadding(U.s(16), 0, U.s(16), 0);
         t.setFocusable(true);
-        t.setFocusableInTouchMode(true);
+        V.touchFocus(t);
         t.setBackground(new ColorDrawable(Color.TRANSPARENT));
         return t;
     }
@@ -160,7 +160,7 @@ final class Ui {
         int s = U.s(sizeUnits);
         b.setLayoutParams(new LinearLayout.LayoutParams(s, s));
         b.setFocusable(true);
-        b.setFocusableInTouchMode(true);
+        V.touchFocus(b);
         b.setContentDescription(label);
         int is = Math.round(s * 0.52f);
         b.addView(icon, U.flp(is, is, Gravity.CENTER));
@@ -177,7 +177,7 @@ final class Ui {
         final LinearLayout b = U.row(c);
         b.setPadding(U.s(primary ? 20 : 18), 0, U.s(22), 0);
         b.setFocusable(true);
-        b.setFocusableInTouchMode(true);
+        V.touchFocus(b);
         final TextView t = U.text(c, label, 15, 0xFFFFFFFF, U.MED);
         if (icon != null) b.addView(icon, U.llp(U.s(18), U.s(18), 0, 0, 10, 0));
         b.addView(t);
