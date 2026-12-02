@@ -179,6 +179,10 @@ public class SettingsActivity extends Activity {
                     () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_HOME_SETTINGS)));
             action("Films openen in", this::nuvioLabel, this::pickNuvio);
             action("Achtergrond", this::backgroundLabel, this::pickBackground);
+            action("Navigatie-aanwijzingen", () -> MapsNav.allowed(this)
+                            ? "Aan \u00b7 volgende afslag van Google Maps op de kaart"
+                            : "Uit \u00b7 tik en sta meldingstoegang toe voor Horizon",
+                    () -> Apps.start(this, new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")));
             action("Kaartweergave", () -> "sat".equals(prefs.getString(U.P_MAP, "street"))
                             ? "Satelliet (Esri) \u00b7 tik om te wisselen" : "Stratenkaart (nacht) \u00b7 tik om te wisselen",
                     () -> {

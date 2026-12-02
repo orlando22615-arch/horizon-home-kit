@@ -153,6 +153,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         updatePrivacy();
         loadWeather();
         startDashboard();
+        if (navCard != null) { MapsNav.listen(this::updateNav); updateNav(); }
         if (NextDnsStats.configured(this)) U.IO.execute(() -> { NextDnsStats.load(getApplicationContext()); U.MAIN.post(this::updatePrivacy); });
         startBackground();
         U.MAIN.removeCallbacks(idleTick);
@@ -178,6 +179,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(resumeWall);
         unregisterReceivers();
         stopDashboard();
+        MapsNav.listen(null);
         if (ambient) exitAmbient(false);
     }
 
@@ -453,7 +455,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             U.MAIN.removeCallbacks(openMem);
             if (has) U.MAIN.postDelayed(openMem, 200); else hideMem();
         });
-        memRow.setOnClickListener(v -> freeUpMemory());
+        memRow.setOnClickListener(v -> { if (V.isTv(this)) freeUpMemory(); else carFreeUp(); });
 
         // Right: privacy pill + HDMI, Wi-Fi, projector settings
         LinearLayout right = U.row(this);
@@ -463,7 +465,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         priv.addView(privacyIcon, new LinearLayout.LayoutParams(V.dp(13), V.dp(13)));
         privacyText = V.text(this, "", 10, 500, V.TEXT);
         priv.addView(privacyText, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
-        priv.setOnClickListener(v -> Toast.makeText(this, privacyMessage(), Toast.LENGTH_LONG).show());
+        priv.setOnClickListener(v -> {
+            if (V.isTv(this)) Toast.makeText(this, privacyMessage(), Toast.LENGTH_LONG).show();
+            else carAdBlock();
+        });
         priv.setOnFocusChangeListener((v, has) -> {
             V.stylePill(priv, has, 15, null);
             U.MAIN.removeCallbacks(openPanel);
@@ -1434,6 +1439,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
         ml.setMargins(V.dp(10), V.dp(10), 0, 0);
         mapCard.addView(mapLabel, ml);
+        this.mapLabel = mapLabel;
+        // next turn from Google Maps' navigation (when allowed), over the top left of the map
+        navCard = U.row(this);
+        navCard.setGravity(Gravity.CENTER_VERTICAL);
+        navCard.setPadding(V.dp(12), V.dp(10), V.dp(16), V.dp(10));
+        navCard.setBackground(V.shape(0xE6121A24, 16, 0));
+        navIcon = new android.widget.ImageView(this);
+        navCard.addView(navIcon, new LinearLayout.LayoutParams(V.dp(46), V.dp(46)));
+        LinearLayout navTexts = U.col(this);
+        navTitle = V.text(this, "", 22, 800, V.TEXT);
+        navTitle.setSingleLine(true);
+        navTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        navTexts.addView(navTitle);
+        navText = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.9f));
+        navText.setMaxLines(2);
+        navText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        navTexts.addView(navText);
+        navSub = V.text(this, "", 12, 600, U.alpha(V.accent(), 1f));
+        navSub.setSingleLine(true);
+        navTexts.addView(navSub, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        navCard.addView(navTexts, lp(U.WRAP, U.WRAP, 12, 0, 0, 0));
+        FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
+        nl.setMargins(V.dp(12), V.dp(12), 0, 0);
+        navCard.setVisibility(View.GONE);
+        mapCard.addView(navCard, nl);
+        navTexts.setMinimumWidth(V.dp(120));
+        navTitle.setMaxWidth(V.dp(300));
+        navText.setMaxWidth(V.dp(300));
         mapCard.setFocusable(true);
         mapCard.setContentDescription("Google Maps");
         mapCard.setOnClickListener(v -> openMaps());
@@ -1488,6 +1521,84 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextView dashTime;
+    private LinearLayout navCard;
+    private android.widget.ImageView navIcon;
+    private TextView navTitle, navText, navSub, mapLabel;
+
+    /** Shows Google Maps' next turn on the map card, or hides the card when Maps isn't navigating. */
+    private void updateNav() {
+        if (navCard == null) return;
+        MapsNav.Step st = MapsNav.current();
+        boolean on = st != null;
+        navCard.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (mapLabel != null) mapLabel.setVisibility(on ? View.GONE : View.VISIBLE);
+        if (!on) return;
+        navIcon.setImageDrawable(st.icon);
+        navIcon.setVisibility(st.icon == null ? View.GONE : View.VISIBLE);
+        navTitle.setText(st.title);
+        navText.setText(st.text);
+        navText.setVisibility(st.text.isEmpty() ? View.GONE : View.VISIBLE);
+        navSub.setText(st.sub);
+        navSub.setVisibility(st.sub.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    /** Car: close background apps (only what Android allows a normal app to close) and say how much it freed. */
+    private void carFreeUp() {
+        if (freeing) return;
+        freeing = true;
+        Toast.makeText(this, "Achtergrond-apps afsluiten\u2026", Toast.LENGTH_SHORT).show();
+        U.IO.execute(() -> {
+            final long freed = MemStats.freeUp(getApplicationContext());
+            U.MAIN.post(() -> {
+                freeing = false;
+                updateMemory();
+                Toast.makeText(this, freed > 1024 ? MemStats.mb(freed) + " vrijgemaakt" : "Niets meer om vrij te maken", Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+
+    /**
+     * Car: ad and tracker blocking through Android's Private DNS. Switches it directly when Horizon was
+     * given WRITE_SECURE_SETTINGS once over adb; otherwise explains that and opens the network settings.
+     * Uses your NextDNS profile when one is set, else AdGuard DNS (free, no account).
+     */
+    private void carAdBlock() {
+        final boolean on = nextDnsOn();
+        String nid = NextDnsStats.profile(this);
+        final String host = nid.isEmpty() ? "dns.adguard-dns.com" : nid + ".dns.nextdns.io";
+        boolean canWrite = checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+        if (canWrite) {
+            b.setTitle(on ? "Advertentieblokkering uitzetten?" : "Advertentieblokkering aanzetten?")
+             .setMessage(on ? "Het scherm gaat terug naar de gewone DNS. Advertenties en trackers laden weer."
+                            : "DNS-verzoeken gaan versleuteld via " + host + ". Advertenties en trackers worden geblokkeerd voordat ze laden.")
+             .setPositiveButton(on ? "Uitzetten" : "Aanzetten", (d, w) -> {
+                 try {
+                     if (on) {
+                         Settings.Global.putString(getContentResolver(), "private_dns_mode", "opportunistic");
+                     } else {
+                         Settings.Global.putString(getContentResolver(), "private_dns_specifier", host);
+                         Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
+                     }
+                 } catch (Throwable t) {
+                     Toast.makeText(this, "Kon Private DNS niet wijzigen", Toast.LENGTH_LONG).show();
+                 }
+                 updatePrivacy();
+             })
+             .setNegativeButton("Annuleren", null);
+        } else {
+            b.setTitle(on ? "Advertentieblokkering staat aan" : "Advertentieblokkering")
+             .setMessage(on ? privacyMessage() + "\n\nUitzetten: Netwerk en internet > Privé-DNS > Uit."
+                            : "Zet in de instellingen bij Netwerk en internet > Privé-DNS de optie \"Hostnaam van privé-DNS-provider\" aan en vul in:\n\n"
+                              + host + "\n\nWil je dat deze knop het zelf aan en uit zet? Geef Horizon dan eenmalig toestemming via adb (zie de uitleg in de chat).")
+             .setPositiveButton("Instellingen openen", (d, w) -> {
+                 try { Apps.start(this, new Intent("android.settings.WIRELESS_SETTINGS")); }
+                 catch (Throwable t) { Apps.start(this, new Intent(Settings.ACTION_SETTINGS)); }
+             })
+             .setNegativeButton("Sluiten", null);
+        }
+        b.show();
+    }
     private TextView titleName;
 
     /** Car: the menu at the top left shows the name from Settings > Your name, else "horizon". */
