@@ -1167,7 +1167,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         "Channels with a full TV guide · watch here or in Nuvio", 0, null, null);
             }
         });
-        t.setOnClickListener(v -> startActivity(new Intent(this, GuideActivity.class)));
+        // Orlando's build: TiviMate when it is installed, otherwise Horizon's own guide.
+        t.setOnClickListener(v -> {
+            Intent li = getPackageManager().getLaunchIntentForPackage("ar.tvplayer.tv");
+            if (li != null) { Apps.task(this, li, 0); startActivity(li); }
+            else startActivity(new Intent(this, GuideActivity.class));
+        });
         addToRow(svcRow, t);
     }
 
