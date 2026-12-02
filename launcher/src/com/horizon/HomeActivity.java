@@ -154,6 +154,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadWeather();
         startDashboard();
         if (navCard != null) { MapsNav.listen(this::updateNav); updateNav(); }
+        if (fmBox != null) { MapsNav.listenFm(this::updateFm); updateFm(); autoStartFm(); }
         if (NextDnsStats.configured(this)) U.IO.execute(() -> { NextDnsStats.load(getApplicationContext()); U.MAIN.post(this::updatePrivacy); });
         startBackground();
         U.MAIN.removeCallbacks(idleTick);
@@ -180,6 +181,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         unregisterReceivers();
         stopDashboard();
         MapsNav.listen(null);
+        MapsNav.listenFm(null);
         if (ambient) exitAmbient(false);
     }
 
@@ -1472,6 +1474,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.START);
         gl.setMargins(V.dp(12), 0, 0, V.dp(22));
         mapCard.addView(goBtn, gl);
+        // compass: north up <-> driving direction up (remembered), the needle shows where north is
+        compass = new TextView(this);
+        android.text.SpannableString cn = new android.text.SpannableString("\u25b2\nN");
+        cn.setSpan(new android.text.style.ForegroundColorSpan(0xFFFF3B30), 0, 1, 0);
+        cn.setSpan(new android.text.style.RelativeSizeSpan(0.75f), 0, 1, 0);
+        compass.setText(cn);
+        compass.setTextSize(15);
+        compass.setLineSpacing(0, 0.8f);
+        compass.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        compass.setTextColor(0xFFFFFFFF);
+        compass.setGravity(Gravity.CENTER);
+        compass.setContentDescription("Kaartrichting");
+        compass.setOnClickListener(v -> {
+            boolean on = !liveMap.headingUp();
+            prefs.edit().putBoolean("map_heading", on).apply();
+            liveMap.setHeadingUp(on);
+            updateCompass();
+            Toast.makeText(this, on ? "Rijrichting boven" : "Noorden boven", Toast.LENGTH_SHORT).show();
+        });
+        // top right, like Google Maps
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(V.dp(48), V.dp(48), Gravity.TOP | Gravity.END);
+        cl.setMargins(0, V.dp(12), V.dp(14), 0);
+        mapCard.addView(compass, cl);
+        liveMap.setHeadingUp(prefs.getBoolean("map_heading", false));
+        liveMap.onRotate(() -> compass.setRotation(liveMap.rotation()));
+        updateCompass();
         updateGoBtn();
         navTexts.setMinimumWidth(V.dp(120));
         navTitle.setMaxWidth(V.dp(300));
@@ -1491,7 +1519,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout dash = new LinearLayout(this);
         dash.setOrientation(LinearLayout.VERTICAL);
         dash.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        dash.setPadding(V.dp(22), V.dp(14), V.dp(26), V.dp(14));
+        dash.setPadding(V.dp(22), V.dp(56), V.dp(26), V.dp(10));   // room for the compass above
         // no card: transparent, no border, straight on the background
         LinearLayout speedRow = U.row(this);
         speedRow.setGravity(Gravity.BOTTOM);
@@ -1507,8 +1535,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
         dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
+        buildFm(dash);
         shadow(dash);
         mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
+        compass.bringToFront();   // above the dashboard layer
 
         col.addView(space(14));
         buildHero(col);
@@ -1534,6 +1564,121 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout navCard;
     private android.widget.ImageView navIcon;
     private TextView navTitle, navText, navSub, mapLabel;
+
+    // ------------------------------------------------------------------ compass (car)
+
+    private TextView compass;
+
+    private void updateCompass() {
+        if (compass == null) return;
+        boolean up = liveMap != null && liveMap.headingUp();
+        // filled circle when the map turns with the car, outline when north is up
+        compass.setBackground(V.shape(up ? 0xF0121A24 : 0xD9121A24, 24, up ? V.accent() : 0x66FFFFFF));
+        compass.setRotation(liveMap == null ? 0 : liveMap.rotation());
+    }
+
+    // ------------------------------------------------------------------ Flitsmeister (car)
+
+    private LinearLayout fmBox, fmButtons;
+    private TextView fmStatus, fmAlert;
+    private static boolean fmStartedOnce;
+
+    /** Flitsmeister's package on this device, or null when it isn't installed. */
+    private String fmPkg() {
+        android.content.pm.PackageManager pm = getPackageManager();
+        for (String p : new String[] {"nl.flitsmeister", "nl.flitsmeister.app", "com.flitsmeister"}) {
+            if (pm.getLaunchIntentForPackage(p) != null) return p;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(i, 0)) {
+                String p = r.activityInfo.packageName;
+                if (MapsNav.isFm(p) || String.valueOf(r.loadLabel(pm)).toLowerCase(Locale.ROOT).contains("flitsmeister")) return p;
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    /** A small Flitsmeister layer under the temperature: running or not, the latest alert, its own buttons. */
+    private void buildFm(LinearLayout dash) {
+        if (fmPkg() == null) return;
+        fmBox = U.col(this);
+        fmBox.setGravity(Gravity.END);
+        fmStatus = V.text(this, "", 13, 700, U.alpha(V.TEXT, 0.85f));
+        fmStatus.setGravity(Gravity.END);
+        fmBox.addView(fmStatus);
+        fmAlert = V.text(this, "", 15, 800, 0xFFFF6B5E);
+        fmAlert.setGravity(Gravity.END);
+        fmAlert.setMaxLines(2);
+        fmAlert.setMaxWidth(V.dp(260));
+        fmAlert.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        fmBox.addView(fmAlert, lp(U.WRAP, U.WRAP, 0, 3, 0, 0));
+        fmButtons = U.row(this);
+        fmButtons.setGravity(Gravity.END);
+        fmBox.addView(fmButtons, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        fmBox.setOnClickListener(v -> openFm());
+        dash.addView(fmBox, lp(U.WRAP, U.WRAP, 0, 16, 0, 0));
+        U.MAIN.postDelayed(fmTick, 30000);
+    }
+
+    private final Runnable fmTick = new Runnable() {
+        @Override public void run() {
+            if (fmBox == null) return;
+            updateFm();   // let an old alert fade out
+            U.MAIN.postDelayed(this, 30000);
+        }
+    };
+
+    private void openFm() {
+        String p = fmPkg();
+        if (p != null) Apps.launchPackage(this, p);
+    }
+
+    private void updateFm() {
+        if (fmBox == null) return;
+        MapsNav.Fm f = MapsNav.fm();
+        boolean know = MapsNav.allowed(this);
+        if (!know) fmStatus.setText("\u25cf Flitsmeister \u00b7 tik om te openen");
+        else fmStatus.setText(f.active ? "\u25cf Flitsmeister actief" : "\u25cb Flitsmeister staat uit \u00b7 tik om te starten");
+        fmStatus.setTextColor(f.active ? 0xFF7CE38B : U.alpha(V.TEXT, 0.75f));
+        boolean fresh = !f.alert.isEmpty() && System.currentTimeMillis() - f.alertAt < 3 * 60 * 1000;
+        fmAlert.setText(f.alert);
+        fmAlert.setVisibility(fresh ? View.VISIBLE : View.GONE);
+        // Flitsmeister's own notification buttons (Android can't mute one app; these are its own controls)
+        fmButtons.removeAllViews();
+        if (f.actions != null) {
+            int shown = 0;
+            for (final android.app.Notification.Action a : f.actions) {
+                if (a == null || a.actionIntent == null || a.title == null || shown >= 2) continue;
+                TextView b = V.text(this, String.valueOf(a.title), 12, 700, V.TEXT);
+                b.setPadding(V.dp(12), V.dp(6), V.dp(12), V.dp(6));
+                b.setBackground(V.shape(0xB3121A24, 14, 0x40FFFFFF));
+                b.setOnClickListener(v -> { try { a.actionIntent.send(); } catch (Throwable ignored) {} });
+                fmButtons.addView(b, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+                shown++;
+            }
+        }
+        fmButtons.setVisibility(fmButtons.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Car: start Flitsmeister once after Horizon starts when it isn't running, then come back to Horizon. */
+    private void autoStartFm() {
+        if (fmStartedOnce || !prefs.getBoolean("fm_autostart", true)) return;
+        final String p = fmPkg();
+        if (p == null) return;
+        fmStartedOnce = true;
+        // give the notification listener a moment to report whether Flitsmeister already runs
+        U.MAIN.postDelayed(() -> {
+            if (MapsNav.allowed(this) && MapsNav.fm().active) return;
+            Intent i = getPackageManager().getLaunchIntentForPackage(p);
+            if (i == null) return;
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                U.MAIN.postDelayed(() -> startActivity(new Intent(this, HomeActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK)), 4000);
+            } catch (Throwable ignored) {}
+        }, 2500);
+    }
 
     // ------------------------------------------------------------------ own destination and route (car)
 

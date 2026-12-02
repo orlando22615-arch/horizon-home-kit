@@ -183,6 +183,15 @@ public class SettingsActivity extends Activity {
                             ? "Aan \u00b7 volgende afslag van Google Maps op de kaart"
                             : "Uit \u00b7 tik en sta meldingstoegang toe voor Horizon",
                     () -> Apps.start(this, new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")));
+            toggle("Flitsmeister automatisch starten", "Start Flitsmeister op de achtergrond als Horizon opstart en het nog niet draait", "fm_autostart", true);
+            action("Flitsmeister op de achtergrond houden", () -> "Tik \u00b7 zet bij Batterij \u201cNiet beperkt\u201d en sta Autostart toe",
+                    () -> {
+                        String p = null;
+                        for (String c : new String[] {"nl.flitsmeister", "nl.flitsmeister.app", "com.flitsmeister"})
+                            if (getPackageManager().getLaunchIntentForPackage(c) != null) { p = c; break; }
+                        if (p == null) { android.widget.Toast.makeText(this, "Flitsmeister is niet gevonden", android.widget.Toast.LENGTH_LONG).show(); return; }
+                        Apps.start(this, new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + p)));
+                    });
             action("Kaartweergave", () -> "sat".equals(prefs.getString(U.P_MAP, "street"))
                             ? "Satelliet (Esri) \u00b7 tik om te wisselen" : "Stratenkaart (nacht) \u00b7 tik om te wisselen",
                     () -> {

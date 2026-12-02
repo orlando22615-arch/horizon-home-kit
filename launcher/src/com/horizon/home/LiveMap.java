@@ -61,6 +61,17 @@ final class LiveMap extends View {
     private double lat = Double.NaN, lon;
     private float bearing = Float.NaN;
     private float focusX = 0.5f;
+    private boolean headingUp;          // map turns with the car (like Google Maps' compass mode)
+    private float rot;                  // current map rotation in degrees (smoothed)
+
+    /** true: driving direction at the top, the map turns; false: north at the top. */
+    void setHeadingUp(boolean on) { headingUp = on; invalidate(); }
+    boolean headingUp() { return headingUp; }
+    /** Current map rotation, for the compass needle (0 = north up). */
+    float rotation() { return rot; }
+    private Runnable onRotate;
+    private float lastRot = -1;
+    void onRotate(Runnable r) { onRotate = r; }
     private double[] route;            // lat, lon pairs of Horizon's own route, or null
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path routePath = new Path();
@@ -138,8 +149,24 @@ final class LiveMap extends View {
         double wy = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n;
         // the car sits a little below the centre, so more of the road ahead is visible
         float cx = w * focusX, cy = h * 0.62f;
-        int x0 = (int) Math.floor(wx - cx / tile), x1 = (int) Math.floor(wx + (w - cx) / tile);
-        int y0 = (int) Math.floor(wy - cy / tile), y1 = (int) Math.floor(wy + (h - cy) / tile);
+        // heading-up: turn the map so the driving direction points up; ease towards the target angle
+        float target = headingUp && !Float.isNaN(bearing) ? -bearing : 0f;
+        float diff = ((target - rot) % 360 + 540) % 360 - 180;
+        if (Math.abs(diff) > 0.3f) { rot += diff * 0.25f; postInvalidateOnAnimation(); } else rot = target;
+        rot = ((rot % 360) + 360) % 360;
+        int x0, x1, y0, y1;
+        if (rot == 0) {
+            x0 = (int) Math.floor(wx - cx / tile); x1 = (int) Math.floor(wx + (w - cx) / tile);
+            y0 = (int) Math.floor(wy - cy / tile); y1 = (int) Math.floor(wy + (h - cy) / tile);
+        } else {
+            // turned map: cover the circle around the car that reaches the farthest screen corner
+            double r = Math.max(Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy)), Math.max(Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy))) / tile;
+            x0 = (int) Math.floor(wx - r); x1 = (int) Math.floor(wx + r);
+            y0 = (int) Math.floor(wy - r); y1 = (int) Math.floor(wy + r);
+        }
+        if (rot != lastRot) { lastRot = rot; if (onRotate != null) onRotate.run(); }
+        c.save();
+        if (rot != 0) c.rotate(rot, cx, cy);
         // request the tiles nearest the car first, then one ring around the screen (prefetch)
         final double fx = wx, fy = wy;
         List<int[]> order = new ArrayList<>();
@@ -188,6 +215,7 @@ final class LiveMap extends View {
             line.setColor(0xFFE53935);
             c.drawCircle(dx, dy, V.dpf(6.5f), line);
         }
+        c.restore();
         // the car: an arrow in the accent colour when moving, a dot when standing still
         int accent = V.accent();
         mark.setStyle(Paint.Style.FILL);
@@ -200,7 +228,7 @@ final class LiveMap extends View {
             c.drawCircle(cx, cy, V.dpf(6.5f), mark);
         } else {
             c.save();
-            c.rotate(bearing, cx, cy);
+            c.rotate(bearing + rot, cx, cy);
             Path a = new Path();
             float s = V.dpf(13);
             a.moveTo(cx, cy - s);
@@ -246,7 +274,7 @@ final class LiveMap extends View {
                             : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.14 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.15 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {
