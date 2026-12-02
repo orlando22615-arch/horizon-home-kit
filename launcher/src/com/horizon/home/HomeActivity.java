@@ -360,6 +360,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         loadWeather();
     }
 
+    private static final String MAPS = "com.google.android.apps.maps";
+
+    private void openMaps() {
+        if (!Apps.launchPackage(this, MAPS))
+            Toast.makeText(this, "Google Maps is not installed on this device", Toast.LENGTH_LONG).show();
+    }
+
     private View space(float dp) {
         View v = new View(this);
         v.setLayoutParams(new LinearLayout.LayoutParams(1, V.dp(dp)));
@@ -390,6 +397,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         menu.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         LinearLayout left = U.row(this);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+        if (!V.isTv(this)) {
+            // Car screen: one tap back to navigation.
+            LinearLayout maps = V.pill(this, 34, 14, 14);
+            TextView mapsText = V.text(this, "Maps", 14, 700, V.TEXT);
+            maps.addView(mapsText);
+            V.tint(maps, V.TEXT);
+            maps.setContentDescription("Google Maps");
+            maps.setOnClickListener(v -> openMaps());
+            left.addView(maps, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
+        }
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
