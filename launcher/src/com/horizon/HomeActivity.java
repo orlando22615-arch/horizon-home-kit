@@ -1497,9 +1497,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             Toast.makeText(this, on ? (hasCompassSensor() ? "Rijrichting boven" : "Rijrichting boven \u00b7 de kaart draait mee zodra je rijdt")
                     : "Noorden boven", Toast.LENGTH_LONG).show();
         });
-        // top right, like Google Maps
-        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(V.dp(48), V.dp(48), Gravity.TOP | Gravity.END);
-        cl.setMargins(0, V.dp(12), V.dp(14), 0);
+        // bottom right corner (clock and speed take the top right)
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(V.dp(48), V.dp(48), Gravity.BOTTOM | Gravity.END);
+        cl.setMargins(0, 0, V.dp(16), V.dp(18));
         mapCard.addView(compass, cl);
         liveMap.setHeadingUp(prefs.getBoolean("map_heading", false));
         liveMap.onRotate(() -> compass.setRotation(liveMap.rotation()));
@@ -1522,8 +1522,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mapCard.addView(scrim, new FrameLayout.LayoutParams(V.dp(340), U.MATCH, Gravity.END));
         LinearLayout dash = new LinearLayout(this);
         dash.setOrientation(LinearLayout.VERTICAL);
-        dash.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        dash.setPadding(V.dp(22), V.dp(56), V.dp(26), V.dp(10));   // room for the compass above
+        dash.setGravity(Gravity.TOP | Gravity.END);
+        dash.setPadding(V.dp(22), V.dp(12), V.dp(26), V.dp(10));   // top right: time, date, temperature, then the speed
         // no card: transparent, no border, straight on the background
         LinearLayout speedRow = U.row(this);
         speedRow.setGravity(Gravity.BOTTOM);
@@ -1531,21 +1531,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dashSpeed.setIncludeFontPadding(false);
         speedRow.addView(dashSpeed);
         speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
-        dash.addView(speedRow);
         dashTime = V.text(this, "", 34, 700, V.TEXT);
         dashTime.setIncludeFontPadding(false);
-        dash.addView(dashTime, lp(U.WRAP, U.WRAP, 0, 14, 0, 0));
+        dash.addView(dashTime);
         dashDate = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
-        dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
+        dash.addView(dashDate, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
         dashTemp = V.text(this, "", 14, 600, U.alpha(V.TEXT, 0.8f));
-        dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
+        dash.addView(dashTemp, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        dash.addView(speedRow, lp(U.WRAP, U.WRAP, 0, 10, 0, 0));
         shadow(dash);
         mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
         buildFm(mapCard);
-        dash.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+        // Flitsmeister sits at the bottom, right after the destination button (its width varies)
+        goBtn.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) fmBox.getLayoutParams();
-            int want = (r - l) + V.dp(4);
-            if (p.rightMargin != want) { p.rightMargin = want; fmBox.post(() -> fmBox.setLayoutParams(p)); }
+            int want = r + V.dp(10);
+            if (p.leftMargin != want) { p.leftMargin = want; fmBox.post(() -> fmBox.setLayoutParams(p)); }
         });
         compass.bringToFront();   // above the dashboard layer
 
@@ -1658,7 +1659,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** A small Flitsmeister layer under the temperature: running or not, the latest alert, its own buttons. */
-    /** Flitsmeister as one pill on the right half of the map, left of the speed: status, or the latest alert in red. */
+    /** Flitsmeister as one pill at the bottom of the map, next to the destination button: status, or the latest alert in red. */
     private void buildFm(FrameLayout mapCard) {
         fmBox = U.row(this);
         fmBox.setGravity(Gravity.CENTER_VERTICAL);
@@ -1666,17 +1667,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         fmStatus = V.text(this, "", 14, 700, V.TEXT);
         fmStatus.setMaxLines(2);
         fmStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        fmStatus.setMaxWidth(V.dp(340));
+        fmStatus.setMaxWidth(V.dp(360));
         fmBox.addView(fmStatus, lp(U.WRAP, U.WRAP, 0, 0, 6, 0));
         fmAlert = fmStatus;   // one line: the alert replaces the status while it is fresh
         fmButtons = U.row(this);
         fmBox.addView(fmButtons);
         fmBox.setOnClickListener(v -> openFm());
-        // right half of the map, just left of the speed/clock layer (the left side is for the turn
-        // instructions and the destination); the right margin follows the dashboard's width
-        final FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER_VERTICAL | Gravity.END);
-        fl.setMargins(0, 0, V.dp(240), 0);
-        fmBox.setTranslationY(-V.dpf(24));   // level with the big speed number
+        // bottom of the map, next to the destination button ("Navigeer naar…")
+        final FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.START);
+        fl.setMargins(V.dp(300), 0, 0, V.dp(22));
         mapCard.addView(fmBox, fl);
         fmBox.setVisibility(View.GONE);
         U.MAIN.postDelayed(fmTick, 30000);
