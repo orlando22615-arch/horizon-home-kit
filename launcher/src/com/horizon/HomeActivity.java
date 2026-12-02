@@ -1418,6 +1418,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private TextView dashSpeed, dashDate, dashTemp;
     private Icon dashWx;
+    private SpeedLimit speedSign;
+    private int lastKmh;
+
+    /** Speed in red when it is over the limit of this road (a little margin for GPS). */
+    private void colourSpeed() {
+        if (dashSpeed == null) return;
+        int lim = speedSign == null ? -1 : speedSign.limit();
+        dashSpeed.setTextColor(lim > 0 && lastKmh > lim + 2 ? 0xFFFF4B3E : V.TEXT);
+    }
     private android.location.LocationManager gps;
     private android.location.Location lastFix;
     private long lastFixAt;
@@ -1541,6 +1550,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         speedRow.setGravity(Gravity.BOTTOM);
         dashSpeed = V.text(this, "\u2013", 62, 800, V.TEXT);
         dashSpeed.setIncludeFontPadding(false);
+        // speed limit of this road as a round traffic sign, left of the speed
+        speedSign = new SpeedLimit(this);
+        LinearLayout.LayoutParams sl = lp(V.dp(54), V.dp(54), 0, 0, 14, 0);
+        sl.gravity = Gravity.CENTER_VERTICAL;
+        speedRow.addView(speedSign, sl);
         speedRow.addView(dashSpeed);
         speedRow.addView(V.text(this, "km/u", 15, 600, U.alpha(V.TEXT, 0.7f)), lp(U.WRAP, U.WRAP, 8, 0, 0, 10));
         dashTime = V.text(this, "", 34, 700, V.TEXT);
@@ -2098,6 +2112,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int kmh = Math.round(mps * 3.6f);
         if (kmh < 3) kmh = 0;   // GPS jitter while standing still
         dashSpeed.setText(String.valueOf(kmh));
+        lastKmh = kmh;
+        colourSpeed();
+        if (speedSign != null) SpeedLimit.lookup(l.getLatitude(), l.getLongitude(), l.getBearing(), v -> { speedSign.set(v); colourSpeed(); });
         lastFixAt = System.currentTimeMillis();
         // Weather for where the car is: when it is more than 10 km from the saved place, save and reload.
         double lat = Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
