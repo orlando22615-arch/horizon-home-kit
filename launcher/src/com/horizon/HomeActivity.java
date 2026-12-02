@@ -1653,22 +1653,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** A small Flitsmeister layer under the temperature: running or not, the latest alert, its own buttons. */
-    /** Flitsmeister as one pill at the top of the map, left of the compass: status, or the latest alert in red. */
+    /** Flitsmeister as one pill on the left of the map, above the destination button: status, or the latest alert in red. */
     private void buildFm(FrameLayout mapCard) {
         fmBox = U.row(this);
         fmBox.setGravity(Gravity.CENTER_VERTICAL);
         fmBox.setPadding(V.dp(14), V.dp(8), V.dp(8), V.dp(8));
         fmStatus = V.text(this, "", 14, 700, V.TEXT);
-        fmStatus.setSingleLine(true);
+        fmStatus.setMaxLines(2);
         fmStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        fmStatus.setMaxWidth(V.dp(380));
+        fmStatus.setMaxWidth(V.dp(420));
         fmBox.addView(fmStatus, lp(U.WRAP, U.WRAP, 0, 0, 6, 0));
         fmAlert = fmStatus;   // one line: the alert replaces the status while it is fresh
         fmButtons = U.row(this);
         fmBox.addView(fmButtons);
         fmBox.setOnClickListener(v -> openFm());
-        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
-        fl.setMargins(0, V.dp(16), V.dp(14 + 48 + 10), 0);
+        // left side of the map, just above "Navigeer naar…"
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.START);
+        fl.setMargins(V.dp(12), 0, 0, V.dp(22 + 40 + 10));
         mapCard.addView(fmBox, fl);
         fmBox.setVisibility(View.GONE);
         U.MAIN.postDelayed(fmTick, 30000);
