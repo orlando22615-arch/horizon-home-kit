@@ -70,6 +70,7 @@ public class CarButtons extends AccessibilityService {
         String p = e.getPackageName().toString();
         if (p.equals("com.android.systemui") || p.equals("android")) return;
         front = p;
+        applyVisibility();
     }
 
     /**
@@ -104,8 +105,17 @@ public class CarButtons extends AccessibilityService {
         if (s != null) U.MAIN.post(s::applyVisibility);
     }
 
+    private long homeCheckedAt;
+    private boolean homeOk;
+
+    /** Visible only while Horizon is the home screen (so not on a phone where it is just an app) and not on Horizon itself. */
     private void applyVisibility() {
-        if (box != null) box.setVisibility(horizonFront ? View.GONE : View.VISIBLE);
+        if (box == null) return;
+        long now = System.currentTimeMillis();
+        if (now - homeCheckedAt > 5000) { homeOk = Apps.isHome(this); homeCheckedAt = now; }
+        boolean show = homeOk && !horizonFront;
+        box.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show && expanded) setExpanded(false);
     }
 
     static boolean floatingOn(android.content.Context c) {
@@ -126,8 +136,18 @@ public class CarButtons extends AccessibilityService {
     static void volume(android.content.Context c, int dir) {
         try {
             android.media.AudioManager am = c.getSystemService(android.media.AudioManager.class);
-            am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, dir, android.media.AudioManager.FLAG_SHOW_UI);
+            // No system volume bar: on the car it covered Horizon's buttons for seconds, so a second
+            // tap didn't land. The level shows on Horizon's own mute button instead.
+            am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, dir, 0);
         } catch (Throwable ignored) {}
+    }
+
+    /** Current media volume as "7/15", for a moment on the mute button. */
+    static String level(android.content.Context c) {
+        try {
+            android.media.AudioManager am = c.getSystemService(android.media.AudioManager.class);
+            return am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + "";
+        } catch (Throwable t) { return ""; }
     }
 
     static boolean muted(android.content.Context c) {
@@ -137,99 +157,140 @@ public class CarButtons extends AccessibilityService {
     }
 
     private TextView muteView;
+    private LinearLayout items;
+    private WindowManager.LayoutParams wlp;
+    private boolean expanded;
+    private final Runnable collapse = () -> setExpanded(false);
+    private static final String MUTE = "\ud83d\udd07\ufe0e";
 
     /**
-     * One row of buttons that floats above every app: Back, Home, Recent apps, then previous,
-     * play/pause, next, volume down, volume up and mute. Drag it by the grip (or any button) to move
-     * it; the place is remembered.
+     * A small "⋮⋮" handle floats above every app. Tap it and the full row opens in the middle of the
+     * screen: Back, Home, Recent apps, previous, play/pause, next, volume down, volume up and mute.
+     * It folds back after a few seconds, or with another tap on the handle. Drag the handle to move it.
+     * Only while Horizon is the home screen, and not on Horizon itself (that has the same buttons).
      */
     private void show() {
         if (box != null) return;
         V.init(this);
         final WindowManager wm = getSystemService(WindowManager.class);
-        LinearLayout bar = new LinearLayout(this);
+        final LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        int pad = V.dp(5);
+        int pad = V.dp(4);
         bar.setPadding(pad, pad, pad, pad);
-        bar.setBackground(V.shape(0xD015171C, 26, 0x40FFFFFF));
-        final int size = V.dp(42);
+        bar.setBackground(V.shape(0x40000000, 26, 0x99FFFFFF));   // minimal: see-through, thin border
+        final int size = V.dp(44);
 
         TextView grip = new TextView(this);
-        grip.setText("⋮⋮");
-        grip.setTextColor(0x99FFFFFF);
+        grip.setText("\u22ee\u22ee\u22ee");
+        grip.setTextColor(0xE6FFFFFF);
+        grip.setShadowLayer(V.dpf(3), 0, 0, 0xCC000000);
         grip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, V.dpf(16));
         grip.setGravity(Gravity.CENTER);
-        grip.setContentDescription("Verplaatsen");
-        bar.addView(grip, new LinearLayout.LayoutParams(V.dp(24), size));
+        grip.setContentDescription("Knoppen");
+        bar.addView(grip, new LinearLayout.LayoutParams(V.dp(40), size));
 
-        add(bar, size, 2, button("\u2190", "Terug", CarButtons::back));
-        add(bar, size, 6, button("\u2302", "Home", () -> performGlobalAction(GLOBAL_ACTION_HOME)));
-        add(bar, size, 6, button("\u2750", "Recente apps", () -> performGlobalAction(GLOBAL_ACTION_RECENTS)));
-        add(bar, size, 14, button("\u23ee\ufe0e", "Vorige", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS)));
-        add(bar, size, 6, button("\u23ef\ufe0e", "Afspelen/pauze", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)));
-        add(bar, size, 6, button("\u23ed\ufe0e", "Volgende", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT)));
-        add(bar, size, 14, button("\ud83d\udd09\ufe0e", "Zachter", () -> volume(this, android.media.AudioManager.ADJUST_LOWER)));
-        add(bar, size, 6, button("\ud83d\udd0a\ufe0e", "Harder", () -> volume(this, android.media.AudioManager.ADJUST_RAISE)));
-        muteView = button("\ud83d\udd07\ufe0e", "Dempen", () -> {
+        items = new LinearLayout(this);
+        items.setOrientation(LinearLayout.HORIZONTAL);
+        items.setGravity(Gravity.CENTER_VERTICAL);
+        TextView backB = button("\u2190", "Terug", CarButtons::back);
+        backB.setOnLongClickListener(v -> { performGlobalAction(GLOBAL_ACTION_HOME); return true; });
+        add(items, size, 0, backB);
+        add(items, size, 4, button("\u2302", "Home", () -> performGlobalAction(GLOBAL_ACTION_HOME)));
+        add(items, size, 4, button("\u2750", "Recente apps", () -> performGlobalAction(GLOBAL_ACTION_RECENTS)));
+        add(items, size, 16, button("\u23ee\ufe0e", "Vorige", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS)));
+        add(items, size, 4, button("\u23ef\ufe0e", "Afspelen/pauze", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)));
+        add(items, size, 4, button("\u23ed\ufe0e", "Volgende", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT)));
+        add(items, size, 16, button("\ud83d\udd09\ufe0e", "Zachter", () -> { volume(this, android.media.AudioManager.ADJUST_LOWER); flashLevel(); }));
+        add(items, size, 4, button("\ud83d\udd0a\ufe0e", "Harder", () -> { volume(this, android.media.AudioManager.ADJUST_RAISE); flashLevel(); }));
+        muteView = button(MUTE, "Dempen", () -> {
             volume(this, android.media.AudioManager.ADJUST_TOGGLE_MUTE);
             U.MAIN.postDelayed(this::paintMute, 150);
         });
-        add(bar, size, 6, muteView);
+        add(items, size, 4, muteView);
         paintMute();
+        items.setVisibility(View.GONE);
+        bar.addView(items, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
 
-        final WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+        wlp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.TOP | Gravity.START;
+        wlp.gravity = Gravity.TOP | Gravity.START;
         android.content.SharedPreferences p = U.prefs(this);
         int sw = getResources().getDisplayMetrics().widthPixels;
-        bar.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        // New key: the old vertical buttons remembered a place at the right edge that no longer fits.
-        lp.x = p.getInt("carbar_x", Math.max(0, (sw - bar.getMeasuredWidth()) / 2));
-        lp.y = p.getInt("carbar_y", V.dp(56));
+        wlp.x = p.getInt("carhandle_x", sw - V.dp(70));
+        wlp.y = p.getInt("carhandle_y", V.dp(120));
         box = bar;
-        wm.addView(bar, lp);
+        wm.addView(bar, wlp);
         applyVisibility();
 
-        // Drag: a move of more than a few pixels drags the bar instead of pressing a button.
-        View.OnTouchListener drag = new View.OnTouchListener() {
+        // The handle: tap opens or folds the row, a drag moves the folded handle.
+        grip.setOnTouchListener(new View.OnTouchListener() {
             float sx, sy; int ox, oy; boolean moved;
             @Override public boolean onTouch(View v, MotionEvent e) {
                 switch (e.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:
-                        sx = e.getRawX(); sy = e.getRawY(); ox = lp.x; oy = lp.y; moved = false;
-                        v.setPressed(true);
+                        sx = e.getRawX(); sy = e.getRawY(); ox = wlp.x; oy = wlp.y; moved = false;
                         return true;
                     case MotionEvent.ACTION_MOVE:
-                        if (Math.abs(e.getRawX() - sx) + Math.abs(e.getRawY() - sy) > V.dp(12)) moved = true;
+                        if (!expanded && Math.abs(e.getRawX() - sx) + Math.abs(e.getRawY() - sy) > V.dp(12)) moved = true;
                         if (moved) {
-                            lp.x = Math.max(0, Math.round(ox + e.getRawX() - sx));
-                            lp.y = Math.max(0, Math.round(oy + e.getRawY() - sy));
-                            try { wm.updateViewLayout(box, lp); } catch (Throwable ignored) {}
+                            wlp.x = Math.max(0, Math.round(ox + e.getRawX() - sx));
+                            wlp.y = Math.max(0, Math.round(oy + e.getRawY() - sy));
+                            try { wm.updateViewLayout(box, wlp); } catch (Throwable ignored) {}
                         }
                         return true;
                     case MotionEvent.ACTION_UP:
-                        v.setPressed(false);
-                        if (moved) U.prefs(CarButtons.this).edit().putInt("carbar_x", lp.x).putInt("carbar_y", lp.y).apply();
-                        else v.performClick();
-                        return true;
-                    case MotionEvent.ACTION_CANCEL:
-                        v.setPressed(false);
+                        if (moved) U.prefs(CarButtons.this).edit().putInt("carhandle_x", wlp.x).putInt("carhandle_y", wlp.y).apply();
+                        else setExpanded(!expanded);
                         return true;
                 }
                 return false;
             }
-        };
-        for (int i = 0; i < bar.getChildCount(); i++) bar.getChildAt(i).setOnTouchListener(drag);
+        });
     }
+
+    private void setExpanded(boolean on) {
+        if (box == null || items == null) return;
+        expanded = on;
+        U.MAIN.removeCallbacks(collapse);
+        WindowManager wm = getSystemService(WindowManager.class);
+        items.setVisibility(on ? View.VISIBLE : View.GONE);
+        android.content.SharedPreferences p = U.prefs(this);
+        if (on) {
+            box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
+            wlp.x = Math.max(0, (sw - box.getMeasuredWidth()) / 2);
+            wlp.y = Math.max(0, (sh - box.getMeasuredHeight()) / 2);
+            U.MAIN.postDelayed(collapse, 8000);
+        } else {
+            wlp.x = p.getInt("carhandle_x", getResources().getDisplayMetrics().widthPixels - V.dp(70));
+            wlp.y = p.getInt("carhandle_y", V.dp(120));
+        }
+        try { wm.updateViewLayout(box, wlp); } catch (Throwable ignored) {}
+    }
+
+    /** Any tap on the open row keeps it open a little longer. */
+    private void touched() {
+        if (!expanded) return;
+        U.MAIN.removeCallbacks(collapse);
+        U.MAIN.postDelayed(collapse, 8000);
+    }
+
+    private void flashLevel() {
+        if (muteView == null) return;
+        muteView.setText(level(this));
+        U.MAIN.removeCallbacks(restoreMute);
+        U.MAIN.postDelayed(restoreMute, 1500);
+    }
+
+    private final Runnable restoreMute = () -> { if (muteView != null) muteView.setText(MUTE); };
 
     private void paintMute() {
         if (muteView == null) return;
-        boolean m = muted(this);
-        muteView.setBackground(V.shape(m ? 0xE0C0392B : 0x33FFFFFF, 21, 0x40FFFFFF));
+        muteView.setTextColor(muted(this) ? 0xFFFF4D4D : 0xFFFFFFFF);
     }
 
     private static void add(LinearLayout bar, int size, int gapDp, View b) {
@@ -245,9 +306,9 @@ public class CarButtons extends AccessibilityService {
         b.setTextColor(0xFFFFFFFF);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
-        b.setBackground(V.shape(0x33FFFFFF, 21, 0x40FFFFFF));
+        b.setShadowLayer(V.dpf(3), 0, 0, 0xCC000000);   // readable on light and dark maps without a fill
         b.setContentDescription(description);
-        b.setOnClickListener(v -> action.run());
+        b.setOnClickListener(v -> { action.run(); touched(); });
         return b;
     }
 

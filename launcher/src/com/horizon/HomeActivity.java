@@ -1836,7 +1836,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Back, Home, Recents, previous, play/pause, next and mute as round buttons next to the name. */
     private void addCarControls(LinearLayout row) {
-        carBtn(row, "\u2190", "Terug", 12, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
+        carBtn(row, "\u2190", "Terug", 12, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+                .setOnLongClickListener(v -> { globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME); return true; });
         carBtn(row, "\u2302", "Home", 8, () -> {
             if (!globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME))
                 startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
@@ -1847,8 +1848,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 8, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
         carBtn(row, "\u23ed\ufe0e", "Volgende", 8, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
         carGap(row);
-        carBtn(row, "\ud83d\udd09\ufe0e", "Zachter", 0, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_LOWER));
-        carBtn(row, "\ud83d\udd0a\ufe0e", "Harder", 8, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_RAISE));
+        carBtn(row, "\ud83d\udd09\ufe0e", "Zachter", 0, () -> { CarButtons.volume(this, android.media.AudioManager.ADJUST_LOWER); flashLevel(); });
+        carBtn(row, "\ud83d\udd0a\ufe0e", "Harder", 8, () -> { CarButtons.volume(this, android.media.AudioManager.ADJUST_RAISE); flashLevel(); });
         muteBtn = carBtn(row, "\ud83d\udd07\ufe0e", "Dempen", 8, () -> {
             CarButtons.volume(this, android.media.AudioManager.ADJUST_TOGGLE_MUTE);
             U.MAIN.postDelayed(this::paintMute, 150);
@@ -1862,6 +1863,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextView muteBtn;
+
+    private final Runnable restoreMute = () -> { if (muteBtn != null) muteBtn.setText("\ud83d\udd07\ufe0e"); };
+
+    /** The volume level shows on the mute button for a moment (the car's own volume bar is not used). */
+    private void flashLevel() {
+        if (muteBtn == null) return;
+        muteBtn.setText(CarButtons.level(this));
+        U.MAIN.removeCallbacks(restoreMute);
+        U.MAIN.postDelayed(restoreMute, 1500);
+    }
 
     private void paintMute() {
         if (muteBtn == null) return;
