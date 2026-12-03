@@ -116,7 +116,7 @@ public class CarButtons extends AccessibilityService {
         long now = System.currentTimeMillis();
         if (now - homeCheckedAt > 5000) { homeOk = Apps.isHome(this); homeCheckedAt = now; }
         // On the car Horizon is the home screen. On a phone the bar is there from the moment you open
-        // Horizon until you close it (swipe it away) or hide the bar with a long press on the handle.
+        // Horizon until you hide the bar with a long press on the handle (opening Horizon brings it back).
         boolean session = U.prefs(this).getBoolean("bar_session", false);
         boolean show = (homeOk || session) && !horizonFront;
         box.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -183,7 +183,7 @@ public class CarButtons extends AccessibilityService {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         int pad = V.dp(4);
         bar.setPadding(pad, pad, pad, pad);
-        bar.setBackground(V.shape(0x40000000, 26, 0x99FFFFFF));   // minimal: see-through, thin border
+        // minimal: no background and no border, only the white symbols with a soft shadow
         final int size = V.dp(44);
 
         TextView grip = new TextView(this);
@@ -285,8 +285,8 @@ public class CarButtons extends AccessibilityService {
         if (on) {
             box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
             int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
-            wlp.x = Math.max(0, (sw - box.getMeasuredWidth()) / 2);
-            wlp.y = Math.max(0, (sh - box.getMeasuredHeight()) / 2);
+            wlp.x = Math.max(0, (sw - box.getMeasuredWidth()) / 2);   // open: always at the top, centred
+            wlp.y = V.dp(6);
             U.MAIN.postDelayed(collapse, 8000);
         } else {
             wlp.x = p.getInt("carhandle_x", getResources().getDisplayMetrics().widthPixels - V.dp(70));
