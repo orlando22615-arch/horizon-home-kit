@@ -90,6 +90,11 @@ final class LiveMap extends View {
     /** Horizontal spot of the car on the map (0..1), e.g. left of an overlay on the right. */
     void setFocusX(float f) { focusX = f; invalidate(); }
 
+    private float focusY = 0.62f;
+
+    /** Vertical spot of the car (0..1), e.g. a little below the middle of the part above the app rows. */
+    void setFocusY(float f) { if (Math.abs(f - focusY) > 0.001f) { focusY = f; invalidate(); } }
+
     LiveMap(Context c) {
         super(c);
         // Night style: invert the light OSM map, then shift it towards dark blue-grey.
@@ -147,7 +152,7 @@ final class LiveMap extends View {
         if (Double.isNaN(lat)) {
             text.setTextAlign(Paint.Align.CENTER);
             text.setTextSize(V.dpf(12));
-            c.drawText("Wachten op GPS…", w * focusX, h / 2f, text);
+            c.drawText("Wachten op GPS…", w * focusX, h * focusY, text);
             text.setTextSize(V.dpf(8));
             return;
         }
@@ -157,7 +162,7 @@ final class LiveMap extends View {
         double latR = Math.toRadians(lat);
         double wy = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n;
         // the car sits a little below the centre, so more of the road ahead is visible
-        float cx = w * focusX, cy = h * 0.62f;
+        float cx = w * focusX, cy = h * focusY;
         // heading-up: turn the map so the driving direction points up; ease towards the target angle
         float head = !moving && !Float.isNaN(sensorHeading) ? sensorHeading : bearing;
         float target = headingUp && !Float.isNaN(head) ? -head : 0f;
@@ -292,7 +297,7 @@ final class LiveMap extends View {
                             : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.25 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.26 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {

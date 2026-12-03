@@ -175,9 +175,9 @@ public class SettingsActivity extends Activity {
                             ? "Aan \u00b7 de knoppen bovenin Horizon werken"
                             : "Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid",
                     () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-            action("Zwevende knoppen boven andere apps", () -> prefs.getBoolean("carbtn_float", false) ? "Aan" : "Uit",
+            action("Knoppenbalk boven andere apps", () -> CarButtons.floatingOn(this) ? "Aan \u00b7 terug, home, recente apps, media en volume" : "Uit",
                     () -> {
-                        boolean on = !prefs.getBoolean("carbtn_float", false);
+                        boolean on = !CarButtons.floatingOn(this);
                         prefs.edit().putBoolean("carbtn_float", on).apply();
                         CarButtons.setFloating(on);
                         for (Runnable r : refreshers) r.run();

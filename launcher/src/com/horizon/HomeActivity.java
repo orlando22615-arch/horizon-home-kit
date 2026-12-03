@@ -166,8 +166,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override protected void onResume() {
         super.onResume();
+        if (!V.isTv(this)) { CarButtons.horizonOnScreen(true); paintMute(); }
         lastInput = System.currentTimeMillis();
         if (System.currentTimeMillis() - nuvioAt > 45000) loadNuvio();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        if (!V.isTv(this)) CarButtons.horizonOnScreen(false);
     }
 
     @Override protected void onStop() {
@@ -1463,7 +1469,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout mapCard = new FrameLayout(this);
         // edge to edge: no rounded corners
         liveMap = new LiveMap(this);
-        mapCard.addView(liveMap, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        // The map fills the whole screen, down to the bottom edge behind the app rows; the card above
+        // the rows only holds the overlays. The car stays a little below the middle of that card.
+        ui.addView(liveMap, ui.indexOfChild(col), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        mapCard.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int[] a = new int[2], m = new int[2];
+            v.getLocationInWindow(a);
+            liveMap.getLocationInWindow(m);
+            int h = liveMap.getHeight();
+            if (h > 0) liveMap.setFocusY((a[1] - m[1] + (b - t) * 0.62f) / h);
+        });
         TextView mapLabel = V.text(this, "Google Maps", 12, 700, V.TEXT);
         mapLabel.setPadding(V.dp(10), V.dp(5), V.dp(10), V.dp(5));
         mapLabel.setBackground(V.shape(0xB315171C, 12, 0));
@@ -1620,28 +1635,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Back, Home, Recents, previous, play/pause, next and mute as round buttons next to the name. */
     private void addCarControls(LinearLayout row) {
-        final android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
         carBtn(row, "\u2190", "Terug", 12, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
         carBtn(row, "\u2302", "Home", 6, () -> {
             if (!globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME))
                 startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
         });
         carBtn(row, "\u2750", "Recente apps", 6, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS));
-        carBtn(row, "\u23ee\ufe0e", "Vorige", 14, () -> mediaKey(am, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
-        carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 6, () -> mediaKey(am, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
-        carBtn(row, "\u23ed\ufe0e", "Volgende", 6, () -> mediaKey(am, android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
-        muteBtn = carBtn(row, muteGlyph(am), "Dempen", 6, () -> {
-            try { am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_TOGGLE_MUTE, 0); } catch (Throwable ignored) {}
-            muteBtn.setText(muteGlyph(am));
+        carBtn(row, "\u23ee\ufe0e", "Vorige", 14, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 6, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        carBtn(row, "\u23ed\ufe0e", "Volgende", 6, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
+        carBtn(row, "\ud83d\udd09\ufe0e", "Zachter", 14, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_LOWER));
+        carBtn(row, "\ud83d\udd0a\ufe0e", "Harder", 6, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_RAISE));
+        muteBtn = carBtn(row, "\ud83d\udd07\ufe0e", "Dempen", 6, () -> {
+            CarButtons.volume(this, android.media.AudioManager.ADJUST_TOGGLE_MUTE);
+            U.MAIN.postDelayed(this::paintMute, 150);
         });
+        paintMute();
     }
 
     private TextView muteBtn;
 
-    private static String muteGlyph(android.media.AudioManager am) {
-        boolean muted = false;
-        try { muted = am.isStreamMute(android.media.AudioManager.STREAM_MUSIC); } catch (Throwable ignored) {}
-        return muted ? "\ud83d\udd07\ufe0e" : "\ud83d\udd0a\ufe0e";
+    private void paintMute() {
+        if (muteBtn == null) return;
+        muteBtn.setBackground(V.shape(CarButtons.muted(this) ? 0xE0C0392B : 0x99121A24, 17, 0x33FFFFFF));
     }
 
     private TextView carBtn(LinearLayout row, String glyph, String desc, int gapDp, Runnable r) {
@@ -1656,13 +1672,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setOnClickListener(v -> r.run());
         row.addView(b, lp(V.dp(34), V.dp(34), gapDp, 0, 0, 0));
         return b;
-    }
-
-    private void mediaKey(android.media.AudioManager am, int code) {
-        try {
-            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
-            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
-        } catch (Throwable ignored) {}
     }
 
     /** Back / Home / Recents for the whole car screen need the "Horizon terugknop" accessibility service. */
