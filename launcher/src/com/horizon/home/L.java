@@ -137,6 +137,81 @@ public final class L {
         p("Not copied to the projector yet", "Nog niet naar het apparaat gekopieerd");
     }
 
+    private static final HashMap<String, String> EN = new HashMap<>();
+    private static void e(String nl, String en) { EN.put(nl, en); }
+
+    static {
+        // Car texts written in Dutch, for "Language: English"
+        e("Rijrichting boven", "Driving direction up");
+        e("Rijrichting boven \u00b7 de kaart draait mee zodra je rijdt", "Driving direction up \u00b7 the map turns once you drive");
+        e("Noorden boven", "North up");
+        e("Zet \u201cHorizon terugknop\u201d aan bij Toegankelijkheid (Instellingen > AUTO)", "Turn on \u201cHorizon terugknop\u201d in Accessibility (Settings > AUTO)");
+        e("\u25cf  Flitsmeister \u00b7 tik om te openen", "\u25cf  Flitsmeister \u00b7 tap to open");
+        e("\u25cf  Flitsmeister actief", "\u25cf  Flitsmeister active");
+        e("\u25cb  Flitsmeister wordt gestart\u2026", "\u25cb  Starting Flitsmeister\u2026");
+        e("\u25cb  Flitsmeister staat uit \u00b7 tik om te starten", "\u25cb  Flitsmeister is off \u00b7 tap to start");
+        e("\u27a4  Navigeer naar\u2026", "\u27a4  Navigate to\u2026");
+        e("Adres, plaats of bedrijf", "Address, town or business");
+        e("Navigeer naar", "Navigate to");
+        e("Zoeken", "Search");
+        e("Annuleren", "Cancel");
+        e("Zoeken\u2026", "Searching\u2026");
+        e("Zoeken lukt niet, geen internet?", "Search failed, no internet?");
+        e("Niets gevonden voor \u201c", "Nothing found for \u201c");
+        e("Kies de bestemming", "Choose the destination");
+        e("Route tekenen lukt nu niet; Google Maps navigeert wel", "Can't draw the route right now; Google Maps is still navigating");
+        e("Bestemming bereikt", "Destination reached");
+        e("Buiten ", "Outside ");
+        e("Navigeren in Google Maps", "Navigate in Google Maps");
+        e("Andere bestemming", "Other destination");
+        e("Route wissen", "Clear route");
+        e("+  Toevoegen", "+  Add");
+        e("Streamingdienst toevoegen", "Add a streaming service");
+        e("  (terugzetten)", "  (restore)");
+        e("\u25c0  Naar links", "\u25c0  Move left");
+        e("Naar rechts  \u25b6", "Move right  \u25b6");
+        e("Helemaal vooraan", "Move to the front");
+        e("Helemaal achteraan", "Move to the end");
+        e("Weghalen uit deze rij", "Remove from this row");
+        e("Losmaken van startscherm", "Unpin from Home");
+        e("Vastzetten op startscherm", "Pin to Home");
+        e("Verbergen op startscherm", "Hide from Home");
+        e("App-info", "App info");
+        e("km/u", "km/h");
+        e("Google Maps", "Google Maps");
+        e("Taal", "Language");
+        e("Knoppen Terug, Home en Recente apps", "Back, Home and Recent apps buttons");
+        e("Aan \u00b7 de knoppen bovenin Horizon werken", "On \u00b7 the buttons at the top of Horizon work");
+        e("Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid", "Off \u00b7 tap and turn on \"Horizon terugknop\" in Accessibility");
+        e("Knoppenbalk boven andere apps", "Button bar over other apps");
+        e("Aan \u00b7 terug, home, recente apps, media en volume", "On \u00b7 back, home, recent apps, media and volume");
+        e("Aan", "On");
+        e("Uit", "Off");
+        e("Startscherm-app", "Home screen app");
+        e("Startscherm van de auto \u00b7 tik om te wisselen", "The car's home screen \u00b7 tap to change");
+        e("Films openen in", "Open films in");
+        e("Achtergrond", "Background");
+        e("Navigatie-aanwijzingen", "Navigation directions");
+        e("Aan \u00b7 volgende afslag van Google Maps op de kaart", "On \u00b7 Google Maps' next turn on the map");
+        e("Uit \u00b7 tik en sta meldingstoegang toe voor Horizon", "Off \u00b7 tap and allow notification access for Horizon");
+        e("Flitsmeister automatisch starten", "Start Flitsmeister automatically");
+        e("Start Flitsmeister op de achtergrond als Horizon opstart en het nog niet draait", "Starts Flitsmeister in the background when Horizon starts and it isn't running");
+        e("Flitsmeister op de achtergrond houden", "Keep Flitsmeister in the background");
+        e("Tik \u00b7 zet bij Batterij \u201cNiet beperkt\u201d en sta Autostart toe", "Tap \u00b7 set Battery to \u201cUnrestricted\u201d and allow Autostart");
+        e("Kaartweergave", "Map view");
+        e("Satelliet (Esri) \u00b7 tik om te wisselen", "Satellite (Esri) \u00b7 tap to change");
+        e("Stratenkaart (nacht) \u00b7 tik om te wisselen", "Street map (night) \u00b7 tap to change");
+        e("Navigatiekaart (nacht)", "Navigation map (night)");
+        e("Kunstwerk en thema", "Artwork and theme");
+        e("Eigen foto kiezen\u2026", "Choose your own photo\u2026");
+        e("Eigen foto", "Your own photo");
+        e("Effen zwart", "Plain black");
+        e("Automatisch", "Automatic");
+        e("Geen Nuvio-app gevonden", "No Nuvio app found");
+        e("English \u00b7 tik om te wisselen", "English \u00b7 tap to change");
+        e("Nederlands \u00b7 tik om te wisselen", "Nederlands \u00b7 tap to change");
+    }
+
     private static Boolean car;
 
     static boolean car(Context c) {
@@ -147,8 +222,17 @@ public final class L {
     /** The Dutch version of s on a car screen, otherwise s itself. */
     public static String t(Context c, String s) {
         if (s == null || c == null || !car(c)) return s;
+        if (english(c)) {
+            String en = EN.get(s);
+            return en != null ? en : s;
+        }
         String nl = NL.get(s);
         return nl != null ? nl : s;
+    }
+
+    /** Horizon > Settings > AUTO > Language: Dutch (default) or English. */
+    static boolean english(Context c) {
+        return "en".equals(U.prefs(c).getString("ui_lang", "nl"));
     }
 
     public static CharSequence t(Context c, CharSequence s) {
@@ -164,6 +248,6 @@ public final class L {
 
     /** Dates on the car screen are Dutch; on a TV the system language. */
     public static Locale locale(Context c) {
-        return car(c) ? new Locale("nl", "NL") : Locale.getDefault();
+        return !car(c) ? Locale.getDefault() : english(c) ? Locale.UK : new Locale("nl", "NL");
     }
 }

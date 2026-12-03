@@ -282,6 +282,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if (U.P_HERO_FILL.equals(key) || "tmdb_key".equals(key)) {
             loadNuvio();
             fillRows();
+        } else if ("ui_lang".equals(key)) {
+            recreate();
         } else if (key.startsWith("cat_") || key.startsWith("hide_") || key.startsWith("pin_")) {
             loadApps();
         }
@@ -503,9 +505,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             FrameLayout.LayoutParams ll = U.flp(U.MATCH, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL);
             ll.rightMargin = V.dp(230);
             left.setLayoutParams(ll);
-            left.setClickable(true);   // a tap between the buttons must not open Google Maps underneath
-            menu.setBackground(V.shape(0x99121A24, 17, 0x33FFFFFF));
-            ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(22);
+            left.setClickable(true);   // a tap between or just around the buttons must not open Google Maps underneath
+            left.setPadding(0, V.dp(10), 0, V.dp(10));
+            left.setMinimumHeight(V.dp(70));
+            menu.setBackground(V.shape(0x99121A24, 22, 0x33FFFFFF));
+            menu.getLayoutParams().height = V.dp(44);
+            FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) bar.getLayoutParams();
+            bl.topMargin = V.dp(10);
+            bl.height = V.dp(70);   // buttons 48 dp with a tap-catching margin above and below
             bar.setPadding(V.dp(14), 0, V.dp(14), 0);
             addCarControls(left);
         }
@@ -980,7 +987,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildServices(LinearLayout col) {
         LinearLayout block = U.col(this);
-        header(block, "Streaming services").setText(L.t(this, "on Nuvio"));
+        header(block, "Streaming services").setText(V.isTv(this) ? "on Nuvio" : "");
         svcRow = row(block, 12);
         col.addView(block, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
     }
@@ -1126,7 +1133,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         svcRow.removeAllViews();
         int th = V.dp(63), tw = V.dp(112);
         addLiveTile(tw, th);
-        for (final Streaming.Service sv : Streaming.ALL) {
+        if (!V.isTv(this)) { fillServicesCar(tw, th); return; }
+        for (final Streaming.Service sv : Streaming.ALL) addToRow(svcRow, serviceTile(sv, tw, th));
+    }
+
+    private View serviceTile(final Streaming.Service sv, final int tw, final int th) {
+        {
             final FrameLayout t = new FrameLayout(this);
             t.setFocusable(true);
             V.touchFocus(t);
@@ -1164,8 +1176,149 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             });
             t.setOnClickListener(v -> openService(sv.key));
+            return t;
+        }
+    }
+
+    // --- car: your own order of streaming services, extra apps added with "+", long press to move
+
+    private static final String SVC_ORDER = "svc_order", SVC_HIDE = "svc_hide";
+
+    /** Keys in the order shown: built-in service keys and "app:<package>" for apps you added. */
+    private List<String> svcOrder() {
+        List<String> out = new ArrayList<>();
+        java.util.Set<String> hidden = new java.util.HashSet<>(java.util.Arrays.asList(prefs.getString(SVC_HIDE, "").split(",")));
+        String saved = prefs.getString(SVC_ORDER, "");
+        if (!saved.isEmpty()) for (String k : saved.split(",")) {
+            if (k.isEmpty() || out.contains(k) || hidden.contains(k)) continue;
+            if (k.startsWith("app:") ? appFor(k.substring(4)) != null : Streaming.find(k) != null) out.add(k);
+        }
+        for (Streaming.Service sv : Streaming.ALL) if (!out.contains(sv.key) && !hidden.contains(sv.key)) out.add(sv.key);
+        return out;
+    }
+
+    private void saveSvcOrder(List<String> keys) {
+        prefs.edit().putString(SVC_ORDER, TextUtils.join(",", keys)).apply();
+        fillServices();
+    }
+
+    private Apps.App appFor(String pkg) {
+        for (Apps.App a : apps) if (a.pkg.equals(pkg)) return a;
+        return null;
+    }
+
+    private void fillServicesCar(int tw, int th) {
+        for (final String k : svcOrder()) {
+            View t;
+            if (k.startsWith("app:")) {
+                Apps.App a = appFor(k.substring(4));
+                if (a == null) continue;
+                t = appServiceTile(a, tw, th);
+            } else {
+                Streaming.Service sv = Streaming.find(k);
+                if (sv == null) continue;
+                t = serviceTile(sv, tw, th);
+            }
+            t.setOnLongClickListener(v -> { serviceMenu(k); return true; });
             addToRow(svcRow, t);
         }
+        // "+": add a streaming app (or bring back a service you removed)
+        FrameLayout add = new FrameLayout(this);
+        add.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
+        V.round(add, 12);
+        add.setBackground(V.shape(0x33FFFFFF, 12, 0x55FFFFFF));
+        TextView plus = V.text(this, "+  Toevoegen", 13, 700, V.TEXT);
+        plus.setGravity(Gravity.CENTER);
+        add.addView(plus, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 0, 0, 0, 0));
+        add.setContentDescription("Streamingdienst toevoegen");
+        add.setOnClickListener(v -> addService());
+        addToRow(svcRow, add);
+    }
+
+    private View appServiceTile(final Apps.App a, int tw, int th) {
+        FrameLayout t = new FrameLayout(this);
+        t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
+        V.round(t, 12);
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {U.mix(a.color, 0xFF000000, 0.45f), 0xFF08090C}));
+        if (a.banner != null) {
+            ImageView b = V.image(this, ImageView.ScaleType.CENTER_CROP);
+            b.setImageDrawable(a.banner);
+            t.addView(b, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        } else {
+            LinearLayout c = U.col(this);
+            c.setGravity(Gravity.CENTER);
+            ImageView ic = V.image(this, ImageView.ScaleType.FIT_CENTER);
+            ic.setImageDrawable(a.icon);
+            c.addView(ic, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
+            TextView n = V.text(this, a.label, 11, 700, V.TEXT);
+            n.setSingleLine(true);
+            n.setEllipsize(TextUtils.TruncateAt.END);
+            n.setGravity(Gravity.CENTER);
+            c.addView(n, lp(U.MATCH, U.WRAP, 0, 4, 0, 0));
+            c.setPadding(V.dp(6), 0, V.dp(6), 0);
+            t.addView(c, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        }
+        t.setContentDescription(a.label);
+        t.setOnClickListener(v -> Apps.launch(this, a));
+        return t;
+    }
+
+    private void serviceMenu(final String key) {
+        final List<String> order = svcOrder();
+        final int i = order.indexOf(key);
+        if (i < 0) return;
+        String title = key.startsWith("app:") ? (appFor(key.substring(4)) != null ? appFor(key.substring(4)).label : key) : Streaming.find(key).name;
+        String[] items = L.t(this, new String[] {"\u25c0  Naar links", "Naar rechts  \u25b6", "Helemaal vooraan", "Helemaal achteraan", "Weghalen uit deze rij"});
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(title)
+                .setItems(items, (d, w) -> {
+                    order.remove(i);
+                    if (w == 0) order.add(Math.max(0, i - 1), key);
+                    else if (w == 1) order.add(Math.min(order.size(), i + 1), key);
+                    else if (w == 2) order.add(0, key);
+                    else if (w == 3) order.add(key);
+                    else if (!key.startsWith("app:")) {
+                        String h = prefs.getString(SVC_HIDE, "");
+                        prefs.edit().putString(SVC_HIDE, h.isEmpty() ? key : h + "," + key).apply();
+                    }
+                    saveSvcOrder(order);
+                })
+                .show();
+    }
+
+    private void addService() {
+        final List<String> keys = new ArrayList<>();
+        final List<String> labels = new ArrayList<>();
+        // services you removed earlier come first
+        for (String h : prefs.getString(SVC_HIDE, "").split(",")) {
+            Streaming.Service sv = Streaming.find(h);
+            if (sv != null) { keys.add(h); labels.add(sv.name + "  (terugzetten)"); }
+        }
+        List<String> order = svcOrder();
+        List<Apps.App> sorted = new ArrayList<>(apps);
+        java.util.Collections.sort(sorted, (x, y) -> x.label.compareToIgnoreCase(y.label));
+        for (Apps.App a : sorted) {
+            if (a.pkg.equals(getPackageName()) || order.contains("app:" + a.pkg)) continue;
+            keys.add("app:" + a.pkg);
+            labels.add(a.label);
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Streamingdienst toevoegen")
+                .setItems(labels.toArray(new String[0]), (d, w) -> {
+                    String k = keys.get(w);
+                    if (!k.startsWith("app:")) {
+                        List<String> rest = new ArrayList<>(java.util.Arrays.asList(prefs.getString(SVC_HIDE, "").split(",")));
+                        rest.remove(k);
+                        prefs.edit().putString(SVC_HIDE, TextUtils.join(",", rest)).apply();
+                    }
+                    List<String> o = svcOrder();
+                    o.remove(k);
+                    o.add(k);
+                    saveSvcOrder(o);
+                })
+                .setNegativeButton("Annuleren", null)
+                .show();
     }
 
     private void addLiveTile(int tw, int th) {
@@ -1270,6 +1423,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private List<Apps.App> pinned() {
         List<Apps.App> out = new ArrayList<>();
         for (Apps.App a : apps) if (prefs.getBoolean("pin_" + a.pkg, false)) out.add(a);
+        // your own order (car: long press > move), apps not in it keep their place at the end
+        final List<String> ord = java.util.Arrays.asList(prefs.getString("pin_order", "").split(","));
+        java.util.Collections.sort(out, (x, y) -> {
+            int a = ord.indexOf(x.pkg), b = ord.indexOf(y.pkg);
+            return Integer.compare(a < 0 ? Integer.MAX_VALUE : a, b < 0 ? Integer.MAX_VALUE : b);
+        });
         if (out.size() < 3) {
             for (Apps.App a : Apps.favourites(this, apps, 7)) {
                 if (out.size() >= 7) break;
@@ -1281,6 +1440,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void appMenu(final Apps.App a) {
         final boolean pinnedNow = prefs.getBoolean("pin_" + a.pkg, false);
+        if (!V.isTv(this)) { carAppMenu(a, pinnedNow); return; }
         final String[] items = L.t(this, new String[] {pinnedNow ? "Unpin from Home" : "Pin to Home", "Hide from Home", "App info"});
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(a.label)
@@ -1288,6 +1448,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (which == 0) prefs.edit().putBoolean("pin_" + a.pkg, !pinnedNow).apply();
                     else if (which == 1) prefs.edit().putBoolean("hide_" + a.pkg, true).apply();
                     else Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg)));
+                })
+                .show();
+    }
+
+    /** Car: move an app left or right in the bottom row, or the usual pin / hide / info. */
+    private void carAppMenu(final Apps.App a, final boolean pinnedNow) {
+        final List<Apps.App> row = pinned();
+        final int i = row.indexOf(a);
+        String[] items = L.t(this, new String[] {"\u25c0  Naar links", "Naar rechts  \u25b6", "Helemaal vooraan", "Helemaal achteraan",
+                pinnedNow ? "Losmaken van startscherm" : "Vastzetten op startscherm", "Verbergen op startscherm", "App-info"});
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(a.label)
+                .setItems(items, (d, w) -> {
+                    if (w <= 3 && i >= 0) {
+                        row.remove(i);
+                        if (w == 0) row.add(Math.max(0, i - 1), a);
+                        else if (w == 1) row.add(Math.min(row.size(), i + 1), a);
+                        else if (w == 2) row.add(0, a);
+                        else row.add(a);
+                        // the row as you see it now becomes your pinned row, in this order
+                        List<String> ord = new ArrayList<>();
+                        SharedPreferences.Editor e = prefs.edit();
+                        for (Apps.App x : row) { ord.add(x.pkg); e.putBoolean("pin_" + x.pkg, true); }
+                        e.putString("pin_order", TextUtils.join(",", ord)).apply();
+                        fillApps();
+                    } else if (w == 4) prefs.edit().putBoolean("pin_" + a.pkg, !pinnedNow).apply();
+                    else if (w == 5) prefs.edit().putBoolean("hide_" + a.pkg, true).apply();
+                    else if (w == 6) Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg)));
                 })
                 .show();
     }
@@ -1341,7 +1529,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (dashWx != null) { dashWx.setType(code >= 51 ? Icon.RAIN : code >= 2 ? Icon.CLOUD : day ? Icon.SUN : Icon.MOON); dashWx.setVisibility(View.VISIBLE); }
                     weatherIcon.setVisibility(View.VISIBLE);
                     weatherText.setText(temp + "°");
-                    if (dashTemp != null) dashTemp.setText("Buiten " + temp + " °C");
+                    if (dashTemp != null) dashTemp.setText(L.t(this, "Buiten ") + temp + " °C");
                 });
             } catch (Throwable ignored) {}
         });
@@ -1487,7 +1675,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mapLabel.setPadding(V.dp(10), V.dp(5), V.dp(10), V.dp(5));
         mapLabel.setBackground(V.shape(0xB315171C, 12, 0));
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
-        ml.setMargins(V.dp(14), V.dp(60), 0, 0);   // below the name and buttons
+        ml.setMargins(V.dp(14), V.dp(84), 0, 0);   // below the name and buttons
         mapCard.addView(mapLabel, ml);
         this.mapLabel = mapLabel;
         // next turn from Google Maps' navigation (when allowed), over the top left of the map
@@ -1511,7 +1699,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         navTexts.addView(navSub, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
         navCard.addView(navTexts, lp(U.WRAP, U.WRAP, 12, 0, 0, 0));
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
-        nl.setMargins(V.dp(14), V.dp(60), 0, 0);   // Google Maps' next turn, under the name
+        nl.setMargins(V.dp(14), V.dp(84), 0, 0);   // Google Maps' next turn, under the name
         navCard.setVisibility(View.GONE);
         mapCard.addView(navCard, nl);
         // Horizon's own destination + route (Google Maps doesn't share its route line)
@@ -1540,8 +1728,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             liveMap.setHeadingUp(on);
             updateCompass();
             startCompassSensor();
-            Toast.makeText(this, on ? (hasCompassSensor() ? "Rijrichting boven" : "Rijrichting boven \u00b7 de kaart draait mee zodra je rijdt")
-                    : "Noorden boven", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, on ? (hasCompassSensor() ? L.t(this, "Rijrichting boven") : L.t(this, "Rijrichting boven \u00b7 de kaart draait mee zodra je rijdt"))
+                    : L.t(this, "Noorden boven"), Toast.LENGTH_LONG).show();
         });
         // bottom right corner (clock and speed take the top right)
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(V.dp(48), V.dp(48), Gravity.BOTTOM | Gravity.END);
@@ -1562,11 +1750,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         panel.addView(mapCard, new LinearLayout.LayoutParams(0, U.MATCH, 1f));
 
         // dashboard as a transparent layer over the right side of the map, on a soft dark fade
-        View scrim = new View(this);
-        scrim.setBackground(new android.graphics.drawable.GradientDrawable(
+        // The fade ends just below the speed, so the rest of the map stays clear.
+        final View scrim = new View(this);
+        android.graphics.drawable.GradientDrawable sg = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] {0x000E1116, 0x990E1116, 0xD90E1116}));
-        mapCard.addView(scrim, new FrameLayout.LayoutParams(V.dp(340), U.MATCH, Gravity.END));
+                new int[] {0x000E1116, 0x990E1116, 0xD90E1116});
+        float rr = V.dpf(28);
+        sg.setCornerRadii(new float[] {0, 0, 0, 0, 0, 0, rr, rr});   // round bottom left corner
+        scrim.setBackground(sg);
+        mapCard.addView(scrim, new FrameLayout.LayoutParams(V.dp(340), V.dp(200), Gravity.END | Gravity.TOP));
         LinearLayout dash = new LinearLayout(this);
         dash.setOrientation(LinearLayout.VERTICAL);
         dash.setGravity(Gravity.TOP | Gravity.END);
@@ -1599,7 +1791,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dash.addView(tempRow, lp(U.WRAP, U.WRAP, 0, 4, 0, 0));
         dash.addView(speedRow, lp(U.WRAP, U.WRAP, 0, 10, 0, 0));
         shadow(dash);
-        mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.END));
+        mapCard.addView(dash, new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.END | Gravity.TOP));
+        dash.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) scrim.getLayoutParams();
+            int want = b + V.dp(14);
+            if (p.height != want) { p.height = want; scrim.post(() -> scrim.setLayoutParams(p)); }
+        });
         buildFm(mapCard);
         // Flitsmeister sits at the bottom, right after the destination button (its width varies)
         goBtn.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -1668,20 +1865,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void paintMute() {
         if (muteBtn == null) return;
-        muteBtn.setBackground(V.shape(CarButtons.muted(this) ? 0xE0C0392B : 0x99121A24, 20, 0x33FFFFFF));
+        muteBtn.setBackground(V.shape(CarButtons.muted(this) ? 0xE0C0392B : 0x99121A24, 24, 0x33FFFFFF));
     }
 
     private TextView carBtn(LinearLayout row, String glyph, String desc, int gapDp, Runnable r) {
         TextView b = new TextView(this);
         b.setText(glyph);
-        b.setTextSize(18);
+        b.setTextSize(21);
         b.setTextColor(V.TEXT);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
-        b.setBackground(V.shape(0x99121A24, 20, 0x33FFFFFF));
+        b.setBackground(V.shape(0x99121A24, 24, 0x33FFFFFF));
         b.setContentDescription(desc);
         b.setOnClickListener(v -> r.run());
-        row.addView(b, lp(V.dp(40), V.dp(40), gapDp, 0, 0, 0));
+        row.addView(b, lp(V.dp(48), V.dp(48), gapDp, 0, 0, 0));
         return b;
     }
 
@@ -1690,7 +1887,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (a == android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK && CarButtons.back()) return true;
         if (CarButtons.global(a)) return true;
         if (a == android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) { onBackPressed(); return true; }
-        Toast.makeText(this, "Zet \u201cHorizon terugknop\u201d aan bij Toegankelijkheid (Instellingen > AUTO)", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, L.t(this, "Zet \u201cHorizon terugknop\u201d aan bij Toegankelijkheid (Instellingen > AUTO)"), Toast.LENGTH_LONG).show();
         return false;
     }
 
@@ -1828,10 +2025,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fmStatus.setTextColor(0xFFFFFFFF);
             fmBox.setBackground(V.shape(0xF0C62828, 18, 0));
         } else {
-            if (!know) fmStatus.setText("\u25cf  Flitsmeister \u00b7 tik om te openen");
-            else if (f.active) fmStatus.setText("\u25cf  Flitsmeister actief");
-            else if (System.currentTimeMillis() - fmStartAt < 30000) fmStatus.setText("\u25cb  Flitsmeister wordt gestart\u2026");
-            else fmStatus.setText("\u25cb  Flitsmeister staat uit \u00b7 tik om te starten");
+            if (!know) fmStatus.setText(L.t(this, "\u25cf  Flitsmeister \u00b7 tik om te openen"));
+            else if (f.active) fmStatus.setText(L.t(this, "\u25cf  Flitsmeister actief"));
+            else if (System.currentTimeMillis() - fmStartAt < 30000) fmStatus.setText(L.t(this, "\u25cb  Flitsmeister wordt gestart\u2026"));
+            else fmStatus.setText(L.t(this, "\u25cb  Flitsmeister staat uit \u00b7 tik om te starten"));
             fmStatus.setTextColor(f.active ? 0xFF7CE38B : U.alpha(V.TEXT, 0.8f));
             fmBox.setBackground(V.shape(0xD9121A24, 18, 0x40FFFFFF));
         }
@@ -1906,7 +2103,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void updateGoBtn() {
         if (goBtn == null) return;
         String n = prefs.getString("dest_name", "");
-        if (!hasDest()) { goBtn.setText("\u27a4  Navigeer naar\u2026"); return; }
+        if (!hasDest()) { goBtn.setText(L.t(this, "\u27a4  Navigeer naar\u2026")); return; }
         String info = prefs.getString("dest_info", "");
         goBtn.setText("\u2691  " + shortName(n) + (info.isEmpty() ? "" : "  \u00b7  " + info));
     }
@@ -1922,7 +2119,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!hasDest()) { askDestination(); return; }
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(prefs.getString("dest_name", ""))
-                .setItems(new String[] {"Navigeren in Google Maps", "Andere bestemming", "Route wissen"}, (d, w) -> {
+                .setItems(new String[] {L.t(this, "Navigeren in Google Maps"), L.t(this, "Andere bestemming"), L.t(this, "Route wissen")}, (d, w) -> {
                     if (w == 0) startMapsNav();
                     else if (w == 1) askDestination();
                     else clearRoute();
@@ -1931,17 +2128,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void askDestination() {
         final android.widget.EditText et = new android.widget.EditText(this);
-        et.setHint("Adres, plaats of bedrijf");
+        et.setHint(L.t(this, "Adres, plaats of bedrijf"));
         et.setSingleLine(true);
         et.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         FrameLayout box = new FrameLayout(this);
         box.setPadding(V.dp(20), V.dp(8), V.dp(20), 0);
         box.addView(et);
         final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Navigeer naar")
+                .setTitle(L.t(this, "Navigeer naar"))
                 .setView(box)
-                .setPositiveButton("Zoeken", (d, w) -> searchDestination(et.getText().toString()))
-                .setNegativeButton("Annuleren", null)
+                .setPositiveButton(L.t(this, "Zoeken"), (d, w) -> searchDestination(et.getText().toString()))
+                .setNegativeButton(L.t(this, "Annuleren"), null)
                 .create();
         et.setOnEditorActionListener((v, id, ev) -> { dlg.dismiss(); searchDestination(et.getText().toString()); return true; });
         dlg.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
@@ -1951,7 +2148,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void searchDestination(final String q) {
         if (q.trim().isEmpty()) return;
-        Toast.makeText(this, "Zoeken\u2026", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, L.t(this, "Zoeken\u2026"), Toast.LENGTH_SHORT).show();
         final double la = lastFix != null ? lastFix.getLatitude() : Double.longBitsToDouble(prefs.getLong("wx_lat", Double.doubleToLongBits(Double.NaN)));
         final double lo = lastFix != null ? lastFix.getLongitude() : Double.longBitsToDouble(prefs.getLong("wx_lon", Double.doubleToLongBits(Double.NaN)));
         U.IO.execute(() -> {
@@ -1960,12 +2157,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final java.util.List<RouteNav.Place> res = found;
             U.MAIN.post(() -> {
                 if (isFinishing()) return;
-                if (res == null) { Toast.makeText(this, "Zoeken lukt niet, geen internet?", Toast.LENGTH_LONG).show(); return; }
-                if (res.isEmpty()) { Toast.makeText(this, "Niets gevonden voor \u201c" + q + "\u201d", Toast.LENGTH_LONG).show(); return; }
+                if (res == null) { Toast.makeText(this, L.t(this, "Zoeken lukt niet, geen internet?"), Toast.LENGTH_LONG).show(); return; }
+                if (res.isEmpty()) { Toast.makeText(this, L.t(this, "Niets gevonden voor \u201c") + q + "\u201d", Toast.LENGTH_LONG).show(); return; }
                 String[] names = new String[res.size()];
                 for (int i = 0; i < names.length; i++) names[i] = res.get(i).name;
                 new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Kies de bestemming")
+                        .setTitle(L.t(this, "Kies de bestemming"))
                         .setItems(names, (d, w) -> {
                             RouteNav.Place p = res.get(w);
                             prefs.edit().putString("dest_name", p.name).putString("dest_info", "")
@@ -2028,7 +2225,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     prefs.edit().putString("dest_info", dist + " \u00b7 " + (min >= 60 ? (min / 60) + " u " + (min % 60) + " min" : min + " min")).apply();
                     updateGoBtn();
                 } else if (thenMaps) {
-                    Toast.makeText(this, "Route tekenen lukt nu niet; Google Maps navigeert wel", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, L.t(this, "Route tekenen lukt nu niet; Google Maps navigeert wel"), Toast.LENGTH_LONG).show();
                 }
                 if (thenMaps) startMapsNav();
             });
@@ -2041,7 +2238,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         float[] d = new float[1];
         android.location.Location.distanceBetween(l.getLatitude(), l.getLongitude(),
                 Double.longBitsToDouble(prefs.getLong("dest_lat", 0)), Double.longBitsToDouble(prefs.getLong("dest_lon", 0)), d);
-        if (d[0] < 60) { clearRoute(); Toast.makeText(this, "Bestemming bereikt", Toast.LENGTH_LONG).show(); return; }
+        if (d[0] < 60) { clearRoute(); Toast.makeText(this, L.t(this, "Bestemming bereikt"), Toast.LENGTH_LONG).show(); return; }
         long now = System.currentTimeMillis();
         if (routing || now - routeAt < 60000) return;
         if (routePts == null || RouteNav.distanceTo(routePts, l.getLatitude(), l.getLongitude()) > 150) fetchRoute(false);
@@ -2122,7 +2319,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                  }
                  updatePrivacy();
              })
-             .setNegativeButton("Annuleren", null);
+             .setNegativeButton(L.t(this, "Annuleren"), null);
         } else {
             b.setTitle(on ? "Advertentieblokkering staat aan" : "Advertentieblokkering")
              .setMessage(on ? privacyMessage() + "\n\nUitzetten: Netwerk en internet > Privé-DNS > Uit."

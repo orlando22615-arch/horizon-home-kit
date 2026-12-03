@@ -171,6 +171,11 @@ public class SettingsActivity extends Activity {
             action("Open Horizon", () -> "The Horizon home screen, as an app", () -> startActivity(new Intent(this, HomeActivity.class)));
 
             section("AUTO");
+            action("Taal", () -> "en".equals(prefs.getString("ui_lang", "nl")) ? "English \u00b7 tik om te wisselen" : "Nederlands \u00b7 tik om te wisselen",
+                    () -> {
+                        prefs.edit().putString("ui_lang", "en".equals(prefs.getString("ui_lang", "nl")) ? "nl" : "en").apply();
+                        build();
+                    });
             action("Knoppen Terug, Home en Recente apps", () -> CarButtons.running
                             ? "Aan \u00b7 de knoppen bovenin Horizon werken"
                             : "Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid",
@@ -561,10 +566,10 @@ public class SettingsActivity extends Activity {
             return;
         }
         String[] names = new String[apps.size() + 1];
-        names[0] = "Automatisch";
+        names[0] = L.t(this, "Automatisch");
         for (int i = 0; i < apps.size(); i++) names[i + 1] = apps.get(i)[1] + "  \u00b7  " + apps.get(i)[0];
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Films openen in")
+                .setTitle(L.t(this, "Films openen in"))
                 .setItems(names, (d, w) -> {
                     if (w == 0) prefs.edit().remove(U.P_NUVIO_APP).apply();
                     else prefs.edit().putString(U.P_NUVIO_APP, apps.get(w - 1)[0]).apply();
@@ -582,8 +587,8 @@ public class SettingsActivity extends Activity {
 
     private void pickBackground() {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Achtergrond")
-                .setItems(new String[] {"Navigatiekaart (nacht)", "Kunstwerk en thema", "Eigen foto kiezen\u2026", "Effen zwart"}, (d, w) -> {
+                .setTitle(L.t(this, "Achtergrond"))
+                .setItems(L.t(this, new String[] {"Navigatiekaart (nacht)", "Kunstwerk en thema", "Eigen foto kiezen\u2026", "Effen zwart"}), (d, w) -> {
                     if (w == 2) {
                         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
                         try { startActivityForResult(i, PICK_BG); } catch (Throwable t) {

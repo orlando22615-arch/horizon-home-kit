@@ -15,7 +15,7 @@ import java.util.Locale;
  * the spoken navigation. Light personal use only, one request at a time, with a real User-Agent.
  */
 final class RouteNav {
-    static final String UA = "HorizonHome-car/3.28 (personal Android launcher)";
+    static final String UA = "HorizonHome-car/3.29 (personal Android launcher)";
 
     static final class Place {
         String name;
