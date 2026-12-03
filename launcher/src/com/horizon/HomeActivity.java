@@ -204,6 +204,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        if (!V.isTv(this) && isFinishing() && !isChangingConfigurations()) CarButtons.horizonClosed();
         prefs.unregisterOnSharedPreferenceChangeListener(this);
     }
 

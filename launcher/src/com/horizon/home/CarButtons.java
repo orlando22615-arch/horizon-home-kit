@@ -101,6 +101,8 @@ public class CarButtons extends AccessibilityService {
 
     static void horizonOnScreen(boolean front) {
         horizonFront = front;
+        if (front && self != null && !U.prefs(self).getBoolean("bar_session", false))
+            U.prefs(self).edit().putBoolean("bar_session", true).apply();
         CarButtons s = self;
         if (s != null) U.MAIN.post(s::applyVisibility);
     }
@@ -113,7 +115,10 @@ public class CarButtons extends AccessibilityService {
         if (box == null) return;
         long now = System.currentTimeMillis();
         if (now - homeCheckedAt > 5000) { homeOk = Apps.isHome(this); homeCheckedAt = now; }
-        boolean show = homeOk && !horizonFront;
+        // On the car Horizon is the home screen. On a phone the bar is there from the moment you open
+        // Horizon until you close it (swipe it away) or hide the bar with a long press on the handle.
+        boolean session = U.prefs(this).getBoolean("bar_session", false);
+        boolean show = (homeOk || session) && !horizonFront;
         box.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show && expanded) setExpanded(false);
     }
@@ -244,12 +249,30 @@ public class CarButtons extends AccessibilityService {
                         return true;
                     case MotionEvent.ACTION_UP:
                         if (moved) U.prefs(CarButtons.this).edit().putInt("carhandle_x", wlp.x).putInt("carhandle_y", wlp.y).apply();
+                        else if (e.getEventTime() - e.getDownTime() > 700) hideUntilHorizon();
                         else setExpanded(!expanded);
                         return true;
                 }
                 return false;
             }
         });
+    }
+
+    /** Long press on the handle: away until Horizon is opened again. */
+    private void hideUntilHorizon() {
+        U.prefs(this).edit().putBoolean("bar_session", false).apply();
+        homeCheckedAt = 0;
+        if (Apps.isHome(this)) { setExpanded(false); return; }   // the car: always there
+        android.widget.Toast.makeText(this, L.t(this, "Knoppen verborgen tot je Horizon weer opent"), android.widget.Toast.LENGTH_SHORT).show();
+        applyVisibility();
+    }
+
+    /** Horizon was closed (swiped away): the bar goes too, unless Horizon is the home screen. */
+    static void horizonClosed() {
+        CarButtons s = self;
+        if (s == null) return;
+        U.prefs(s).edit().putBoolean("bar_session", false).apply();
+        U.MAIN.post(s::applyVisibility);
     }
 
     private void setExpanded(boolean on) {

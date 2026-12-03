@@ -180,6 +180,7 @@ public final class L {
         e("km/u", "km/h");
         e("Google Maps", "Google Maps");
         e("Taal", "Language");
+        e("Knoppen verborgen tot je Horizon weer opent", "Buttons hidden until you open Horizon again");
         e("Knoppen Terug, Home en Recente apps", "Back, Home and Recent apps buttons");
         e("Aan \u00b7 de knoppen bovenin Horizon werken", "On \u00b7 the buttons at the top of Horizon work");
         e("Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid", "Off \u00b7 tap and turn on \"Horizon terugknop\" in Accessibility");
