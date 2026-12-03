@@ -120,6 +120,7 @@ public class CarButtons extends AccessibilityService {
         boolean session = U.prefs(this).getBoolean("bar_session", false);
         boolean show = (homeOk || session) && !horizonFront;
         box.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && !expanded) keepOnScreen();
         if (!show && expanded) setExpanded(false);
     }
 
@@ -274,6 +275,24 @@ public class CarButtons extends AccessibilityService {
         U.MAIN.post(s::applyVisibility);
     }
 
+    /**
+     * A place saved in portrait can lie below the bottom of a landscape screen (or past the right
+     * edge the other way round): pull the folded handle back inside the screen.
+     */
+    private void keepOnScreen() {
+        if (box == null || wlp == null) return;
+        int sw = getResources().getDisplayMetrics().widthPixels, sh = getResources().getDisplayMetrics().heightPixels;
+        int x = Math.max(0, Math.min(wlp.x, sw - V.dp(48))), y = Math.max(0, Math.min(wlp.y, sh - V.dp(56)));
+        if (x == wlp.x && y == wlp.y) return;
+        wlp.x = x; wlp.y = y;
+        try { getSystemService(WindowManager.class).updateViewLayout(box, wlp); } catch (Throwable ignored) {}
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        U.MAIN.post(() -> { if (expanded) setExpanded(true); else keepOnScreen(); });
+    }
+
     private void setExpanded(boolean on) {
         if (box == null || items == null) return;
         expanded = on;
@@ -292,6 +311,7 @@ public class CarButtons extends AccessibilityService {
             wlp.y = p.getInt("carhandle_y", V.dp(120));
         }
         try { wm.updateViewLayout(box, wlp); } catch (Throwable ignored) {}
+        if (!on) keepOnScreen();
     }
 
     /** Any tap on the open row keeps it open a little longer. */
