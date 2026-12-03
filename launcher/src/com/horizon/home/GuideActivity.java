@@ -924,25 +924,50 @@ public class GuideActivity extends Activity {
      * categories last.
      */
     static int catRank(String name) {
-        String n = Xt.baseName(Xt.tidy(name)).toLowerCase(Locale.ROOT);
+        String tn = Xt.tidy(name);
+        String n = Xt.baseName(tn).toLowerCase(Locale.ROOT);
+        String cc = Xt.ccOfCategory(tn);
         boolean enjoy = n.matches("(.* )?enjoy?\\s?tv\\b.*") || n.startsWith("enjoy") || n.contains(" enjoy");
         if (enjoy) return n.contains("kids") ? 40 : 900;
-        if (n.equals("nederland") || n.equals("netherlands") || n.equals("belgie") || n.equals("belgi\u00eb")
-                || n.equals("vlaanderen") || n.equals("deutschland") || n.equals("uk") || n.equals("usa")) return 0;
+        if (isCountryName(n, cc)) return 0;
+        if (n.matches("(general|generale|g\u00e9n\u00e9ral|algemeen|allgemein|national|nationaal|nacional|nazionale|ulusal|main|basis|basic)( tv)?")) return 5;
         if (n.contains("odido")) return 10;
         if (n.contains("delta")) return 20;
-        if (n.matches(".*\\b(kpn|canal|telenet|proximus|caiway)\\b.*") || n.equals("ziggo")) return 25;
-        if (n.contains("kids") || n.contains("kinder") || n.contains("jeugd")) return 30;
+        if (n.matches(".*(adult|xxx|18\\+).*")) return 990;
+        if (n.matches(".*(kids|kinder|jeugd|enfant|jeunesse|infantil|ni\u00f1os|ninos|bambini|ragazzi|\u00e7ocuk|cocuk|cartoon|junior).*")) return 30;
         if (n.contains("espn") || n.contains("ziggo sport")) return 50;
-        if (n.matches(".*(sport|f1|formule|formula|motogp|racing|voetbal|football|dazn|eredivisie|darts|wwe|ufc|nba|nfl|fight|boxing|boksen|feyenoord|ajax|psv|tennis|golf|wielren|cycling).*")) return 60;
-        if (n.contains("music") || n.contains("muziek") || n.contains("radio")) return 70;
-        if (n.contains("film") || n.contains("serie") || n.contains("movie") || n.contains("cinema") || n.contains("rakuten") || n.contains("videoland")) return 80;
-        if (n.contains("docu")) return 90;
-        if (n.contains("regio")) return 100;
-        if (n.contains("vip") || n.contains("event") || n.contains("ppv")) return 110;
+        if (n.matches(".*(sport|deport|spor\\b|f1|formule|formula|motogp|racing|voetbal|football|futbol|f\u00fatbol|fussball|fu\u00dfball|calcio|bundesliga|la ?liga|premier league|serie a|ligue 1|dazn|bein|eredivisie|darts|wwe|ufc|nba|nfl|nhl|fight|boxing|boksen|feyenoord|ajax|psv|tennis|golf|wielren|cycling).*")) return 60;
+        if (n.matches(".*(music|muziek|musik|musique|m\u00fasica|musica|m\u00fczik|radio).*")) return 70;
+        if (n.matches(".*(film|serie|movie|cinema|cine|kino|pel\u00edcula|pelicula|dizi|rakuten|videoland).*")) return 80;
+        if (n.matches(".*(news|nieuws|nachrichten|noticias|notizie|info|haber).*")) return 85;
+        if (n.matches(".*\\b(kpn|canal\\+?|telenet|proximus|caiway|sky|bt|virgin|movistar|magenta|telekom|sfr|orange|vodafone|tivibu|digiturk|cosmote|nova)\\b.*") || n.equals("ziggo")) return 25;
+        if (n.matches(".*(docu|doku|documental).*")) return 90;
+        if (n.matches(".*(regio|local|lokal).*")) return 100;
+        if (n.matches(".*(vip|event|ppv).*")) return 110;
         if (n.contains("24/7") || n.contains("24-7")) return 120;
-        if (n.contains("adult") || n.contains("xxx") || n.contains("18+")) return 990;
         return 200;
+    }
+
+    private static String plain(String x) {
+        return java.text.Normalizer.normalize(x.toLowerCase(Locale.ROOT), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").replace('\u0131', 'i');
+    }
+
+    /** "NEDERLAND", "NETHERLANDS", "DEUTSCHLAND", "GERMANY", "UK", "FRANCE TV" ... for the category's country. */
+    private static boolean isCountryName(String n, String cc) {
+        String b = n.replaceAll("\\s+(tv|live|channels|kanalen|zenders)$", "").trim();
+        if (b.equals("nederland") || b.equals("netherlands") || b.equals("holland") || b.equals("belgie") || b.equals("belgi\u00eb") || b.equals("vlaanderen")
+                || b.equals("uk") || b.equals("usa") || b.equals("us")) return true;
+        if (cc.isEmpty()) return false;
+        if (b.equals(cc.toLowerCase(Locale.ROOT))) return true;
+        String c2 = cc.equals("UK") ? "GB" : cc;
+        java.util.Set<String> names = new java.util.HashSet<>();
+        Locale country = new Locale("", c2);
+        names.add(country.getDisplayCountry(Locale.ENGLISH));
+        names.add(country.getDisplayCountry(new Locale("nl")));
+        for (Locale l : Locale.getAvailableLocales()) if (c2.equals(l.getCountry())) names.add(country.getDisplayCountry(l));
+        String bb = plain(b);
+        for (String x : names) if (!x.isEmpty() && bb.equals(plain(x))) return true;
+        return false;
     }
 
     private void showDrop(TextView chip, int n, View focusMe) { showDrop(chip, n, focusMe, 270); }
