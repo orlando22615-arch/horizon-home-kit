@@ -493,9 +493,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // (tap: Horizon settings). Clock, weather, memory, ad blocking and Wi-Fi are left out.
             mid.setVisibility(View.GONE);
             right.setVisibility(View.GONE);
-            left.setLayoutParams(U.flp(U.WRAP, U.WRAP, Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL));
+            left.setLayoutParams(U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
             menu.setBackground(V.shape(0x99121A24, 17, 0x33FFFFFF));
             ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(22);
+            bar.setPadding(V.dp(14), 0, V.dp(14), 0);
+            addCarControls(left);
         }
     }
 
@@ -1466,7 +1468,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mapLabel.setPadding(V.dp(10), V.dp(5), V.dp(10), V.dp(5));
         mapLabel.setBackground(V.shape(0xB315171C, 12, 0));
         FrameLayout.LayoutParams ml = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
-        ml.setMargins(V.dp(10), V.dp(10), 0, 0);
+        ml.setMargins(V.dp(14), V.dp(60), 0, 0);   // below the name and buttons
         mapCard.addView(mapLabel, ml);
         this.mapLabel = mapLabel;
         // next turn from Google Maps' navigation (when allowed), over the top left of the map
@@ -1490,7 +1492,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         navTexts.addView(navSub, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
         navCard.addView(navTexts, lp(U.WRAP, U.WRAP, 12, 0, 0, 0));
         FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
-        nl.setMargins(V.dp(12), V.dp(12), 0, 0);
+        nl.setMargins(V.dp(14), V.dp(60), 0, 0);   // Google Maps' next turn, under the name
         navCard.setVisibility(View.GONE);
         mapCard.addView(navCard, nl);
         // Horizon's own destination + route (Google Maps doesn't share its route line)
@@ -1613,6 +1615,63 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout navCard;
     private android.widget.ImageView navIcon;
     private TextView navTitle, navText, navSub, mapLabel;
+
+    // ------------------------------------------------------------------ car control buttons
+
+    /** Back, Home, Recents, previous, play/pause, next and mute as round buttons next to the name. */
+    private void addCarControls(LinearLayout row) {
+        final android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        carBtn(row, "\u2190", "Terug", 12, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
+        carBtn(row, "\u2302", "Home", 6, () -> {
+            if (!globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME))
+                startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        });
+        carBtn(row, "\u2750", "Recente apps", 6, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS));
+        carBtn(row, "\u23ee\ufe0e", "Vorige", 14, () -> mediaKey(am, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 6, () -> mediaKey(am, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        carBtn(row, "\u23ed\ufe0e", "Volgende", 6, () -> mediaKey(am, android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
+        muteBtn = carBtn(row, muteGlyph(am), "Dempen", 6, () -> {
+            try { am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_TOGGLE_MUTE, 0); } catch (Throwable ignored) {}
+            muteBtn.setText(muteGlyph(am));
+        });
+    }
+
+    private TextView muteBtn;
+
+    private static String muteGlyph(android.media.AudioManager am) {
+        boolean muted = false;
+        try { muted = am.isStreamMute(android.media.AudioManager.STREAM_MUSIC); } catch (Throwable ignored) {}
+        return muted ? "\ud83d\udd07\ufe0e" : "\ud83d\udd0a\ufe0e";
+    }
+
+    private TextView carBtn(LinearLayout row, String glyph, String desc, int gapDp, Runnable r) {
+        TextView b = new TextView(this);
+        b.setText(glyph);
+        b.setTextSize(16);
+        b.setTextColor(V.TEXT);
+        b.setGravity(Gravity.CENTER);
+        b.setIncludeFontPadding(false);
+        b.setBackground(V.shape(0x99121A24, 17, 0x33FFFFFF));
+        b.setContentDescription(desc);
+        b.setOnClickListener(v -> r.run());
+        row.addView(b, lp(V.dp(34), V.dp(34), gapDp, 0, 0, 0));
+        return b;
+    }
+
+    private void mediaKey(android.media.AudioManager am, int code) {
+        try {
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code));
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code));
+        } catch (Throwable ignored) {}
+    }
+
+    /** Back / Home / Recents for the whole car screen need the "Horizon terugknop" accessibility service. */
+    private boolean globalAction(int a) {
+        if (CarButtons.global(a)) return true;
+        if (a == android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) { onBackPressed(); return true; }
+        Toast.makeText(this, "Zet \u201cHorizon terugknop\u201d aan bij Toegankelijkheid (Instellingen > AUTO)", Toast.LENGTH_LONG).show();
+        return false;
+    }
 
     // ------------------------------------------------------------------ compass (car)
 
@@ -1742,7 +1801,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         fmWasActive = f.active;
         if (f.active) fmGaveUp = false;
         boolean know = MapsNav.allowed(this);
-        boolean fresh = !f.alert.isEmpty() && System.currentTimeMillis() - f.alertAt < 3 * 60 * 1000;
+        boolean fresh = !f.alert.isEmpty() && System.currentTimeMillis() - f.alertAt < 90 * 1000;
         if (fresh) {
             fmStatus.setText("\u26a0  " + f.alert);
             fmStatus.setTextColor(0xFFFFFFFF);
@@ -1767,7 +1826,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 TextView b = V.text(this, String.valueOf(a.title), 12, 700, V.TEXT);
                 b.setPadding(V.dp(12), V.dp(6), V.dp(12), V.dp(6));
                 b.setBackground(V.shape(0xB3121A24, 14, 0x40FFFFFF));
-                b.setOnClickListener(v -> { try { a.actionIntent.send(); } catch (Throwable ignored) {} });
+                b.setOnClickListener(v -> { try { a.actionIntent.send(); } catch (Throwable ignored) {} MapsNav.clearFmAlert(); });
                 fmButtons.addView(b, lp(U.WRAP, U.WRAP, 4, 0, 0, 0));
                 shown++;
             }

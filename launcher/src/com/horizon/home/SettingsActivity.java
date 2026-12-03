@@ -171,10 +171,17 @@ public class SettingsActivity extends Activity {
             action("Open Horizon", () -> "The Horizon home screen, as an app", () -> startActivity(new Intent(this, HomeActivity.class)));
 
             section("AUTO");
-            action("Zwevende terugknop", () -> CarButtons.running
-                            ? "Aan \u00b7 \u2190 en \u2302 staan boven elke app"
+            action("Knoppen Terug, Home en Recente apps", () -> CarButtons.running
+                            ? "Aan \u00b7 de knoppen bovenin Horizon werken"
                             : "Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid",
                     () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+            action("Zwevende knoppen boven andere apps", () -> prefs.getBoolean("carbtn_float", false) ? "Aan" : "Uit",
+                    () -> {
+                        boolean on = !prefs.getBoolean("carbtn_float", false);
+                        prefs.edit().putBoolean("carbtn_float", on).apply();
+                        CarButtons.setFloating(on);
+                        for (Runnable r : refreshers) r.run();
+                    });
             action("Startscherm-app", () -> horizonIsHome() ? "Horizon" : "Startscherm van de auto \u00b7 tik om te wisselen",
                     () -> Apps.start(this, new Intent(android.provider.Settings.ACTION_HOME_SETTINGS)));
             action("Films openen in", this::nuvioLabel, this::pickNuvio);

@@ -198,10 +198,24 @@ final class Apps {
      * (launchMode singleTask) still go back to the car's home screen; that is the app's choice.
      */
     static void task(Context c, Intent i, int extra) {
-        if (c instanceof android.app.Activity && !V.isTv(c)) {
+        // When Horizon itself is the home screen, apps get their own task again: Horizon's home
+        // activity is singleTask, so an app inside its task would be closed (and lose its place)
+        // as soon as you go back to the home screen. Closing an app lands on Horizon anyway.
+        if (c instanceof android.app.Activity && !V.isTv(c) && !isHome(c)) {
             i.setFlags(i.getFlags() & ~(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
         } else {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | extra);
+        }
+    }
+
+    /** Horizon is the default home app (Settings > Apps > Default apps > Home). */
+    static boolean isHome(Context c) {
+        try {
+            Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(h, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            return r != null && r.activityInfo != null && c.getPackageName().equals(r.activityInfo.packageName);
+        } catch (Throwable t) {
+            return false;
         }
     }
 

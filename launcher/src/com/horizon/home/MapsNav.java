@@ -45,6 +45,15 @@ public class MapsNav extends NotificationListenerService {
     private static Runnable fmListener;
     static Fm fm() { return fm; }
     static void listenFm(Runnable r) { fmListener = r; }
+    /** The alert was handled here (button tapped): hide it straight away. */
+    static void clearFmAlert() {
+        Fm f = new Fm();
+        f.active = fm.active; f.status = fm.status; f.pkg = fm.pkg;
+        fm = f;
+        Runnable r = fmListener;
+        if (r != null) r.run();
+    }
+
     static boolean isFm(String pkg) { return pkg != null && pkg.toLowerCase(java.util.Locale.ROOT).contains("flitsmeister"); }
 
     private void readFm(StatusBarNotification n, boolean removed) {
@@ -60,7 +69,11 @@ public class MapsNav extends NotificationListenerService {
             f.active = !removed;
             f.status = removed ? "" : all;
             f.actions = removed ? null : no.actions;
-        } else if (!removed && !all.isEmpty()) {
+        } else if (removed) {
+            f.alert = "";      // Flitsmeister took its alert away (passed, or confirmed in the app)
+            f.alertAt = 0;
+            f.actions = null;
+        } else if (!all.isEmpty()) {
             f.alert = all;
             f.alertAt = System.currentTimeMillis();
             if (no.actions != null && no.actions.length > 0) f.actions = no.actions;
@@ -105,7 +118,7 @@ public class MapsNav extends NotificationListenerService {
     @Override public void onNotificationRemoved(StatusBarNotification n) {
         if (isFm(n.getPackageName())) {
             Notification no = n.getNotification();
-            if ((no.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_FOREGROUND_SERVICE)) != 0) readFm(n, true);
+            readFm(n, true);   // ongoing gone: not running; an alert gone: Flitsmeister dismissed it
             return;
         }
         if (!MAPS.equals(n.getPackageName())) return;

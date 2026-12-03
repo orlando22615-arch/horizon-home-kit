@@ -22,21 +22,42 @@ import android.widget.TextView;
  */
 public class CarButtons extends AccessibilityService {
     static volatile boolean running;
+    private static volatile CarButtons self;
+
+    /** Back / Recents / Home for the whole system, when this service is switched on. */
+    static boolean global(int action) {
+        CarButtons s = self;
+        return s != null && s.performGlobalAction(action);
+    }
     private View box;
 
     @Override protected void onServiceConnected() {
         running = true;
-        try { show(); } catch (Throwable t) { android.util.Log.w("HorizonCarButtons", "overlay", t); }
+        self = this;
+        // The floating buttons are optional now: Horizon's own buttons at the top use this service
+        // for Back / Home / Recents. Shown only when switched on in Horizon > AUTO.
+        if (U.prefs(this).getBoolean("carbtn_float", false)) {
+            try { show(); } catch (Throwable t) { android.util.Log.w("HorizonCarButtons", "overlay", t); }
+        }
+    }
+
+    /** Show or hide the floating buttons while the service runs (setting changed). */
+    static void setFloating(boolean on) {
+        CarButtons s = self;
+        if (s == null) return;
+        if (on) { try { s.show(); } catch (Throwable ignored) {} } else s.hide();
     }
 
     @Override public boolean onUnbind(Intent i) {
         running = false;
+        self = null;
         hide();
         return super.onUnbind(i);
     }
 
     @Override public void onDestroy() {
         running = false;
+        self = null;
         hide();
         super.onDestroy();
     }
@@ -45,6 +66,7 @@ public class CarButtons extends AccessibilityService {
     @Override public void onInterrupt() {}
 
     private void show() {
+        if (box != null) return;
         V.init(this);
         final WindowManager wm = getSystemService(WindowManager.class);
         LinearLayout col = new LinearLayout(this);
