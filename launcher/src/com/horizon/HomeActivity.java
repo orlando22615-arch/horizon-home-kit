@@ -1639,8 +1639,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Back, Home, Recents, previous, play/pause, next and mute as round buttons next to the name. */
     private void addCarControls(LinearLayout row) {
-        carGap(row);
-        carBtn(row, "\u2190", "Terug", 0, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
+        carBtn(row, "\u2190", "Terug", 12, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
         carBtn(row, "\u2302", "Home", 8, () -> {
             if (!globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME))
                 startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
