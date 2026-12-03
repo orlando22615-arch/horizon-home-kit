@@ -19,7 +19,7 @@ import java.util.Locale;
  * Asked at most every 12 seconds and only after moving 60 m, one request at a time.
  */
 final class SpeedLimit extends View {
-    private static final String UA = "HorizonHome-car/3.24 (personal Android launcher)";
+    private static final String UA = "HorizonHome-car/3.25 (personal Android launcher)";
     private int limit = -1;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 

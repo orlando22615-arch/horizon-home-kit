@@ -141,7 +141,7 @@ final class V {
 
     static TextView text(Context c, String s, float sp, int weight, int color) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(L.t(c, s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, dpf(sp));
         t.setTypeface(font(c, weight));
         t.setTextColor(color);

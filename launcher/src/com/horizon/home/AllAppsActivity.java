@@ -122,7 +122,7 @@ public class AllAppsActivity extends Activity {
         t.setOnClickListener(v -> Apps.launch(this, a));
         t.setOnLongClickListener(v -> {
             final boolean pinned = prefs.getBoolean("pin_" + a.pkg, false);
-            String[] items = {pinned ? "Unpin from Home" : "Pin to Home", "Move to Watch", "Move to Play", "Move to Listen", "Move to Tools", "Hide", "App info"};
+            String[] items = L.t(this, new String[] {pinned ? "Unpin from Home" : "Pin to Home", "Move to Watch", "Move to Play", "Move to Listen", "Move to Tools", "Hide", "App info"});
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(a.label).setItems(items, (d, which) -> {
                 SharedPreferences.Editor e = prefs.edit();
                 switch (which) {

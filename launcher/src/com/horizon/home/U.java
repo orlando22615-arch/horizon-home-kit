@@ -135,7 +135,7 @@ final class U {
 
     static TextView text(Context c, String s, float size, int color, Typeface tf) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(L.t(c, s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, f(size));
         t.setTextColor(color);
         int w = tf == THIN || tf == LIGHT ? 300 : tf == MED ? 600 : tf == BOLD ? 800 : tf == COND ? 700 : 450;

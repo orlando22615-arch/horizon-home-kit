@@ -206,9 +206,9 @@ public class SettingsActivity extends Activity {
                         for (Runnable r : refreshers) r.run();
                     });
         }
-        action("Show hidden apps again", () -> hiddenCount() + " hidden", this::unhideAll);
+        action("Show hidden apps again", () -> hiddenCount() + (V.isTv(this) ? " hidden" : " verborgen"), this::unhideAll);
         action("Projector settings", () -> "Picture, keystone, 3D, sound", () -> Apps.start(this, new Intent(Settings.ACTION_SETTINGS)));
-        action("About", () -> "Version " + version() + "  ·  ad-free home for your XGIMI", null);
+        action("About", () -> V.isTv(this) ? "Version " + version() + "  ·  ad-free home for your XGIMI" : "Versie " + version() + "  ·  reclamevrij startscherm", null);
     }
 
     private void installLiveTv() {
@@ -268,7 +268,7 @@ public class SettingsActivity extends Activity {
         final Runnable refresh = () -> {
             int v = prefs.getInt(key, def);
             int idx = indexOf(values, v);
-            val.setText((row.hasFocus() ? "‹  " : "") + labels[idx] + (row.hasFocus() ? "  ›" : ""));
+            val.setText((row.hasFocus() ? "‹  " : "") + L.t(this, labels[idx]) + (row.hasFocus() ? "  ›" : ""));
         };
         refreshers.add(refresh);
         focusStyle(row, val);
@@ -353,10 +353,10 @@ public class SettingsActivity extends Activity {
     /** Asks first, then runs the shell command on the projector itself (through its network-debugging port). */
     private void confirmRun(String title, String message, final String cmd) {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton("Yes", (d, w) -> {
-                    Toast.makeText(this, "Working\u2026", Toast.LENGTH_SHORT).show();
+                .setTitle(L.t(this, title))
+                .setMessage(L.t(this, message))
+                .setPositiveButton(L.t(this, "Yes"), (d, w) -> {
+                    Toast.makeText(this, L.t(this, "Working\u2026"), Toast.LENGTH_SHORT).show();
                     U.IO.execute(() -> {
                         final String out = AdbLocal.exec(getApplicationContext(), cmd);
                         U.MAIN.post(() -> {
@@ -366,13 +366,13 @@ public class SettingsActivity extends Activity {
                                         : "Couldn't reach the projector's debugging port. Turn on network debugging in Developer options.",
                                         Toast.LENGTH_LONG).show();
                             } else {
-                                Toast.makeText(this, "Done", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, L.t(this, "Done"), Toast.LENGTH_SHORT).show();
                             }
                             for (Runnable r : refreshers) r.run();
                         });
                     });
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(L.t(this, "Cancel"), null)
                 .show();
     }
 
@@ -382,7 +382,7 @@ public class SettingsActivity extends Activity {
         val.setMaxWidth(U.s(260));
         val.setGravity(Gravity.END);
         row.addView(val, U.llp(U.WRAP, U.WRAP, 12, 0, 0, 0));
-        final Runnable refresh = () -> val.setText(value == null ? "" : value.get());
+        final Runnable refresh = () -> val.setText(value == null ? "" : L.t(this, value.get()));
         refreshers.add(refresh);
         focusStyle(row, val);
         if (onClick != null) row.setOnClickListener(v -> { onClick.run(); refresh.run(); });
@@ -625,13 +625,13 @@ public class SettingsActivity extends Activity {
         et.setText(prefs.getString(U.P_NAME, ""));
         et.setSelectAllOnFocus(true);
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Name for the greeting")
+                .setTitle(L.t(this, "Name for the greeting"))
                 .setView(et)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(L.t(this, "Save"), (d, w) -> {
                     prefs.edit().putString(U.P_NAME, et.getText().toString().trim()).apply();
                     for (Runnable r : refreshers) r.run();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(L.t(this, "Cancel"), null)
                 .show();
     }
 
@@ -658,7 +658,7 @@ public class SettingsActivity extends Activity {
         SharedPreferences.Editor e = prefs.edit();
         for (String k : new ArrayList<>(prefs.getAll().keySet())) if (k.startsWith("hide_")) e.remove(k);
         e.apply();
-        Toast.makeText(this, "All apps are back on Home", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, L.t(this, "All apps are back on Home"), Toast.LENGTH_SHORT).show();
     }
 
     private void openStockHome() {

@@ -1,0 +1,169 @@
+package com.horizon.home;
+
+import android.content.Context;
+
+import java.util.HashMap;
+import java.util.Locale;
+
+/**
+ * Dutch texts for the car screen. On a TV every text stays exactly as written; on a car head unit or
+ * tablet a known English text is swapped for its Dutch version. Unknown texts pass through unchanged.
+ */
+public final class L {
+    private L() {}
+
+    private static final HashMap<String, String> NL = new HashMap<>();
+    private static void p(String en, String nl) { NL.put(en, nl); }
+
+    static {
+        // Home screen
+        p("Streaming services", "Streamingdiensten");
+        p("on Nuvio", "via Nuvio");
+        p("On Nuvio", "Via Nuvio");
+        p("Continue watching", "Verder kijken");
+        p("Continue", "Verder");
+        p("All apps", "Alle apps");
+        p("Movie", "Film");
+        p("Series", "Serie");
+        p("Streaming on Nuvio", "Streamen via Nuvio");
+        p("Top 10 movies · Popular series · New releases", "Top 10 films · Populaire series · Nieuw");
+        p("TV Guide", "Tv-gids");
+        p("Live TV guide", "Live tv-gids");
+        p("Live TV", "Live tv");
+        p("Channels with a full TV guide · watch here or in Nuvio", "Zenders met volledige tv-gids · kijk hier of in Nuvio");
+        p("Play in Nuvio", "Afspelen in Nuvio");
+        p("Top 10 Movies", "Top 10 films");
+        p("Popular Series", "Populaire series");
+        p("Popular Movies", "Populaire films");
+        p("New Series", "Nieuwe series");
+        p("New Movies", "Nieuwe films");
+        p("Top Rated", "Best beoordeeld");
+        p("Top Movies", "Topfilms");
+        p("Top Series", "Topseries");
+        p("Settings", "Instellingen");
+        p("Customise Home", "Startscherm aanpassen");
+        p("Memory", "Geheugen");
+        // App menus
+        p("Unpin from Home", "Losmaken van startscherm");
+        p("Pin to Home", "Vastzetten op startscherm");
+        p("Hide from Home", "Verbergen op startscherm");
+        p("Hide", "Verbergen");
+        p("App info", "App-info");
+        p("Watch", "Kijken");
+        p("Play", "Spelen");
+        p("Listen", "Luisteren");
+        p("Tools", "Hulpmiddelen");
+        p("Everything else", "Overige");
+        p("Move to Watch", "Verplaatsen naar Kijken");
+        p("Move to Play", "Verplaatsen naar Spelen");
+        p("Move to Listen", "Verplaatsen naar Luisteren");
+        p("Move to Tools", "Verplaatsen naar Hulpmiddelen");
+        p("Google Maps is not installed on this device", "Google Maps staat niet op dit apparaat");
+        p("Nuvio is not installed on this device", "Nuvio staat niet op dit apparaat");
+        // Settings
+        p("Ad-free by design · no tracking · your XGIMI home", "Zonder reclame · zonder tracking · jouw startscherm in de auto");
+        p("ARTWORK", "ILLUSTRATIES");
+        p("Change title every", "Wissel titel elke");
+        p("8 seconds", "8 seconden");
+        p("12 seconds", "12 seconden");
+        p("20 seconds", "20 seconden");
+        p("30 seconds", "30 seconden");
+        p("1 minute", "1 minuut");
+        p("3 minutes", "3 minuten");
+        p("5 minutes", "5 minuten");
+        p("10 minutes", "10 minuten");
+        p("20 minutes", "20 minuten");
+        p("Never", "Nooit");
+        p("Fill in from other apps", "Aanvullen uit andere apps");
+        p("If Nuvio shares only a few titles, add rows from YouTube, Prime Video and others",
+                "Als Nuvio maar een paar titels deelt, rijen toevoegen uit YouTube, Prime Video en andere");
+        p("LOOK", "UITERLIJK");
+        p("Screen edge margin", "Marge langs de rand");
+        p("Small", "Klein");
+        p("Medium", "Middel");
+        p("Large", "Groot");
+        p("Extra large", "Extra groot");
+        p("Theme", "Thema");
+        p("Colours from artwork", "Kleuren uit de illustratie");
+        p("The accent glows in the colours of what's on screen", "De accentkleur volgt de kleuren van wat in beeld is");
+        p("Weather", "Weer");
+        p("Temperature next to the clock (Open-Meteo, no account)", "Temperatuur bij de klok (Open-Meteo, geen account)");
+        p("PROJECTOR CHANGES", "APPARAAT");
+        p("Ad & tracker blocking", "Advertenties en trackers blokkeren");
+        p("Animation speed", "Animatiesnelheid");
+        p("Fast (0.5×)", "Snel (0,5×)");
+        p("Normal", "Normaal");
+        p("Back to normal animation speed?", "Terug naar normale animatiesnelheid?");
+        p("Use fast animations?", "Snelle animaties gebruiken?");
+        p("Changes how quickly menus and screens animate in every app.", "Bepaalt hoe snel menu's en schermen bewegen in alle apps.");
+        p("Turn off ad & tracker blocking?", "Blokkeren van advertenties en trackers uitzetten?");
+        p("Turn ad & tracker blocking back on?", "Blokkeren van advertenties en trackers weer aanzetten?");
+        p("LIVE TV", "LIVE TV");
+        p("Open TV guide", "Tv-gids openen");
+        p("Channels and listings from your Live TV addon", "Zenders en programma's uit je Live TV-addon");
+        p("Install Live TV in Nuvio", "Live TV in Nuvio installeren");
+        p("Adds the addon with the TV GUIDE link to the Nuvio profile in use", "Voegt de addon met de tv-gidslink toe aan het Nuvio-profiel dat in gebruik is");
+        p("GENERAL", "ALGEMEEN");
+        p("Ambient mode after", "Sfeerscherm na");
+        p("Show greeting", "Begroeting tonen");
+        p("Your name", "Je naam");
+        p("Open Horizon", "Horizon openen");
+        p("The Horizon home screen, as an app", "Het Horizon-startscherm als app");
+        p("Show hidden apps again", "Verborgen apps weer tonen");
+        p("Projector settings", "Instellingen van het apparaat");
+        p("Picture, keystone, 3D, sound", "Scherm, geluid, netwerk en meer");
+        p("About", "Over");
+        p("Scenes", "Scènes");
+        p("Artwork", "Illustraties");
+        p("Full-screen artwork of what you're watching", "Illustratie van wat je kijkt over het hele scherm");
+        p("On", "Aan");
+        p("Off", "Uit");
+        p("Nuvio connection", "Verbinding met Nuvio");
+        p("Checking…", "Controleren…");
+        p("Needs permission to read TV home rows. Select to allow.", "Heeft toestemming nodig om de rijen van Nuvio te lezen. Tik om toe te staan.");
+        p("No titles from Nuvio yet. In Nuvio's settings, switch on the Android TV home screen rows and Continue Watching.",
+                "Nog geen titels van Nuvio. Zet in de instellingen van Nuvio de rijen voor het startscherm en Continue Watching aan.");
+        p("Name for the greeting", "Naam voor de begroeting");
+        p("Save", "Opslaan");
+        p("Cancel", "Annuleren");
+        p("Yes", "Ja");
+        p("Working…", "Bezig…");
+        p("Done", "Klaar");
+        p("All apps are back on Home", "Alle apps staan weer op het startscherm");
+        p("On \u00b7 NextDNS", "Aan \u00b7 NextDNS");
+        p("The projector goes back to its normal DNS. Ads and trackers will load again.", "Het apparaat gaat terug naar de gewone DNS. Advertenties en trackers laden weer.");
+        p("Lookups are encrypted and filtered by your NextDNS profile again.", "DNS-verzoeken gaan weer versleuteld en gefilterd via je NextDNS-profiel.");
+        p("Allow the network debugging prompt on screen, then try again", "Sta de melding over netwerkfoutopsporing toe en probeer het opnieuw");
+        p("Not copied to the projector yet", "Nog niet naar het apparaat gekopieerd");
+    }
+
+    private static Boolean car;
+
+    static boolean car(Context c) {
+        if (car == null) car = !V.isTv(c);
+        return car;
+    }
+
+    /** The Dutch version of s on a car screen, otherwise s itself. */
+    public static String t(Context c, String s) {
+        if (s == null || c == null || !car(c)) return s;
+        String nl = NL.get(s);
+        return nl != null ? nl : s;
+    }
+
+    public static CharSequence t(Context c, CharSequence s) {
+        return s instanceof String ? t(c, (String) s) : s;
+    }
+
+    public static String[] t(Context c, String[] a) {
+        if (a == null || !car(c)) return a;
+        String[] r = new String[a.length];
+        for (int i = 0; i < a.length; i++) r[i] = t(c, a[i]);
+        return r;
+    }
+
+    /** Dates on the car screen are Dutch; on a TV the system language. */
+    public static Locale locale(Context c) {
+        return car(c) ? new Locale("nl", "NL") : Locale.getDefault();
+    }
+}

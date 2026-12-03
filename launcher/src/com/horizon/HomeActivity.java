@@ -385,7 +385,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void openMaps() {
         if (!Apps.launchPackage(this, MAPS))
-            Toast.makeText(this, "Google Maps is not installed on this device", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, L.t(this, "Google Maps is not installed on this device"), Toast.LENGTH_LONG).show();
     }
 
     private View space(float dp) {
@@ -970,7 +970,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildServices(LinearLayout col) {
         LinearLayout block = U.col(this);
-        header(block, "Streaming services").setText("on Nuvio");
+        header(block, "Streaming services").setText(L.t(this, "on Nuvio"));
         svcRow = row(block, 12);
         col.addView(block, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
     }
@@ -1271,7 +1271,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void appMenu(final Apps.App a) {
         final boolean pinnedNow = prefs.getBoolean("pin_" + a.pkg, false);
-        final String[] items = {pinnedNow ? "Unpin from Home" : "Pin to Home", "Hide from Home", "App info"};
+        final String[] items = L.t(this, new String[] {pinnedNow ? "Unpin from Home" : "Pin to Home", "Hide from Home", "App info"});
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(a.label)
                 .setItems(items, (d, which) -> {
@@ -1966,7 +1966,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(String.format(Locale.ROOT, "google.navigation:q=%.6f,%.6f&mode=d", la, lo)));
         i.setPackage("com.google.android.apps.maps");
         try { Apps.task(this, i, 0); startActivity(i); }
-        catch (Throwable t) { Toast.makeText(this, "Google Maps is not installed on this device", Toast.LENGTH_LONG).show(); }
+        catch (Throwable t) { Toast.makeText(this, L.t(this, "Google Maps is not installed on this device"), Toast.LENGTH_LONG).show(); }
     }
 
     private void clearRoute() {
@@ -2210,7 +2210,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         clock.setText(DateFormat.getTimeFormat(this).format(new Date()));
         if (dashTime != null) dashTime.setText(DateFormat.getTimeFormat(this).format(new Date()));
         if (dashDate != null) {
-            String d = new java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"), Locale.getDefault()).format(new Date());
+            String d = new java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(L.locale(this), "EEEEdMMMM"), L.locale(this)).format(new Date());
             dashDate.setText(d.isEmpty() ? d : Character.toUpperCase(d.charAt(0)) + d.substring(1));
         }
     }
