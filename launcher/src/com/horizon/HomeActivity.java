@@ -1664,7 +1664,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // The map fills the whole screen, down to the bottom edge behind the app rows; the card above
         // the rows only holds the overlays. The car stays a little below the middle of that card.
         ui.addView(liveMap, ui.indexOfChild(col), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        liveMap.setFocusY(0.5f);   // the car always in the middle of the screen
+        liveMap.setFocusY(0.5f);   // the car in the middle of the screen (see placeCar for low screens)
         TextView mapLabel = V.text(this, "Google Maps", 12, 700, V.TEXT);
         mapLabel.setPadding(V.dp(10), V.dp(5), V.dp(10), V.dp(5));
         mapLabel.setBackground(V.shape(0xB315171C, 12, 0));
@@ -1793,6 +1793,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         buildFm(mapCard);
         // Flitsmeister sits at the bottom, right after the destination button (its width varies)
+        goBtn.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> liveMap.post(this::placeCar));
         goBtn.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) fmBox.getLayoutParams();
             int want = r + V.dp(10);
@@ -1857,6 +1858,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private TextView muteBtn;
+
+    /**
+     * The car sits in the middle of the screen. On a low screen (a phone on its side) the middle falls
+     * on the destination and Flitsmeister buttons; then it goes halfway between the buttons at the
+     * top and those buttons, so nothing covers it.
+     */
+    private void placeCar() {
+        if (liveMap == null || goBtn == null || topBar == null) return;
+        int h = liveMap.getHeight();
+        if (h <= 0) return;
+        int[] m = new int[2], g = new int[2], t = new int[2];
+        liveMap.getLocationInWindow(m);
+        goBtn.getLocationInWindow(g);
+        topBar.getLocationInWindow(t);
+        float goTop = g[1] - m[1], barBottom = t[1] - m[1] + topBar.getHeight();
+        float mid = h / 2f;
+        float y = mid + V.dp(36) < goTop ? mid : (barBottom + goTop) / 2f;
+        liveMap.setFocusY(y / h);
+    }
 
     private final Runnable restoreMute = () -> { if (muteBtn != null) muteBtn.setText("\ud83d\udd07\ufe0e"); };
 
