@@ -116,7 +116,7 @@ public class CarButtons extends AccessibilityService {
         long now = System.currentTimeMillis();
         if (now - homeCheckedAt > 5000) { homeOk = Apps.isHome(this); homeCheckedAt = now; }
         // On the car Horizon is the home screen. On a phone the bar is there from the moment you open
-        // Horizon until you hide the bar with a long press on the handle (opening Horizon brings it back).
+        // Horizon on (the handle stays; there is no hide).
         boolean session = U.prefs(this).getBoolean("bar_session", false);
         boolean show = (homeOk || session) && !horizonFront;
         box.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -249,7 +249,6 @@ public class CarButtons extends AccessibilityService {
                         return true;
                     case MotionEvent.ACTION_UP:
                         if (moved) U.prefs(CarButtons.this).edit().putInt("carhandle_x", wlp.x).putInt("carhandle_y", wlp.y).apply();
-                        else if (e.getEventTime() - e.getDownTime() > 700) hideUntilHorizon();
                         else setExpanded(!expanded);
                         return true;
                 }
