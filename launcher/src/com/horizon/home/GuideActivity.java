@@ -659,7 +659,15 @@ public class GuideActivity extends Activity {
                     JSONObject cats = new JSONObject(xt != null ? xt.categoriesJson() : Http.get(raw() + "categories.json"));
                     final Map<String, String> m = new HashMap<>();
                     for (java.util.Iterator<String> it = cats.keys(); it.hasNext(); ) { String k = it.next(); m.put(k, cats.optString(k)); }
-                    U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
+                    U.MAIN.post(() -> {
+                        catNames.putAll(m);
+                        // no saved choice that still exists: start at the top category (e.g. NEDERLAND)
+                        if (xtream(this) && !all.isEmpty() && !"fav".equals(cat) && !m.containsKey(prefs.getString(P_CAT + "_" + country, ""))) {
+                            String best = firstCat();
+                            if (best != null && !best.equals(cat)) { cat = best; Ch keep = grid.sel(); applyGroup(); if (keep != null && rows.contains(keep)) grid.focus(keep); onFocusChanged(); }
+                        }
+                        updateChips();
+                    });
                 } catch (Exception ignored) {}
             }
         });
@@ -794,7 +802,12 @@ public class GuideActivity extends Activity {
             if (!"all".equals(srcF)) { srcF = "all"; applyGroup(); return; }
             // nothing for this country with these filters: widen, without changing what's saved
             if (!"all".equals(lang)) { lang = "all"; applyGroup(); return; }
-            if (!"all".equals(cat)) { cat = "all"; applyGroup(); return; }
+            if (!"all".equals(cat)) {
+                String best = firstCat();
+                cat = best != null && !best.equals(cat) ? best : "all";
+                applyGroup();
+                return;
+            }
         }
         updateChips();
         int g = 0;
@@ -807,6 +820,19 @@ public class GuideActivity extends Activity {
             iDesc.setText(""); iNext.setText(""); iChan.setText(""); iLogo.setImageDrawable(null);
             iBar.setVisibility(View.INVISIBLE);
         }
+    }
+
+    /** The category at the top of the list (e.g. NEDERLAND), used when the saved one is gone. */
+    private String firstCat() {
+        Map<String, Integer> cnt = new HashMap<>();
+        for (Ch c : all) for (String k : c.cats) cnt.put(k, cnt.containsKey(k) ? cnt.get(k) + 1 : 1);
+        String best = null;
+        for (String k : cnt.keySet()) {
+            if (best == null) { best = k; continue; }
+            int a = catRank(catName(k)), b = catRank(catName(best));
+            if (a < b || (a == b && cnt.get(k) > cnt.get(best))) best = k;
+        }
+        return best;
     }
 
     private void updateChips() {
@@ -855,7 +881,7 @@ public class GuideActivity extends Activity {
             if (favs.contains(c.key())) fav++;
             for (String k : isCat ? c.cats : c.langs) cnt.put(k, cnt.containsKey(k) ? cnt.get(k) + 1 : 1);
         }
-        if (isCat) { opts.put("fav", fav); opts.put("all", total); }
+        if (isCat) opts.put("fav", fav);   // no "All categories": pick a category
         else opts.put("all", total);
         List<Map.Entry<String, Integer>> l = new ArrayList<>(cnt.entrySet());
         if (isCat) Collections.sort(l, (a, b) -> {
@@ -908,9 +934,9 @@ public class GuideActivity extends Activity {
         if (n.matches(".*\\b(kpn|canal|telenet|proximus|caiway)\\b.*") || n.equals("ziggo")) return 25;
         if (n.contains("kids") || n.contains("kinder") || n.contains("jeugd")) return 30;
         if (n.contains("espn") || n.contains("ziggo sport")) return 50;
-        if (n.matches(".*(sport|f1|formule|formula|motogp|racing|voetbal|football|dazn|eredivisie|darts|wwe|ufc|nba|nfl).*")) return 60;
+        if (n.matches(".*(sport|f1|formule|formula|motogp|racing|voetbal|football|dazn|eredivisie|darts|wwe|ufc|nba|nfl|fight|boxing|boksen|feyenoord|ajax|psv|tennis|golf|wielren|cycling).*")) return 60;
         if (n.contains("music") || n.contains("muziek") || n.contains("radio")) return 70;
-        if (n.contains("film") || n.contains("serie") || n.contains("movie") || n.contains("cinema")) return 80;
+        if (n.contains("film") || n.contains("serie") || n.contains("movie") || n.contains("cinema") || n.contains("rakuten") || n.contains("videoland")) return 80;
         if (n.contains("docu")) return 90;
         if (n.contains("regio")) return 100;
         if (n.contains("vip") || n.contains("event") || n.contains("ppv")) return 110;
