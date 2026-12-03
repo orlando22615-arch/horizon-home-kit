@@ -193,6 +193,9 @@ public class GuideActivity extends Activity {
                 .setPositiveButton("Inloggen", (dlg, w) -> login(host.getText().toString().trim(), user.getText().toString().trim(), pass.getText().toString()))
                 .setNegativeButton("Annuleren", (dlg, w) -> { if (!xtream(this)) finish(); })
                 .create();
+        // "Hulp en uitleg": only when a support page is set (Settings > LIVE TV > Supportpagina)
+        if (!Support.url(this).isEmpty())
+            d.setButton(AlertDialog.BUTTON_NEUTRAL, "Hulp en uitleg", (dlg, w) -> { Support.open(this); showLogin(error); });
         d.show();
         (host.getText().length() == 0 ? host : pass).requestFocus();
     }
@@ -224,30 +227,92 @@ public class GuideActivity extends Activity {
         return name.matches("(?i)^\\W*(nl|nld|nederland|netherlands|holland)\\b.*") || name.matches("(?i).*\\b(nl|nederland|netherlands)\\W*$");
     }
 
-    private void pickCategories(final String host, final String user, final String pass, final String fmt, JSONArray cats) {
+    private static final String[][] CC_NAMES = {
+            {"NL","Nederland"},{"BE","België"},{"DE","Duitsland"},{"UK","Verenigd Koninkrijk"},{"GB","Verenigd Koninkrijk"},
+            {"US","Verenigde Staten"},{"USA","Verenigde Staten"},{"FR","Frankrijk"},{"ES","Spanje"},{"IT","Italië"},{"PT","Portugal"},
+            {"TR","Turkije"},{"PL","Polen"},{"AR","Arabisch"},{"IN","India"},{"PK","Pakistan"},{"CA","Canada"},{"AU","Australië"},
+            {"SR","Suriname"},{"MA","Marokko"},{"GR","Griekenland"},{"RO","Roemenië"},{"BG","Bulgarije"},{"AL","Albanië"},
+            {"EX","Ex-Joegoslavië"},{"RU","Rusland"},{"UA","Oekraïne"},{"SE","Zweden"},{"NO","Noorwegen"},{"DK","Denemarken"},
+            {"FI","Finland"},{"CH","Zwitserland"},{"AT","Oostenrijk"},{"IR","Iran"},{"AF","Afrika"},{"LAT","Latijns-Amerika"},
+            {"BR","Brazilië"},{"MX","Mexico"},{"CN","China"},{"JP","Japan"},{"KR","Korea"},{"PH","Filipijnen"},{"HU","Hongarije"},
+            {"CZ","Tsjechië"},{"HR","Kroatië"},{"RS","Servië"},{"KU","Koerdisch"},{"CW","Curaçao"}};
+
+    static String countryName(String cc) {
+        for (String[] n : CC_NAMES) if (n[0].equals(cc)) return n[1];
+        return cc;
+    }
+
+    /** Country of a provider category, "" when it has none. */
+    private static String catCountry(String name) {
+        if (dutch(name)) return "NL";
+        return Xt.ccOfCategory(name);
+    }
+
+    /**
+     * After logging in: first pick your country from a short list (instead of scrolling through all
+     * of the provider's categories), then tick that country's categories. Your earlier choices in
+     * other countries stay as they were.
+     */
+    private void pickCategories(final String host, final String user, final String pass, final String fmt, final JSONArray cats) {
         final int n = cats != null ? cats.length() : 0;
         if (n == 0) { saveLogin(host, user, pass, fmt, new HashSet<>()); return; }
-        final String[] ids = new String[n], labels = new String[n];
-        final boolean[] on = new boolean[n];
-        Set<String> had = prefs.getStringSet(Xt.P_CATS, new HashSet<>());
+        final Map<String, int[]> per = new LinkedHashMap<>();   // cc -> {categories, channels}
         for (int i = 0; i < n; i++) {
             JSONObject c = cats.optJSONObject(i);
-            ids[i] = c.optString("id");
+            String cc = catCountry(c.optString("name"));
+            if (cc.isEmpty()) cc = "?";
+            int[] v = per.get(cc);
+            if (v == null) { v = new int[2]; per.put(cc, v); }
+            v[0]++; v[1] += c.optInt("n");
+        }
+        if (per.size() < 2) { pickCategoriesOf(host, user, pass, fmt, cats, null); return; }
+        final List<String> ccs = new ArrayList<>(per.keySet());
+        Collections.sort(ccs, (x, y) -> x.equals("NL") ? -1 : y.equals("NL") ? 1 : x.equals("?") ? 1 : y.equals("?") ? -1
+                : Integer.compare(per.get(y)[1], per.get(x)[1]));
+        final String[] labels = new String[ccs.size() + 1];
+        for (int i = 0; i < ccs.size(); i++) {
+            String cc = ccs.get(i);
+            int[] v = per.get(cc);
+            labels[i] = (cc.equals("?") ? "Overig" : countryName(cc)) + "  (" + v[1] + " zenders)";
+        }
+        labels[ccs.size()] = "Alle landen";
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Kies je land")
+                .setItems(labels, (d, w) -> pickCategoriesOf(host, user, pass, fmt, cats, w < ccs.size() ? ccs.get(w) : null))
+                .setCancelable(false)
+                .setNegativeButton("Terug", (d, w) -> showLogin(null))
+                .show();
+    }
+
+    private void pickCategoriesOf(final String host, final String user, final String pass, final String fmt, final JSONArray cats, final String cc) {
+        final List<Integer> idx = new ArrayList<>();
+        for (int i = 0; i < cats.length(); i++) {
+            String c = catCountry(cats.optJSONObject(i).optString("name"));
+            if (cc == null || c.equals(cc) || (cc.equals("?") && c.isEmpty())) idx.add(i);
+        }
+        final int n = idx.size();
+        final String[] ids = new String[n], labels = new String[n];
+        final boolean[] on = new boolean[n];
+        final Set<String> had = new HashSet<>(prefs.getStringSet(Xt.P_CATS, new HashSet<>()));
+        for (int k = 0; k < n; k++) {
+            JSONObject c = cats.optJSONObject(idx.get(k));
+            ids[k] = c.optString("id");
             String name = c.optString("name");
-            labels[i] = name + "  (" + c.optInt("n") + ")";
-            on[i] = had.isEmpty() ? dutch(name) && !name.matches("(?i).*\\bSD\\b.*")   // Dutch groups, but not the SD ones
-                    : had.contains(ids[i]);
+            labels[k] = name + "  (" + c.optInt("n") + ")";
+            boolean sd = name.matches("(?i).*\\bSD\\b.*");
+            on[k] = had.isEmpty() ? (cc != null ? !sd : dutch(name) && !sd)   // your country's groups, but not the SD ones
+                    : had.contains(ids[k]);
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Kies je categorieën (niets = alles)")
+                .setTitle(cc == null ? "Kies je categorieën (niets = alles)" : "Categorieën · " + countryName(cc))
                 .setMultiChoiceItems(labels, on, (dlg, i, checked) -> on[i] = checked)
                 .setCancelable(false)
                 .setPositiveButton("Opslaan", (dlg, w) -> {
-                    Set<String> sel = new HashSet<>();
-                    for (int i = 0; i < n; i++) if (on[i]) sel.add(ids[i]);
+                    Set<String> sel = new HashSet<>(had);
+                    for (int k = 0; k < n; k++) { if (on[k]) sel.add(ids[k]); else sel.remove(ids[k]); }
                     saveLogin(host, user, pass, fmt, sel);
                 })
-                .setNegativeButton("Terug", (dlg, w) -> showLogin(null))
+                .setNegativeButton("Terug", (dlg, w) -> pickCategories(host, user, pass, fmt, cats))
                 .show();
     }
 
@@ -315,10 +380,11 @@ public class GuideActivity extends Activity {
         videoBox.addView(status, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         root.addView(videoBox, new FrameLayout.LayoutParams(1, 1));
         video.setOnPreparedListener(mp -> { status.setText(""); mp.setLooping(false); });
-        video.setOnErrorListener((mp, what, extra) -> { nextStream(); return true; });
+        video.setOnErrorListener((mp, what, extra) -> { StreamScore.add(this, playingId(), -4); nextStream(); return true; });
         video.setOnCompletionListener(mp -> { if (playing != null) play(playing, streamIdx); });
         video.setOnInfoListener((mp, what, extra) -> {
-            if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) status.setText("Buffering…");
+            if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) { status.setText("Buffering…"); onStall(); }
+            if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) onStarted();
             else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END || what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) status.setText("");
             return false;
         });
@@ -510,7 +576,7 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ loading
 
-    private File cacheFile(String name) { return new File(getCacheDir(), "guide_" + name + ".json"); }
+    private File cacheFile(String name) { return new File(getCacheDir(), "guide2_" + name + ".json"); }   // guide2: channels merged per station
 
     private void loadFilters() {
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");
@@ -961,7 +1027,9 @@ public class GuideActivity extends Activity {
             video.stopPlayback();
             return;
         }
+        if (idx == 0) c.streams = StreamScore.order(this, c.streams);   // the variant that plays best first
         playing = c; streamIdx = idx;
+        playAt = System.currentTimeMillis(); startedAt = 0; stalls = 0;
         JSONObject s = c.streams.optJSONObject(idx);
         if (s == null) { nextStream(); return; }
         final Map<String, String> h = new HashMap<>();
@@ -977,7 +1045,8 @@ public class GuideActivity extends Activity {
             String[] best = bestVariant(url, h);
             U.MAIN.post(() -> {
                 if (token != playToken || isFinishing()) return;
-                playingQuality = best[1];
+                String q = s.optString("q", "");
+                playingQuality = q.isEmpty() ? best[1] : best[1] == null ? q : q + " · " + best[1];
                 try {
                     video.setVideoURI(Uri.parse(best[0]), h);
                     video.start();
@@ -1042,6 +1111,45 @@ public class GuideActivity extends Activity {
     private void nextStream() {
         if (playing == null) return;
         play(playing, streamIdx + 1);
+    }
+
+    // ---- learning which variant plays best (Xtream channels with several variants)
+
+    private long playAt, startedAt;
+    private int stalls;
+
+    private String playingId() {
+        if (playing == null || playing.streams == null) return null;
+        JSONObject s = playing.streams.optJSONObject(streamIdx);
+        return s != null ? s.optString("id", null) : null;
+    }
+
+    private void onStarted() {
+        startedAt = System.currentTimeMillis();
+        stalls = 0;
+        StreamScore.add(this, playingId(), startedAt - playAt < 8000 ? 2 : 0);
+    }
+
+    /** Buffering counts against this variant; three stalls within 45 s switch to the next variant. */
+    private void onStall() {
+        if (startedAt == 0) return;   // the first buffering while starting doesn't count
+        StreamScore.add(this, playingId(), -1);
+        if (System.currentTimeMillis() - startedAt > 45000) { startedAt = System.currentTimeMillis(); stalls = 0; }
+        if (++stalls >= 3 && playing != null && playing.streams != null && nextVariant() >= 0) {
+            StreamScore.add(this, playingId(), -3);
+            Toast.makeText(this, "Hapert, ik schakel over naar een andere bron", Toast.LENGTH_SHORT).show();
+            play(playing, nextVariant());
+        }
+    }
+
+    /** Index of the next stream that is a different variant (not just the other format of this one), or -1. */
+    private int nextVariant() {
+        String id = playingId();
+        for (int i = streamIdx + 1; i < playing.streams.length(); i++) {
+            JSONObject s = playing.streams.optJSONObject(i);
+            if (s != null && !s.optString("id").equals(id)) return i;
+        }
+        return -1;
     }
 
     private void stopVideo() {

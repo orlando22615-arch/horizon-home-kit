@@ -159,6 +159,10 @@ public class SettingsActivity extends Activity {
 
         section("LIVE TV");
         action("Open TV guide", () -> "Channels and listings from your Live TV addon", () -> startActivity(new Intent(this, GuideActivity.class)));
+        action("Supportpagina", () -> {
+                    String u = prefs.getString(Support.P_URL, "");
+                    return u.isEmpty() ? (Support.url(this).isEmpty() ? "Niet ingesteld \u00b7 knop verborgen" : Support.url(this)) : u;
+                }, this::editSupport);
         action("Install Live TV in Nuvio", () -> "Adds the addon with the TV GUIDE link to the Nuvio profile in use", this::installLiveTv);
 
         section("GENERAL");
@@ -622,6 +626,25 @@ public class SettingsActivity extends Activity {
                 for (Runnable r : refreshers) r.run();
             });
         });
+    }
+
+    /** The link behind "Hulp en uitleg" on the Live TV login; empty hides the button. */
+    private void editSupport() {
+        final android.widget.EditText e = new android.widget.EditText(this);
+        e.setSingleLine(true);
+        e.setHint("https://…");
+        e.setText(prefs.getString(Support.P_URL, ""));
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Supportpagina (leeg = geen knop)")
+                .setView(e)
+                .setPositiveButton(L.t(this, "Save"), (d, w) -> {
+                    String u = e.getText().toString().trim();
+                    if (!u.isEmpty() && !u.matches("(?i)^https?://.+")) u = "https://" + u;
+                    prefs.edit().putString(Support.P_URL, u).apply();
+                    for (Runnable r : refreshers) r.run();
+                })
+                .setNegativeButton(L.t(this, "Cancel"), null)
+                .show();
     }
 
     private void editName() {

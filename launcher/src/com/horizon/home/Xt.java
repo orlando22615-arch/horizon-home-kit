@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -138,9 +139,73 @@ final class Xt {
         return out.toString();
     }
 
-    /** Channels of the chosen categories, in the provider's order. */
+    // ------------------------------------------------------------------ one channel per station
+
+    private static final java.util.regex.Pattern CC_TAG =
+            java.util.regex.Pattern.compile("^\\W*([A-Za-z]{2,3})\\s*[:|\\-\u2502\u258e\u2503]+\\s*|^\\|([A-Za-z]{2,3})\\|\\s*");
+    private static final String QUAL = "(?i)\\b(16k|8k|4k|uhd|fhd|hd|sd|hevc|h\\.?26[45]|\\d{2,3}\\s?fps|fps|terugkijken|replay|catch\\s?-?up|backup|raw|vip|multi(?:audio)?)\\b";
+
+    /** Country tag at the start of a name or category ("NL |", "NL:", "|NL|"), upper case, or "". */
+    static String ccOf(String name) {
+        java.util.regex.Matcher m = CC_TAG.matcher(name == null ? "" : name);
+        if (!m.find()) return "";
+        String g = m.group(1) != null ? m.group(1) : m.group(2);
+        return g == null ? "" : g.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    /** Like ccOf, but a category may also start with just "NL " (e.g. "NL SD", "NL HD TERUGKIJKEN"). */
+    static String ccOfCategory(String cat) {
+        String c = ccOf(cat);
+        if (!c.isEmpty()) return c;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\W*([A-Z]{2,3})\\s").matcher(cat == null ? "" : cat);
+        return m.find() ? m.group(1) : "";
+    }
+
+    /** "NL | RTL 7 4K UHD" and "NL: RTL 7 HD (terugkijken)" both become "RTL 7". */
+    static String baseName(String name) {
+        String n = name == null ? "" : name;
+        n = CC_TAG.matcher(n).replaceFirst("");
+        n = n.replaceAll("[\\(\\[][^\\)\\]]*[\\)\\]]", " ");                 // (backup) [4K]
+        n = n.replaceAll("[\u1d2c-\u1d6a\u02b0-\u02ff\u1d43-\u1dbf]+", " ");   // ᴴᴰ ᵁᴴᴰ superscripts
+        n = n.replaceAll(QUAL, " ");
+        n = n.replaceAll("[*\u2605\u2606\u25cf|]+", " ");
+        n = n.replaceAll("\\s+", " ").trim();
+        n = n.replaceAll("^[\\W_]+|[\\W_&&[^+!)]]+$", "").trim();
+        return n.isEmpty() ? (name == null ? "" : name.trim()) : n;
+    }
+
+    /** Short quality label of one variant: "16K", "8K", "4K", "HD", "SD", plus "terugkijken". */
+    static String qualityOf(String name, String cat) {
+        String t = (name + " " + cat).toLowerCase(java.util.Locale.ROOT);
+        String q = t.matches(".*\\b16k\\b.*") ? "16K" : t.matches(".*\\b8k\\b.*") ? "8K"
+                : t.matches(".*\\b(4k|uhd)\\b.*") ? "4K" : t.matches(".*\\bfhd\\b.*") ? "FHD"
+                : t.matches(".*\\bhd\\b.*") || name.contains("\u1d34\u1d30") ? "HD" : t.matches(".*\\bsd\\b.*") ? "SD" : "";
+        if (t.contains("terugkijk") || t.contains("replay") || t.contains("catch")) q = (q + " terugkijken").trim();
+        return q;
+    }
+
+    /** First try for a channel before Horizon has learned anything: HD first, the heavy 4K/8K/16K later, SD last. */
+    static int rank(String q) {
+        if (q.startsWith("FHD") || q.startsWith("HD")) return 0;
+        if (q.isEmpty() || q.equals("terugkijken")) return 1;
+        if (q.startsWith("4K")) return 2;
+        if (q.startsWith("8K")) return 3;
+        if (q.startsWith("16K")) return 4;
+        return 5;   // SD
+    }
+
+    /**
+     * Channels of the chosen categories, in the provider's order. The same station in several
+     * categories (RTL 7 16K, 8K, 4K, HD terugkijken) becomes one channel; its variants become the
+     * channel's streams, tried in the order that plays best (see StreamScore).
+     */
     String channelsJson() throws Exception {
         JSONArray a = new JSONArray(get("action=get_live_streams"));
+        Map<String, String> catName = new HashMap<>();
+        try {
+            JSONArray cs = new JSONArray(get("action=get_live_categories"));
+            for (int i = 0; i < cs.length(); i++) catName.put(cs.optJSONObject(i).optString("category_id"), cs.optJSONObject(i).optString("category_name"));
+        } catch (Exception ignored) {}
         List<JSONObject> list = new ArrayList<>();
         for (int i = 0; i < a.length(); i++) {
             JSONObject s = a.optJSONObject(i);
@@ -150,23 +215,51 @@ final class Xt {
             list.add(s);
         }
         Collections.sort(list, (x, y) -> Integer.compare(x.optInt("num"), y.optInt("num")));
+        // group by country + station name
+        Map<String, List<JSONObject>> groups = new LinkedHashMap<>();
+        for (JSONObject s : list) {
+            String name = s.optString("name", "Channel").trim();
+            String cat = catName.containsKey(s.optString("category_id")) ? catName.get(s.optString("category_id")) : "";
+            String cc = ccOf(name);
+            if (cc.isEmpty()) cc = ccOfCategory(cat);
+            String key = cc + "|" + baseName(name).toLowerCase(java.util.Locale.ROOT);
+            List<JSONObject> g = groups.get(key);
+            if (g == null) { g = new ArrayList<>(); groups.put(key, g); }
+            s.put("_q", qualityOf(name, cat));
+            s.put("_cat", cat);
+            g.add(s);
+        }
         String other = "m3u8".equals(fmt) ? "ts" : "m3u8";
         JSONArray out = new JSONArray();
-        for (JSONObject s : list) {
-            String id = s.optString("stream_id");
+        for (List<JSONObject> g : groups.values()) {
+            Collections.sort(g, (x, y) -> Integer.compare(rank(x.optString("_q")), rank(y.optString("_q"))));
+            JSONObject first = g.get(0), withGuide = null;
+            for (JSONObject s : g) {
+                String epg = s.optString("epg_channel_id", "");
+                if (!epg.isEmpty() && !"null".equals(epg)) { withGuide = s; break; }
+            }
+            JSONObject main = withGuide != null ? withGuide : first;
             JSONObject ch = new JSONObject();
-            ch.put("id", id);
-            ch.put("n", s.optString("name", "Channel").trim());
-            String logo = s.optString("stream_icon", "");
+            ch.put("id", main.optString("stream_id"));    // the guide is read with this stream's id
+            ch.put("n", baseName(first.optString("name", "Channel").trim()));
+            String logo = "";
+            for (JSONObject s : g) { logo = s.optString("stream_icon", ""); if (!logo.isEmpty()) break; }
             if (!logo.isEmpty()) ch.put("l", logo);
-            ch.put("c", new JSONArray().put(s.optString("category_id")));
-            String epg = s.optString("epg_channel_id", "");
-            ch.put("g", epg.isEmpty() || "null".equals(epg) ? 0 : 1);
+            JSONArray cs = new JSONArray();
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (JSONObject s : g) if (seen.add(s.optString("category_id"))) cs.put(s.optString("category_id"));
+            ch.put("c", cs);
+            ch.put("g", withGuide != null ? 1 : 0);
             ch.put("v", 1);
             ch.put("o", new JSONArray().put("xtream"));
             JSONArray st = new JSONArray();
-            for (String f : new String[] {fmt, other})
-                st.put(new JSONObject().put("u", streamUrl(id, f)).put("a", UA).put("k", 1).put("o", "xtream"));
+            for (JSONObject s : g) {
+                String id = s.optString("stream_id");
+                String q = s.optString("_q");
+                for (String f : new String[] {fmt, other})
+                    st.put(new JSONObject().put("u", streamUrl(id, f)).put("a", UA).put("k", 1).put("o", "xtream")
+                            .put("id", id).put("q", q.isEmpty() ? s.optString("_cat") : q));
+            }
             ch.put("s", st);
             out.put(ch);
         }
