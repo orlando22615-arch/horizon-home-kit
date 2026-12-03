@@ -1314,7 +1314,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     }
                     List<String> o = svcOrder();
                     o.remove(k);
-                    o.add(k);
+                    o.add(0, k);   // a new service goes to the front
                     saveSvcOrder(o);
                 })
                 .setNegativeButton("Annuleren", null)
