@@ -1664,13 +1664,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // The map fills the whole screen, down to the bottom edge behind the app rows; the card above
         // the rows only holds the overlays. The car stays a little below the middle of that card.
         ui.addView(liveMap, ui.indexOfChild(col), new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        mapCard.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int[] a = new int[2], m = new int[2];
-            v.getLocationInWindow(a);
-            liveMap.getLocationInWindow(m);
-            int h = liveMap.getHeight();
-            if (h > 0) liveMap.setFocusY((a[1] - m[1] + (b - t) * 0.62f) / h);
-        });
+        liveMap.setFocusY(0.5f);   // the car always in the middle of the screen
         TextView mapLabel = V.text(this, "Google Maps", 12, 700, V.TEXT);
         mapLabel.setPadding(V.dp(10), V.dp(5), V.dp(10), V.dp(5));
         mapLabel.setBackground(V.shape(0xB315171C, 12, 0));
@@ -1746,7 +1740,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mapCard.setFocusable(true);
         mapCard.setContentDescription("Google Maps");
         mapCard.setOnClickListener(v -> openMaps());
-        liveMap.setFocusX(0.36f);   // keep the car left of the dashboard overlay
+        liveMap.setFocusX(0.5f);    // the car always in the middle of the screen
         panel.addView(mapCard, new LinearLayout.LayoutParams(0, U.MATCH, 1f));
 
         // dashboard as a transparent layer over the right side of the map, on a soft dark fade
