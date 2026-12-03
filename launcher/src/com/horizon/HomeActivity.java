@@ -499,7 +499,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // (tap: Horizon settings). Clock, weather, memory, ad blocking and Wi-Fi are left out.
             mid.setVisibility(View.GONE);
             right.setVisibility(View.GONE);
-            left.setLayoutParams(U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
+            // The name, then the three button groups spread over the width up to the clock on the right.
+            FrameLayout.LayoutParams ll = U.flp(U.MATCH, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL);
+            ll.rightMargin = V.dp(230);
+            left.setLayoutParams(ll);
+            left.setClickable(true);   // a tap between the buttons must not open Google Maps underneath
             menu.setBackground(V.shape(0x99121A24, 17, 0x33FFFFFF));
             ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(22);
             bar.setPadding(V.dp(14), 0, V.dp(14), 0);
@@ -1635,47 +1639,56 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Back, Home, Recents, previous, play/pause, next and mute as round buttons next to the name. */
     private void addCarControls(LinearLayout row) {
-        carBtn(row, "\u2190", "Terug", 12, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
-        carBtn(row, "\u2302", "Home", 6, () -> {
+        carGap(row);
+        carBtn(row, "\u2190", "Terug", 0, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK));
+        carBtn(row, "\u2302", "Home", 8, () -> {
             if (!globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME))
                 startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
         });
-        carBtn(row, "\u2750", "Recente apps", 6, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS));
-        carBtn(row, "\u23ee\ufe0e", "Vorige", 14, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
-        carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 6, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
-        carBtn(row, "\u23ed\ufe0e", "Volgende", 6, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
-        carBtn(row, "\ud83d\udd09\ufe0e", "Zachter", 14, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_LOWER));
-        carBtn(row, "\ud83d\udd0a\ufe0e", "Harder", 6, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_RAISE));
-        muteBtn = carBtn(row, "\ud83d\udd07\ufe0e", "Dempen", 6, () -> {
+        carBtn(row, "\u2750", "Recente apps", 8, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS));
+        carGap(row);
+        carBtn(row, "\u23ee\ufe0e", "Vorige", 0, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 8, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        carBtn(row, "\u23ed\ufe0e", "Volgende", 8, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT));
+        carGap(row);
+        carBtn(row, "\ud83d\udd09\ufe0e", "Zachter", 0, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_LOWER));
+        carBtn(row, "\ud83d\udd0a\ufe0e", "Harder", 8, () -> CarButtons.volume(this, android.media.AudioManager.ADJUST_RAISE));
+        muteBtn = carBtn(row, "\ud83d\udd07\ufe0e", "Dempen", 8, () -> {
             CarButtons.volume(this, android.media.AudioManager.ADJUST_TOGGLE_MUTE);
             U.MAIN.postDelayed(this::paintMute, 150);
         });
         paintMute();
     }
 
+    /** Flexible space between the button groups, so they spread over the width. */
+    private void carGap(LinearLayout row) {
+        row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+    }
+
     private TextView muteBtn;
 
     private void paintMute() {
         if (muteBtn == null) return;
-        muteBtn.setBackground(V.shape(CarButtons.muted(this) ? 0xE0C0392B : 0x99121A24, 17, 0x33FFFFFF));
+        muteBtn.setBackground(V.shape(CarButtons.muted(this) ? 0xE0C0392B : 0x99121A24, 20, 0x33FFFFFF));
     }
 
     private TextView carBtn(LinearLayout row, String glyph, String desc, int gapDp, Runnable r) {
         TextView b = new TextView(this);
         b.setText(glyph);
-        b.setTextSize(16);
+        b.setTextSize(18);
         b.setTextColor(V.TEXT);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
-        b.setBackground(V.shape(0x99121A24, 17, 0x33FFFFFF));
+        b.setBackground(V.shape(0x99121A24, 20, 0x33FFFFFF));
         b.setContentDescription(desc);
         b.setOnClickListener(v -> r.run());
-        row.addView(b, lp(V.dp(34), V.dp(34), gapDp, 0, 0, 0));
+        row.addView(b, lp(V.dp(40), V.dp(40), gapDp, 0, 0, 0));
         return b;
     }
 
     /** Back / Home / Recents for the whole car screen need the "Horizon terugknop" accessibility service. */
     private boolean globalAction(int a) {
+        if (a == android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK && CarButtons.back()) return true;
         if (CarButtons.global(a)) return true;
         if (a == android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) { onBackPressed(); return true; }
         Toast.makeText(this, "Zet \u201cHorizon terugknop\u201d aan bij Toegankelijkheid (Instellingen > AUTO)", Toast.LENGTH_LONG).show();

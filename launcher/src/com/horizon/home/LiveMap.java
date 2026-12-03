@@ -297,7 +297,7 @@ final class LiveMap extends View {
                             : String.format(java.util.Locale.ROOT, TILES, ZOOM, xx, y)).openConnection();
                     con.setConnectTimeout(6000);
                     con.setReadTimeout(8000);
-                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.26 (personal Android launcher)");
+                    con.setRequestProperty("User-Agent", "HorizonHome-car/3.27 (personal Android launcher)");
                     if (con.getResponseCode() == 200) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();
                         try (InputStream in = con.getInputStream()) {

@@ -2,7 +2,7 @@
 <resources>
     <string name="a11y_desc">Lets the remote\'s Home button open Horizon Home. It only sees the Home key and which app is in front; it never reads the screen.</string>
     <string name="a11y_label">Horizon Home button</string>
-    <string name="car_desc">Voor autoschermen zonder knoppen: een zwevende terugknop en een knop naar Horizon boven elke app. Leest het scherm niet en vangt geen toetsen af.</string>
+    <string name="car_desc">Voor autoschermen zonder knoppen: een knoppenbalk boven elke app met terug, home, recente apps, media en volume. Kijkt alleen welke app open is (geen scherminhoud), zodat Terug bij Flitsmeister naar het startscherm gaat in plaats van de app af te sluiten.</string>
     <string name="car_label">Horizon terugknop</string>
     <string name="nav_label">Horizon navigatie-aanwijzingen</string>
 </resources>

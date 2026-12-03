@@ -62,7 +62,37 @@ public class CarButtons extends AccessibilityService {
         super.onDestroy();
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent e) {}
+    /** The app on screen now (package name only; no screen content is read). */
+    private static volatile String front = "";
+
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (e == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
+        String p = e.getPackageName().toString();
+        if (p.equals("com.android.systemui") || p.equals("android")) return;
+        front = p;
+    }
+
+    /**
+     * Apps that close completely on Back (Flitsmeister stops its trip and is then started again).
+     * For those Back goes to the home screen instead, so the app keeps running like any other.
+     */
+    static boolean keepOpen(String pkg) {
+        return pkg != null && pkg.contains("flitsmeister");
+    }
+
+    /** Back for Horizon's buttons: like the Back key, but Home for an app that would close on Back. */
+    static boolean back() {
+        CarButtons s = self;
+        if (s == null) return false;
+        return s.performGlobalAction(keepOpen(front) ? GLOBAL_ACTION_HOME : GLOBAL_ACTION_BACK);
+    }
+
+    /** The car's own Back key or button: the same rule, only while such an app is on screen. */
+    @Override protected boolean onKeyEvent(android.view.KeyEvent e) {
+        if (e.getKeyCode() != android.view.KeyEvent.KEYCODE_BACK || !keepOpen(front)) return false;
+        if (e.getAction() == android.view.KeyEvent.ACTION_UP && !e.isCanceled()) performGlobalAction(GLOBAL_ACTION_HOME);
+        return true;
+    }
     @Override public void onInterrupt() {}
 
     /** Horizon has its own buttons next to the name: the floating bar hides while Horizon is on screen. */
@@ -133,7 +163,7 @@ public class CarButtons extends AccessibilityService {
         grip.setContentDescription("Verplaatsen");
         bar.addView(grip, new LinearLayout.LayoutParams(V.dp(24), size));
 
-        add(bar, size, 2, button("\u2190", "Terug", () -> performGlobalAction(GLOBAL_ACTION_BACK)));
+        add(bar, size, 2, button("\u2190", "Terug", CarButtons::back));
         add(bar, size, 6, button("\u2302", "Home", () -> performGlobalAction(GLOBAL_ACTION_HOME)));
         add(bar, size, 6, button("\u2750", "Recente apps", () -> performGlobalAction(GLOBAL_ACTION_RECENTS)));
         add(bar, size, 14, button("\u23ee\ufe0e", "Vorige", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS)));
