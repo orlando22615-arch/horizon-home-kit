@@ -118,10 +118,28 @@ public class CarButtons extends AccessibilityService {
         // On the car Horizon is the home screen. On a phone the bar is there from the moment you open
         // Horizon on (the handle stays; there is no hide).
         boolean session = U.prefs(this).getBoolean("bar_session", false);
+        // Horizon closed (swiped away from recents, or its process ended): the session is over.
+        if (session && !homeOk && !horizonTaskAlive()) {
+            session = false;
+            U.prefs(this).edit().putBoolean("bar_session", false).apply();
+        }
         boolean show = (homeOk || session) && !horizonFront;
         box.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show && !expanded) keepOnScreen();
         if (!show && expanded) setExpanded(false);
+    }
+
+    /** True while Horizon still has a task (it is open, also when it is in the background). */
+    private boolean horizonTaskAlive() {
+        try {
+            android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+            for (android.app.ActivityManager.AppTask t : am.getAppTasks()) {
+                android.app.ActivityManager.RecentTaskInfo i = t.getTaskInfo();
+                if (i != null && (i.baseIntent == null || i.baseIntent.getComponent() == null
+                        || getPackageName().equals(i.baseIntent.getComponent().getPackageName()))) return true;
+            }
+            return false;
+        } catch (Throwable e) { return true; }
     }
 
     static boolean floatingOn(android.content.Context c) {
