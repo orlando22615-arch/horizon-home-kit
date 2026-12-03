@@ -129,13 +129,9 @@ final class Xt {
     // ------------------------------------------------------------------ guide data (same layout as the kit's data files)
 
     String categoriesJson() throws Exception {
-        JSONArray a = new JSONArray(get("action=get_live_categories"));
+        groups();
         JSONObject out = new JSONObject();
-        for (int i = 0; i < a.length(); i++) {
-            JSONObject c = a.optJSONObject(i);
-            String id = c.optString("category_id");
-            if (cats.isEmpty() || cats.contains(id)) out.put(id, c.optString("category_name"));
-        }
+        for (Map.Entry<String, String> e : groupName.entrySet()) out.put(e.getKey(), e.getValue());
         return out.toString();
     }
 
@@ -144,6 +140,69 @@ final class Xt {
     private static final java.util.regex.Pattern CC_TAG =
             java.util.regex.Pattern.compile("^\\W*([A-Za-z]{2,3})\\s*[:|\\-\u2502\u258e\u2503]+\\s*|^\\|([A-Za-z]{2,3})\\|\\s*");
     private static final String QUAL = "(?i)\\b(16k|8k|4k|uhd|fhd|hd|sd|hevc|h\\.?26[45]|\\d{2,3}\\s?fps|fps|terugkijken|replay|catch\\s?-?up|backup|raw|vip|multi(?:audio)?)\\b";
+
+    private static final String SMALL_CAPS = "\u1d00\u0299\u1d04\u1d05\u1d07\ua730\u0262\u029c\u026a\u1d0a\u1d0b\u029f\u1d0d\u0274\u1d0f\u1d18\u01eb\u0280\ua731\u1d1b\u1d1c\u1d20\u1d21\u028f\u1d22";
+    private static final String PLAIN_CAPS = "ABCDEFGHIJKLMNOPQRSTUVWYZ";
+
+    private static boolean sup(char c) {
+        return Character.getType(c) == Character.MODIFIER_LETTER || (c >= '\u2070' && c <= '\u209f') || c == '\u00b2' || c == '\u00b3' || c == '\u00b9';
+    }
+
+    /**
+     * Fancy provider text to plain letters: "8\u1d0b" becomes "8K", "NEDERLAND\u1d41\u1d34\u1d30" becomes "NEDERLAND UHD",
+     * superscript "terugkijken" becomes plain "terugkijken".
+     */
+    static String tidy(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length() + 4);
+        char prev = ' ';
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (sup(c) && Character.isLetterOrDigit(prev) && !sup(prev) && SMALL_CAPS.indexOf(prev) < 0) b.append(' ');
+            int k = SMALL_CAPS.indexOf(c);
+            b.append(k >= 0 ? PLAIN_CAPS.charAt(k) : c);
+            prev = c;
+        }
+        // superscript letters like \u1da6 turn into small capitals: plain letters too, lower case inside a lower-case word
+        StringBuilder o = new StringBuilder(java.text.Normalizer.normalize(b, java.text.Normalizer.Form.NFKC));
+        for (int i = 0; i < o.length(); i++) {
+            int k = SMALL_CAPS.indexOf(o.charAt(i));
+            if (k < 0) continue;
+            char c = PLAIN_CAPS.charAt(k);
+            o.setCharAt(i, i > 0 && Character.isLowerCase(o.charAt(i - 1)) ? Character.toLowerCase(c) : c);
+        }
+        return o.toString().replaceAll("\\s+", " ").trim();
+    }
+
+    /** Category id -> group id. Categories that differ only in quality ("NL | 16K NEDERLAND", "NL | 8K NEDERLAND",
+     *  "NL | HD NEDERLAND terugkijken", "NL | SD NEDERLAND") share one group, shown as "NL | NEDERLAND". */
+    private Map<String, String> groupOf;
+    private Map<String, String> groupName;
+
+    private void groups() throws Exception {
+        if (groupOf != null) return;
+        JSONArray a = new JSONArray(get("action=get_live_categories"));
+        Map<String, String> of = new HashMap<>(), first = new HashMap<>();
+        Map<String, Integer> size = new HashMap<>();
+        Map<String, String> base = new HashMap<>();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject c = a.optJSONObject(i);
+            String id = c.optString("category_id");
+            if (!cats.isEmpty() && !cats.contains(id)) continue;
+            String name = tidy(c.optString("category_name"));
+            String cc = ccOfCategory(name);
+            String b = baseName(name);
+            String g = "g:" + cc + "|" + b.toLowerCase(java.util.Locale.ROOT);
+            of.put(id, g);
+            if (!first.containsKey(g)) first.put(g, name);
+            base.put(g, (cc.isEmpty() ? "" : cc + " | ") + b);
+            size.put(g, size.containsKey(g) ? size.get(g) + 1 : 1);
+        }
+        Map<String, String> names = new HashMap<>();
+        for (String g : first.keySet()) names.put(g, size.get(g) > 1 ? base.get(g) : first.get(g));
+        groupOf = of;
+        groupName = names;
+    }
 
     /** Country tag at the start of a name or category ("NL |", "NL:", "|NL|"), upper case, or "". */
     static String ccOf(String name) {
@@ -163,7 +222,7 @@ final class Xt {
 
     /** "NL | RTL 7 4K UHD" and "NL: RTL 7 HD (terugkijken)" both become "RTL 7". */
     static String baseName(String name) {
-        String n = name == null ? "" : name;
+        String n = tidy(name);
         n = CC_TAG.matcher(n).replaceFirst("");
         n = n.replaceAll("[\\(\\[][^\\)\\]]*[\\)\\]]", " ");                 // (backup) [4K]
         n = n.replaceAll("[\u1d2c-\u1d6a\u02b0-\u02ff\u1d43-\u1dbf]+", " ");   // ᴴᴰ ᵁᴴᴰ superscripts
@@ -176,7 +235,7 @@ final class Xt {
 
     /** Short quality label of one variant: "16K", "8K", "4K", "HD", "SD", plus "terugkijken". */
     static String qualityOf(String name, String cat) {
-        String t = (name + " " + cat).toLowerCase(java.util.Locale.ROOT);
+        String t = tidy(name + " " + cat).toLowerCase(java.util.Locale.ROOT);
         String q = t.matches(".*\\b16k\\b.*") ? "16K" : t.matches(".*\\b8k\\b.*") ? "8K"
                 : t.matches(".*\\b(4k|uhd)\\b.*") ? "4K" : t.matches(".*\\bfhd\\b.*") ? "FHD"
                 : t.matches(".*\\bhd\\b.*") || name.contains("\u1d34\u1d30") ? "HD" : t.matches(".*\\bsd\\b.*") ? "SD" : "";
@@ -201,6 +260,7 @@ final class Xt {
      */
     String channelsJson() throws Exception {
         JSONArray a = new JSONArray(get("action=get_live_streams"));
+        groups();
         Map<String, String> catName = new HashMap<>();
         try {
             JSONArray cs = new JSONArray(get("action=get_live_categories"));
@@ -220,8 +280,8 @@ final class Xt {
         for (JSONObject s : list) {
             String name = s.optString("name", "Channel").trim();
             String cat = catName.containsKey(s.optString("category_id")) ? catName.get(s.optString("category_id")) : "";
-            String cc = ccOf(name);
-            if (cc.isEmpty()) cc = ccOfCategory(cat);
+            String cc = ccOf(tidy(name));
+            if (cc.isEmpty()) cc = ccOfCategory(tidy(cat));
             String key = cc + "|" + baseName(name).toLowerCase(java.util.Locale.ROOT);
             List<JSONObject> g = groups.get(key);
             if (g == null) { g = new ArrayList<>(); groups.put(key, g); }
@@ -247,7 +307,11 @@ final class Xt {
             if (!logo.isEmpty()) ch.put("l", logo);
             JSONArray cs = new JSONArray();
             java.util.Set<String> seen = new java.util.HashSet<>();
-            for (JSONObject s : g) if (seen.add(s.optString("category_id"))) cs.put(s.optString("category_id"));
+            for (JSONObject s : g) {
+                String gid = groupOf.get(s.optString("category_id"));
+                if (gid == null) gid = s.optString("category_id");
+                if (seen.add(gid)) cs.put(gid);
+            }
             ch.put("c", cs);
             ch.put("g", withGuide != null ? 1 : 0);
             ch.put("v", 1);

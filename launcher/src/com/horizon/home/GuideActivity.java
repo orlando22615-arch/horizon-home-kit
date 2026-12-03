@@ -117,7 +117,7 @@ public class GuideActivity extends Activity {
     private LinearLayout panel, info, menu;
     private View previewHole;
     private Grid grid;
-    private TextView iTitle, iMeta, iDesc, iNext, iChan, clock, status, chipCat, chipLang, chipCount, chipCc, chipSrc;
+    private TextView iTitle, iMeta, iDesc, iNext, iChan, clock, status, chipCat, chipLang, chipCount, chipCc, chipSrc, chipCh;
     private LinearLayout chipBar, middle;
     private android.widget.ScrollView dropScroll;
     private LinearLayout drop;
@@ -290,18 +290,38 @@ public class GuideActivity extends Activity {
             String c = catCountry(cats.optJSONObject(i).optString("name"));
             if (cc == null || c.equals(cc) || (cc.equals("?") && c.isEmpty())) idx.add(i);
         }
-        final int n = idx.size();
-        final String[] ids = new String[n], labels = new String[n];
+        // categories that differ only in quality (16K / 8K / 4K / HD / SD NEDERLAND) are one row
+        final Map<String, List<JSONObject>> grp = new LinkedHashMap<>();
+        for (int i : idx) {
+            JSONObject c = cats.optJSONObject(i);
+            String nm = Xt.tidy(c.optString("name"));
+            String key = Xt.ccOfCategory(nm) + "|" + Xt.baseName(nm).toLowerCase(Locale.ROOT);
+            if (!grp.containsKey(key)) grp.put(key, new ArrayList<>());
+            grp.get(key).add(c);
+        }
+        final int n = grp.size();
+        final String[][] ids = new String[n][];
+        final String[] labels = new String[n];
         final boolean[] on = new boolean[n];
         final Set<String> had = new HashSet<>(prefs.getStringSet(Xt.P_CATS, new HashSet<>()));
-        for (int k = 0; k < n; k++) {
-            JSONObject c = cats.optJSONObject(idx.get(k));
-            ids[k] = c.optString("id");
-            String name = c.optString("name");
-            labels[k] = name + "  (" + c.optInt("n") + ")";
-            boolean sd = name.matches("(?i).*\\bSD\\b.*");
-            on[k] = had.isEmpty() ? (cc != null ? !sd : dutch(name) && !sd)   // your country's groups, but not the SD ones
-                    : had.contains(ids[k]);
+        int k = 0;
+        for (List<JSONObject> g : grp.values()) {
+            ids[k] = new String[g.size()];
+            int total = 0;
+            boolean any = false;
+            for (int j = 0; j < g.size(); j++) {
+                ids[k][j] = g.get(j).optString("id");
+                total += g.get(j).optInt("n");
+                if (had.contains(ids[k][j])) any = true;
+            }
+            String name = Xt.tidy(g.get(0).optString("name"));
+            if (g.size() > 1) {
+                String c0 = Xt.ccOfCategory(name);
+                name = (c0.isEmpty() ? "" : c0 + " | ") + Xt.baseName(name) + "  \u00b7  " + g.size() + " " + L.t(this, "varianten");
+            }
+            labels[k] = name + "  (" + total + ")";
+            on[k] = had.isEmpty() ? (cc != null || dutch(name)) : any;
+            k++;
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(cc == null ? "Kies je categorieën (niets = alles)" : "Categorieën · " + countryName(cc))
@@ -309,7 +329,7 @@ public class GuideActivity extends Activity {
                 .setCancelable(false)
                 .setPositiveButton("Opslaan", (dlg, w) -> {
                     Set<String> sel = new HashSet<>(had);
-                    for (int k = 0; k < n; k++) { if (on[k]) sel.add(ids[k]); else sel.remove(ids[k]); }
+                    for (int q = 0; q < n; q++) for (String id : ids[q]) { if (on[q]) sel.add(id); else sel.remove(id); }
                     saveLogin(host, user, pass, fmt, sel);
                 })
                 .setNegativeButton("Terug", (dlg, w) -> pickCategories(host, user, pass, fmt, cats))
@@ -407,6 +427,9 @@ public class GuideActivity extends Activity {
         chipBar.addView(chipCc, lp(-2, -2, 16, 0, 0, 0));
         chipCat = chip();
         chipBar.addView(chipCat, lp(-2, -2, 8, 0, 0, 0));
+        chipCh = chip();
+        chipCh.setText(L.t(this, "Zenders") + "  \u25be");
+        chipBar.addView(chipCh, lp(-2, -2, 8, 0, 0, 0));
         chipLang = chip();
         chipBar.addView(chipLang, lp(-2, -2, 8, 0, 0, 0));
         chipSrc = chip();
@@ -465,7 +488,10 @@ public class GuideActivity extends Activity {
         info.addView(iNext, lp(-1, -2, 0, 10, 0, 0));
 
         previewHole = new View(this);
-        middle.addView(previewHole, lp(V.dp(528), V.dp(297), 20, 0, 0, 0));
+        int hdp = getResources().getConfiguration().screenHeightDp;
+        int ph = hdp > 0 && hdp < 620 ? Math.max(150, (int) (hdp * 0.40f)) : 297;   // phone / car: room for more channel rows
+        if (ph < 297) { iDesc.setMaxLines(3); iTitle.setMaxLines(1); }
+        middle.addView(previewHole, lp(V.dp(ph * 16 / 9f), V.dp(ph), 20, 0, 0, 0));
 
         grid = new Grid(this);
         panel.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -576,7 +602,7 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ loading
 
-    private File cacheFile(String name) { return new File(getCacheDir(), "guide2_" + name + ".json"); }   // guide2: channels merged per station
+    private File cacheFile(String name) { return new File(getCacheDir(), "guide3_" + name + ".json"); }   // guide2: channels merged per station
 
     private void loadFilters() {
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");
@@ -816,6 +842,7 @@ public class GuideActivity extends Activity {
     private void openDrop(final TextView chip) {
         if (chip == chipCc) { openCountries(); return; }
         if (chip == chipSrc) { openSources(); return; }
+        if (chip == chipCh) { openChannels(); return; }
         final boolean isCat = chip == chipCat;
         drop.removeAllViews();
         // counts follow the other filter, so the numbers match what you'll see
@@ -861,19 +888,67 @@ public class GuideActivity extends Activity {
         showDrop(chip, opts.size(), focusMe);
     }
 
-    private void showDrop(TextView chip, int n, View focusMe) {
+    private void showDrop(TextView chip, int n, View focusMe) { showDrop(chip, n, focusMe, 270); }
+
+    private void showDrop(TextView chip, int n, View focusMe, int widthDp) {
         int[] at = new int[2], rt = new int[2];
         chip.getLocationInWindow(at);
         root.getLocationInWindow(rt);
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(V.dp(270), Math.min(V.dp(36) * n + V.dp(16), V.dp(400)));
-        p.leftMargin = at[0] - rt[0];
-        p.topMargin = at[1] - rt[1] + chip.getHeight() + V.dp(6);
+        int top = at[1] - rt[1] + chip.getHeight() + V.dp(6);
+        int room = root.getHeight() > 0 ? root.getHeight() - top - V.dp(12) : V.dp(400);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(V.dp(widthDp), Math.min(V.dp(36) * n + V.dp(16), Math.min(V.dp(400), room)));
+        p.leftMargin = Math.min(at[0] - rt[0], Math.max(0, root.getWidth() - V.dp(widthDp) - V.dp(8)));
+        p.topMargin = top;
         dropScroll.setLayoutParams(p);
         dropScroll.setVisibility(View.VISIBLE);
         dropScroll.bringToFront();
         dropScroll.scrollTo(0, 0);
         openChip = chip;
         (focusMe != null ? focusMe : drop.getChildAt(0)).requestFocus();
+    }
+
+    /** "Zenders": the channels of the chosen category with what's on now; tap one to watch it. */
+    private void openChannels() {
+        drop.removeAllViews();
+        long t = System.currentTimeMillis() / 1000;
+        View focusMe = null;
+        Ch cur = playing != null ? playing : grid.sel();
+        for (final Ch c : rows) {
+            final LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(V.dp(10), V.dp(7), V.dp(12), V.dp(7));
+            r.setFocusable(true);
+            final ImageView lg = V.image(this, ImageView.ScaleType.FIT_CENTER);
+            r.addView(lg, new LinearLayout.LayoutParams(V.dp(36), V.dp(22)));
+            if (c.logo != null) Img.load(this, c.logo, V.dp(72), b -> { if (b != null) lg.setImageBitmap(b); });
+            LinearLayout tx = new LinearLayout(this);
+            tx.setOrientation(LinearLayout.VERTICAL);
+            boolean on = c == cur;
+            TextView n = V.text(this, c.num + "   " + c.name, 13, 700, on ? V.accent() : V.TEXT);
+            n.setSingleLine(true);
+            n.setEllipsize(TextUtils.TruncateAt.END);
+            tx.addView(n);
+            Prog p = curNext(c, t)[0];
+            if (p != null) {
+                TextView w = V.text(this, p.t, 11, 600, 0x99FFFFFF);
+                w.setSingleLine(true);
+                w.setEllipsize(TextUtils.TruncateAt.END);
+                tx.addView(w);
+            }
+            r.addView(tx, lp(0, -2, 10, 0, 0, 0));
+            ((LinearLayout.LayoutParams) tx.getLayoutParams()).weight = 1;
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnClickListener(v -> {
+                closeDrop();
+                grid.focus(c);
+                play(c, 0);
+                onFocusChanged();
+            });
+            drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+            if (on) focusMe = r;
+        }
+        showDrop(chipCh, rows.size() + 2, focusMe, 340);
+        if (focusMe != null) { final View f = focusMe; dropScroll.post(() -> dropScroll.scrollTo(0, Math.max(0, f.getTop() - V.dp(60)))); }
     }
 
     private void openSources() {
