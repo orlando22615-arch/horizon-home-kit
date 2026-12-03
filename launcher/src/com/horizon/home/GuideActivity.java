@@ -858,7 +858,11 @@ public class GuideActivity extends Activity {
         if (isCat) { opts.put("fav", fav); opts.put("all", total); }
         else opts.put("all", total);
         List<Map.Entry<String, Integer>> l = new ArrayList<>(cnt.entrySet());
-        Collections.sort(l, (a, b) -> b.getValue() - a.getValue());
+        if (isCat) Collections.sort(l, (a, b) -> {
+            int ra = catRank(catName(a.getKey())), rb = catRank(catName(b.getKey()));
+            return ra != rb ? ra - rb : b.getValue() - a.getValue();
+        });
+        else Collections.sort(l, (a, b) -> b.getValue() - a.getValue());
         for (Map.Entry<String, Integer> e : l) opts.put(e.getKey(), e.getValue());
         final String cur = isCat ? cat : lang;
         View focusMe = null;
@@ -886,6 +890,33 @@ public class GuideActivity extends Activity {
             if (on) focusMe = r;
         }
         showDrop(chip, opts.size(), focusMe);
+    }
+
+    /**
+     * Order of the categories: the country itself (NEDERLAND) first, then the TV packages (ODIDO, DELTA),
+     * kids, ESPN & Ziggo Sport, other sport, music & radio, films & series, the rest, and the ENJOY
+     * categories last.
+     */
+    static int catRank(String name) {
+        String n = Xt.baseName(Xt.tidy(name)).toLowerCase(Locale.ROOT);
+        boolean enjoy = n.matches("(.* )?enjoy?\\s?tv\\b.*") || n.startsWith("enjoy") || n.contains(" enjoy");
+        if (enjoy) return n.contains("kids") ? 40 : 900;
+        if (n.equals("nederland") || n.equals("netherlands") || n.equals("belgie") || n.equals("belgi\u00eb")
+                || n.equals("vlaanderen") || n.equals("deutschland") || n.equals("uk") || n.equals("usa")) return 0;
+        if (n.contains("odido")) return 10;
+        if (n.contains("delta")) return 20;
+        if (n.matches(".*\\b(kpn|canal|telenet|proximus|caiway)\\b.*") || n.equals("ziggo")) return 25;
+        if (n.contains("kids") || n.contains("kinder") || n.contains("jeugd")) return 30;
+        if (n.contains("espn") || n.contains("ziggo sport")) return 50;
+        if (n.matches(".*(sport|f1|formule|formula|motogp|racing|voetbal|football|dazn|eredivisie|darts|wwe|ufc|nba|nfl).*")) return 60;
+        if (n.contains("music") || n.contains("muziek") || n.contains("radio")) return 70;
+        if (n.contains("film") || n.contains("serie") || n.contains("movie") || n.contains("cinema")) return 80;
+        if (n.contains("docu")) return 90;
+        if (n.contains("regio")) return 100;
+        if (n.contains("vip") || n.contains("event") || n.contains("ppv")) return 110;
+        if (n.contains("24/7") || n.contains("24-7")) return 120;
+        if (n.contains("adult") || n.contains("xxx") || n.contains("18+")) return 990;
+        return 200;
     }
 
     private void showDrop(TextView chip, int n, View focusMe) { showDrop(chip, n, focusMe, 270); }
