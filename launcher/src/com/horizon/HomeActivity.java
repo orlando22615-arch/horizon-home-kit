@@ -54,6 +54,8 @@ import java.util.Locale;
  */
 public class HomeActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static float EDGE = 64;
+    /** Where the rows start on the left (room for the focus ring to grow). */
+    private static final float ROW_LEFT = 22;
     /** Backdrops sit under a dark shade and drift slowly: 1280 px wide looks the same and uses half the memory of 1920. */
     static final int WALL_W = 1280;
 
@@ -956,7 +958,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hs.setFocusable(false);
         hs.setClipToPadding(false);
         LinearLayout r = U.row(this);
-        r.setPadding(V.dp(EDGE), V.dp(6), V.dp(EDGE), V.dp(8));
+        // rows run from the left edge of the screen too, as they do on the right
+        r.setPadding(V.dp(ROW_LEFT), V.dp(6), V.dp(EDGE), V.dp(8));
         r.setClipChildren(false);
         r.setTag(spacing);
         hs.addView(r, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
@@ -2636,7 +2639,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
             if (getChildCount() == 0) return 0;
             int max = Math.max(0, getChildAt(0).getWidth() - getWidth());
-            int target = Math.max(0, Math.min(max, r.left - V.dp(EDGE)));
+            int target = Math.max(0, Math.min(max, r.left - V.dp(ROW_LEFT)));
             return target - getScrollX();
         }
     }
