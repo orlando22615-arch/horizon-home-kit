@@ -78,6 +78,37 @@ final class Xt {
         return host + "/live/" + enc(user) + "/" + enc(pass) + "/" + id + "." + f;
     }
 
+    // ------------------------------------------------------------------ catch-up (terugkijken)
+
+    static final String P_TZ = "xt_tz";
+
+    /** The server's time zone (Xtream wants the start time of a recording in it). Asked once, then kept. */
+    static java.util.TimeZone serverTz(Context c, Xt xt) {
+        String z = U.prefs(c).getString(P_TZ, "");
+        if (z.isEmpty() && xt != null) {
+            try {
+                JSONObject si = new JSONObject(xt.get(null)).optJSONObject("server_info");
+                z = si != null ? si.optString("timezone", "") : "";
+                if (!z.isEmpty()) U.prefs(c).edit().putString(P_TZ, z).apply();
+            } catch (Exception ignored) {}
+        }
+        return z.isEmpty() ? java.util.TimeZone.getTimeZone("UTC") : java.util.TimeZone.getTimeZone(z);
+    }
+
+    /** Links to watch [archiveId] back from [start] (unix seconds) for [minutes]: ts, m3u8 and the php form. */
+    JSONArray timeshift(String archiveId, long start, int minutes, java.util.TimeZone tz) throws Exception {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ROOT);
+        f.setTimeZone(tz);
+        String st = f.format(new java.util.Date(start * 1000));
+        String base = host + "/timeshift/" + enc(user) + "/" + enc(pass) + "/" + minutes + "/" + st + "/" + archiveId;
+        JSONArray a = new JSONArray();
+        a.put(new JSONObject().put("u", base + ".ts").put("a", UA).put("q", "terugkijken"));
+        a.put(new JSONObject().put("u", base + ".m3u8").put("a", UA).put("q", "terugkijken"));
+        a.put(new JSONObject().put("u", host + "/streaming/timeshift.php?username=" + enc(user) + "&password=" + enc(pass)
+                + "&stream=" + archiveId + "&start=" + st + "&duration=" + minutes).put("a", UA).put("q", "terugkijken"));
+        return a;
+    }
+
     // ------------------------------------------------------------------ login
 
     /** Checks the login. Returns the account info, or throws with a message in Dutch. */
@@ -314,6 +345,10 @@ final class Xt {
             }
             ch.put("c", cs);
             ch.put("g", withGuide != null ? 1 : 0);
+            for (JSONObject s : g) if (s.optInt("tv_archive") == 1) {   // catch-up: this variant can be watched back
+                ch.put("ar", s.optString("stream_id")).put("ad", Math.max(1, s.optInt("tv_archive_duration", 1)));
+                break;
+            }
             ch.put("v", 1);
             ch.put("o", new JSONArray().put("xtream"));
             JSONArray st = new JSONArray();

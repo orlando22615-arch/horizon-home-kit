@@ -143,6 +143,8 @@ public final class L {
     static {
         // Car texts written in Dutch, for "Language: English"
         e("Zenders", "Channels");
+        e("Terugkijken", "Catch-up");
+        e("Terugkijken kan niet bij deze zender", "Catch-up isn't available for this channel");
         e("varianten", "variants");
         e("Rijrichting boven", "Driving direction up");
         e("Rijrichting boven \u00b7 de kaart draait mee zodra je rijdt", "Driving direction up \u00b7 the map turns once you drive");

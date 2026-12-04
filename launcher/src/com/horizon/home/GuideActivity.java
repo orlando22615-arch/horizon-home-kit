@@ -89,6 +89,8 @@ public class GuideActivity extends Activity {
         JSONArray streams; boolean guide; int num;
         List<Prog> progs = new ArrayList<>();
         boolean full; // full schedule (with descriptions) loaded
+        String arch; int archDays; boolean loading;   // catch-up: stream to watch back, and how many days
+        Ch origin; Prog archProg;    // set on the copy that plays a programme back
         String key() { return cc + ":" + id; }
     }
 
@@ -602,7 +604,7 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ loading
 
-    private File cacheFile(String name) { return new File(getCacheDir(), "guide3_" + name + ".json"); }   // guide2: channels merged per station
+    private File cacheFile(String name) { return new File(getCacheDir(), "guide4_" + name + ".json"); }   // guide2: channels merged per station
 
     private void loadFilters() {
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");
@@ -702,6 +704,8 @@ public class GuideActivity extends Activity {
                 if (so != null) { c.srcs = new String[so.length()]; for (int k = 0; k < so.length(); k++) c.srcs[k] = so.optString(k); }
                 else c.srcs = new String[] {"iptv"};
                 c.works = o.optInt("v") == 1;
+                c.arch = o.optString("ar", null);
+                c.archDays = o.optInt("ad", 0);
                 c.guide = o.optInt("g") == 1;
                 Ch prev = old.get(c.key());
                 if (prev != null && prev.full) { c.progs = prev.progs; c.full = true; }
@@ -715,6 +719,10 @@ public class GuideActivity extends Activity {
             for (int i = 0; i < list.size(); i++) list.get(i).num = i + 1;
             all.clear();
             all.addAll(list);
+            int days = 0;
+            for (Ch c : list) if (c.arch != null) days = Math.max(days, c.archDays);
+            grid.backSecs = Math.min(7, days) * 86400L;
+            if (days > 0) U.IO.execute(() -> Xt.serverTz(this, Xt.from(this)));
             if (pendingCh == null && keepFocus != null) pendingCh = keepFocus.key();
             if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
             // start from the saved choices (an earlier empty view may have widened them)
@@ -1179,6 +1187,35 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ playback
 
+    /** Watch [c]; a programme that has already been on is watched back (catch-up) when the channel can. */
+    private void watchAt(Ch c, Prog p) {
+        long now = System.currentTimeMillis() / 1000;
+        if (p == null || p.s >= now - 60 || (p.s <= now && p.e > now && !grid.past)) { watch(c); return; }
+        if (c.arch == null || p.s < now - c.archDays * 86400L) {
+            Toast.makeText(this, L.t(this, "Terugkijken kan niet bij deze zender"), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final Xt xt = Xt.from(this);
+        if (xt == null) { watch(c); return; }
+        status.setText(L.t(this, "Terugkijken") + "…");
+        U.IO.execute(() -> {
+            try {
+                java.util.TimeZone tz = Xt.serverTz(this, xt);
+                int min = (int) Math.max(1, (Math.min(p.e, now) - p.s) / 60 + 1);
+                JSONArray st = xt.timeshift(c.arch, p.s, min, tz);
+                U.MAIN.post(() -> {
+                    Ch a = new Ch();
+                    a.cc = c.cc; a.id = c.id; a.name = c.name; a.logo = c.logo; a.num = c.num; a.progs = c.progs;
+                    a.streams = st; a.origin = c; a.archProg = p; a.guide = c.guide;
+                    play(a, 0);
+                    setMode(PLAYER);
+                });
+            } catch (Exception e) {
+                U.MAIN.post(() -> Toast.makeText(this, L.t(this, "Terugkijken kan niet bij deze zender"), Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
     private void watch(Ch c) {
         if (playing != c || !video.isPlaying()) play(c, 0);
         setMode(PLAYER);
@@ -1325,7 +1362,7 @@ public class GuideActivity extends Activity {
 
     private void zap(int dir) {
         if (rows.isEmpty()) return;
-        int i = rows.indexOf(playing);
+        int i = rows.indexOf(playing != null && playing.origin != null ? playing.origin : playing);
         i = ((i < 0 ? 0 : i + dir) % rows.size() + rows.size()) % rows.size();
         Ch c = rows.get(i);
         grid.focus(c);
@@ -1339,10 +1376,18 @@ public class GuideActivity extends Activity {
         long t = System.currentTimeMillis() / 1000;
         Prog[] cn = curNext(c, t);
         bChan.setText(c.num + "   " + c.name);
+        if (c.archProg != null) {
+            Prog p = c.archProg;
+            bTitle.setText(p.t);
+            bTime.setText(L.t(this, "Terugkijken") + "   ·   " + (sameDay(p.s, t) ? "" : DAY.format(p.s * 1000) + "  ") + fmt(p.s) + " – " + fmt(p.e));
+            bNext.setText("");
+            setFill(bFill, V.dp(260), null);
+        } else {
         bTitle.setText(cn[0] != null ? cn[0].t : c.name);
         bTime.setText((playingQuality != null ? playingQuality + "   ·   " : "") + (cn[0] != null ? fmt(cn[0].s) + " – " + fmt(cn[0].e) : fmt(t)));
         bNext.setText(cn[1] != null ? "Next  " + fmt(cn[1].s) + "  " + cn[1].t : "");
         setFill(bFill, V.dp(260), cn[0]);
+        }
         bLogo.setImageDrawable(null);
         if (c.logo != null) Img.load(this, c.logo, V.dp(140), b -> { if (b != null && playing == c) bLogo.setImageBitmap(b); });
         banner.animate().cancel();
@@ -1371,7 +1416,24 @@ public class GuideActivity extends Activity {
         if (mode == GRID) schedulePreview(1500);
     }
 
+    /** Looking back in time: the visible channels need their whole schedule (the short one starts now). */
+    private void loadFullVisible() {
+        Xt xt = Xt.from(this);
+        if (xt == null) return;
+        for (final Ch c : grid.visible()) {
+            if (c.full || !c.guide || c.loading) continue;
+            c.loading = true;
+            U.IO.execute(() -> {
+                try {
+                    final List<Prog> l = parseProgs(new JSONArray(xt.guideJson(c.id)));
+                    U.MAIN.post(() -> { if (!l.isEmpty()) c.progs = l; c.full = true; c.loading = false; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
+                } catch (Exception e) { U.MAIN.post(() -> { c.full = true; c.loading = false; }); }
+            });
+        }
+    }
+
     private void loadFullForFocus() {
+        if (grid.past) loadFullVisible();
         final Ch c = grid.sel();
         if (c == null || c.full || !c.guide) return;
         final String url = raw() + "g/" + c.cc + "/" + enc(c.id) + ".json";
@@ -1541,7 +1603,7 @@ public class GuideActivity extends Activity {
             if (e.isCanceled()) return true;
             if (mode == PLAYER) { setMode(OVERLAY); onFocusChanged(); }
             else if (rows.isEmpty()) focusChips();
-            else { Ch c = grid.sel(); if (c != null) watch(c); }
+            else { Ch c = grid.sel(); if (c != null) watchAt(c, grid.selProg()); }
             return true;
         }
         return super.onKeyUp(code, e);
@@ -1554,6 +1616,8 @@ public class GuideActivity extends Activity {
         private int sel = 0, top = 0;
         private long cursor;          // time the focus follows across rows
         private long t0;              // left edge of the time axis
+        long backSecs;                // how far back the guide goes (catch-up), 0 = from now
+        boolean past;                 // the focus is on a programme that has already been on
         private final float rowH = V.dpf(44), headH = V.dpf(28), chanW = V.dpf(196), pxMin = V.dpf(4.2f);
         private final float padX = V.dpf(V.edge(GuideActivity.this) * 0.75f);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1584,7 +1648,7 @@ public class GuideActivity extends Activity {
 
         void focus(Ch c) {
             int i = list.indexOf(c);
-            if (i >= 0) { sel = i; cursor = Math.max(cursor, now()); ensureVisible(); invalidate(); }
+            if (i >= 0) { sel = i; if (!past) cursor = Math.max(cursor, now()); ensureVisible(); invalidate(); }
         }
 
         int visibleRows() { return Math.max(1, (int) ((getHeight() - headH) / rowH)); }
@@ -1595,15 +1659,22 @@ public class GuideActivity extends Activity {
             long n = now();
             t0 = n - (n % 1800);
             cursor = n;
+            past = false;
         }
 
-        boolean offNow() { return cursor > now() + 60 || t0 > leftEdge(); }
+        boolean offNow() { long n = now(); return past || cursor > n + 60 || t0 != n - (n % 1800); }
+
+        List<Ch> visible() {
+            List<Ch> v = new ArrayList<>();
+            for (int i = top; i < Math.min(list.size(), top + visibleRows()); i++) v.add(list.get(i));
+            return v;
+        }
         void toNow() { toNowEdge(); invalidate(); }
 
         Prog selProg() {
             Ch c = sel();
             if (c == null) return null;
-            if (cursor < now()) cursor = now();
+            if (!past && cursor < now()) cursor = now();
             for (Prog p : c.progs) if (p.s <= cursor && p.e > cursor) return p;
             return null;
         }
@@ -1615,7 +1686,7 @@ public class GuideActivity extends Activity {
             invalidate();
         }
 
-        private long leftEdge() { long n = now(); return n - (n % 1800); }
+        private long leftEdge() { long n = now(); return n - (n % 1800) - backSecs; }
 
         /** Moves to the previous/next programme; returns false at the left edge. */
         boolean step(int d) {
@@ -1629,7 +1700,7 @@ public class GuideActivity extends Activity {
                     Prog prev = null;
                     for (Prog q : c.progs) if (q.e <= p.s) prev = q;
                     cursor = prev != null ? Math.max(prev.s, le) : Math.max(le, p.s - 1800);
-                    if (cursor <= n && (prev == null || prev.e > n)) cursor = Math.max(cursor, n);
+                    if (cursor <= n && (prev == null ? backSecs == 0 : prev.e > n)) cursor = Math.max(cursor, n);
                 } else {
                     if (cursor - 1800 < le) { if (cursor <= n + 60) return false; cursor = n; }
                     else cursor -= 1800;
@@ -1641,7 +1712,16 @@ public class GuideActivity extends Activity {
                     cursor = nx != null ? nx.s : p.e;
                 } else cursor += 1800;
                 cursor = Math.min(cursor, n + 3 * 86400);
+                if (past && cursor >= n - 60) { cursor = Math.max(cursor, n); past = false; }
+                else if (past) { for (Prog q : c.progs) if (q.s <= cursor && q.e > n) { cursor = n; past = false; break; } }
             }
+            if (d < 0 && cursor < n - 60) {
+                // stepped onto a programme that is over
+                boolean live = false;
+                for (Prog q : c.progs) if (q.s <= cursor && q.e > cursor && q.e > n) live = true;
+                if (!live) past = true;
+            }
+            if (past) GuideActivity.this.loadFullVisible();
             keepCursorVisible();
             invalidate();
             return true;
@@ -1677,9 +1757,16 @@ public class GuideActivity extends Activity {
                         int i = rowAt(e.getY());
                         if (i < 0) return false;
                         sel = i;
+                        float gx = padX + chanW;
+                        Prog tp = null;
+                        if (e.getX() > gx) {
+                            long t = t0 + (long) ((e.getX() - gx) / pxMin * 60);
+                            for (Prog q : list.get(i).progs) if (q.s <= t && q.e > t) tp = q;
+                            if (tp != null && tp.e <= now()) { cursor = tp.s + 1; past = true; }
+                        }
                         invalidate();
                         GuideActivity.this.onFocusChanged();
-                        watch(list.get(i));
+                        watchAt(list.get(i), tp != null && tp.e <= now() ? tp : null);
                         return true;
                     }
 
@@ -1732,8 +1819,14 @@ public class GuideActivity extends Activity {
             float w = getWidth() - padX * 2 - chanW;
             long span = (long) (w / pxMin * 60);
             long le = leftEdge();
-            t0 = Math.max(le, Math.min(now() + 3 * 86400, t0 + n * 1800L));
-            if (cursor < t0 || cursor > t0 + span) cursor = Math.max(t0, now());
+            long nw = now();
+            t0 = Math.max(le, Math.min(nw + 3 * 86400, t0 + n * 1800L));
+            if (cursor < t0 || cursor > t0 + span) {
+                if (t0 <= nw && t0 + span > nw) { cursor = nw; past = false; }
+                else if (t0 + span <= nw) { cursor = t0 + 900; past = true; }
+                else { cursor = t0; past = false; }
+            }
+            if (past || t0 < nw - 1800) GuideActivity.this.loadFullVisible();
             invalidate();
             GuideActivity.this.onFocusChanged();
         }
@@ -1803,8 +1896,9 @@ public class GuideActivity extends Activity {
                     cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
                     float tx = Math.max(x1, gx) + V.dpf(10), avail = x2 - V.dpf(10) - tx;
                     if (avail > V.dpf(14)) {
-                        txt.setColor(focused ? V.INK : (p.e <= n ? 0x73FFFFFF : 0xE6FFFFFF));
-                        cv.drawText(TextUtils.ellipsize(p.t, txt, avail, TextUtils.TruncateAt.END).toString(), tx, y + rowH / 2 - V.dpf(1), txt);
+                        boolean back = p.e <= n && c.arch != null && p.s >= n - c.archDays * 86400L;   // can be watched back
+                        txt.setColor(focused ? V.INK : (back ? 0xC8FFFFFF : p.e <= n ? 0x73FFFFFF : 0xE6FFFFFF));
+                        cv.drawText(TextUtils.ellipsize((back ? "\u21ba " : "") + p.t, txt, avail, TextUtils.TruncateAt.END).toString(), tx, y + rowH / 2 - V.dpf(1), txt);
                         small.setColor(focused ? 0xB3000000 : 0x80FFFFFF);
                         cv.drawText(TextUtils.ellipsize(fmt(p.s) + " – " + fmt(p.e), small, avail, TextUtils.TruncateAt.END).toString(), tx, y + rowH / 2 + V.dpf(13), small);
                     }
