@@ -604,7 +604,7 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ loading
 
-    private File cacheFile(String name) { return new File(getCacheDir(), "guide4_" + name + ".json"); }   // guide2: channels merged per station
+    private File cacheFile(String name) { return new File(getCacheDir(), "guide5_" + name + ".json"); }   // guide2: channels merged per station
 
     private void loadFilters() {
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");

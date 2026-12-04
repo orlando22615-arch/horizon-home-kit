@@ -345,9 +345,14 @@ final class Xt {
             }
             ch.put("c", cs);
             ch.put("g", withGuide != null ? 1 : 0);
-            for (JSONObject s : g) if (s.optInt("tv_archive") == 1) {   // catch-up: this variant can be watched back
-                ch.put("ar", s.optString("stream_id")).put("ad", Math.max(1, s.optInt("tv_archive_duration", 1)));
-                break;
+            // catch-up: a variant the provider marks as archived, else one called "terugkijken" / "catch-up" / "replay"
+            JSONObject ar = null;
+            for (JSONObject s : g) if ("1".equals(s.optString("tv_archive")) || s.optBoolean("tv_archive", false)) { ar = s; break; }
+            if (ar == null) for (JSONObject s : g) if (s.optString("_q").contains("terugkijken")) { ar = s; break; }
+            if (ar != null) {
+                int days = 0;
+                try { days = Integer.parseInt(ar.optString("tv_archive_duration", "0").trim()); } catch (Exception ignored) {}
+                ch.put("ar", ar.optString("stream_id")).put("ad", days > 0 ? days : 7);
             }
             ch.put("v", 1);
             ch.put("o", new JSONArray().put("xtream"));
@@ -433,8 +438,13 @@ final class Xt {
         }
         Collections.sort(out, (x, y) -> Long.compare(x.optLong("s"), y.optLong("s")));
         JSONArray a = new JSONArray();
-        long last = -1;
-        for (JSONObject o : out) { if (o.optLong("s") != last) a.put(o); last = o.optLong("s"); }
+        // some guides list the same evening twice (from two sources): keep one programme at a time
+        long lastEnd = -1;
+        for (JSONObject o : out) {
+            if (o.optLong("s") < lastEnd - 60) continue;
+            a.put(o);
+            lastEnd = o.optLong("e");
+        }
         return a;
     }
 }
