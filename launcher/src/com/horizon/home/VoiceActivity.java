@@ -65,6 +65,16 @@ public class VoiceActivity extends Activity {
         ArrayList<String> said = data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
         if (res != RESULT_OK || said == null || said.isEmpty()) { finish(); return; }
         for (String s : said) if (handle(s)) { if (pendingCall == null) finish(); return; }
+        // TV: anything else goes to Google's own search/assistant, so the remote's mic keeps that too
+        if (V.isTv(this)) {
+            for (String act : new String[] {Intent.ACTION_WEB_SEARCH, "android.search.action.GLOBAL_SEARCH"}) {
+                try {
+                    startActivity(new Intent(act).putExtra(android.app.SearchManager.QUERY, said.get(0))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    finish(); return;
+                } catch (Exception ignored) {}
+            }
+        }
         Toast.makeText(this, (L.english(this) ? "Didn't get that: " : "Niet begrepen: ") + said.get(0), Toast.LENGTH_LONG).show();
         finish();
     }

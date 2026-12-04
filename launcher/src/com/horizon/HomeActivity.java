@@ -171,6 +171,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!V.isTv(this)) { CarButtons.horizonOnScreen(true); paintMute(); }
         lastInput = System.currentTimeMillis();
         if (System.currentTimeMillis() - nuvioAt > 45000) loadNuvio();
+        if (V.isTv(this)) U.MAIN.postDelayed(this::offerHome, 1500);
+    }
+
+    private boolean homeOffered;
+
+    /**
+     * TV: after a (re)install Android may not open Horizon on Home, or has forgotten the Home-button
+     * link. Offer once per start to set it up again (through the device's network-debugging port).
+     */
+    private void offerHome() {
+        if (homeOffered || isFinishing() || !hasWindowFocus()) return;
+        if (SettingsActivity.isHome(this) && SettingsActivity.linked(this)) return;
+        homeOffered = true;
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(L.t(this, "Make Horizon your home screen?"))
+                .setMessage(L.t(this, "Switches Google's home off (it stays installed) and makes the Home button open Horizon."))
+                .setPositiveButton(L.t(this, "Yes"), (d, w) -> {
+                    Toast.makeText(this, L.t(this, "Working\u2026"), Toast.LENGTH_SHORT).show();
+                    U.IO.execute(() -> {
+                        final String out = AdbLocal.exec(getApplicationContext(), SettingsActivity.makeHomeCmd(this));
+                        U.MAIN.post(() -> Toast.makeText(this, L.t(this, out != null ? "Done"
+                                : "waiting".equals(AdbLocal.state) ? "Allow the network debugging prompt on screen, then try again"
+                                : "Couldn't reach the projector's debugging port. Turn on network debugging in Developer options."),
+                                Toast.LENGTH_LONG).show());
+                    });
+                })
+                .setNegativeButton(L.t(this, "Cancel"), null)
+                .show();
     }
 
     @Override protected void onPause() {
@@ -1385,7 +1413,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (has) {
                 stopGif();
                 setHero("svc:live", "Live TV", "TV Guide", null,
-                        "Channels with a full TV guide · watch here or in Nuvio", 0, null, null);
+                        "Channels with a full TV guide · live and catch-up", 0, null, null);
             }
         });
         // Horizon's own guide (with the Xtream login of Orlando's guide-xtream build).

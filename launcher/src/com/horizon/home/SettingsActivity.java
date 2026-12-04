@@ -89,7 +89,7 @@ public class SettingsActivity extends Activity {
         String own = prefs.getString(U.P_NAME, "").trim();
         TextView h = V.text(this, own.isEmpty() ? "horizon" : own, 26, 800, 0xFFFFFFFF);
         list.addView(h);
-        TextView sub = U.text(this, "Ad-free by design · no tracking · your XGIMI home", 13, 0x99FFFFFF, U.REG);
+        TextView sub = U.text(this, V.isTv(this) ? "Ad-free by design · no tracking · your home screen" : "Ad-free by design · no tracking · your XGIMI home", 13, 0x99FFFFFF, U.REG);
         list.addView(sub, U.llp(U.WRAP, U.WRAP, 0, 8, 0, 6));
 
         section("ARTWORK");
@@ -137,8 +137,9 @@ public class SettingsActivity extends Activity {
                         "A background service only Google's home screen uses. Off saves memory.",
                         (on ? "pm disable-user --user 0 " : "pm enable ") + TVREC);
             });
-            action("Home screen", () -> horizonIsHome() ? "Horizon" : "Google TV", () -> {
-                if (horizonIsHome()) {
+            action("Home screen", () -> !horizonIsHome() ? "Google TV"
+                    : homeButtonLinked() ? "Horizon" : "Horizon \u00b7 Home button not linked yet \u00b7 select to fix", () -> {
+                if (horizonIsHome() && homeButtonLinked()) {
                     confirmRun("Go back to the Google TV home screen?",
                             "Turns Google's home and its recommendations back on and makes it the home screen. "
                                     + "Horizon stays installed: open it from your apps any time to switch back.",
@@ -149,11 +150,7 @@ public class SettingsActivity extends Activity {
                 } else {
                     confirmRun("Make Horizon your home screen?",
                             "Switches Google's home off (it stays installed) and makes the Home button open Horizon.",
-                            "cmd package set-home-activity " + getPackageName() + "/.HomeActivity"
-                                    + "; settings put secure enabled_accessibility_services " + getPackageName() + "/" + getPackageName() + ".HomeButtonService"
-                                    + "; settings put secure accessibility_enabled 1"
-                                    + "; pm disable-user --user 0 " + TVREC + "; pm disable-user --user 0 " + TVLAUNCHER
-                                    + "; am start -n " + getPackageName() + "/.HomeActivity");
+                            makeHomeCmd(this));
                 }
             });
         }
@@ -170,16 +167,16 @@ public class SettingsActivity extends Activity {
                 new int[] {0, 1, 3, 5, 10, 20}, new String[] {"Never", "1 minute", "3 minutes", "5 minutes", "10 minutes", "20 minutes"});
         toggle("Show greeting", null, U.P_GREET, true);
         action("Your name", () -> prefs.getString(U.P_NAME, ""), this::editName);
+        action("Taal", () -> "en".equals(prefs.getString("ui_lang", "nl")) ? "English \u00b7 tik om te wisselen" : "Nederlands \u00b7 tik om te wisselen",
+                () -> {
+                    prefs.edit().putString("ui_lang", "en".equals(prefs.getString("ui_lang", "nl")) ? "nl" : "en").apply();
+                    build();
+                });
         if (!V.isTv(this)) {
             // On a car screen or tablet Horizon is not the home screen; this opens it.
             action("Open Horizon", () -> "The Horizon home screen, as an app", () -> startActivity(new Intent(this, HomeActivity.class)));
 
             section("AUTO");
-            action("Taal", () -> "en".equals(prefs.getString("ui_lang", "nl")) ? "English \u00b7 tik om te wisselen" : "Nederlands \u00b7 tik om te wisselen",
-                    () -> {
-                        prefs.edit().putString("ui_lang", "en".equals(prefs.getString("ui_lang", "nl")) ? "nl" : "en").apply();
-                        build();
-                    });
             action("Knoppen Terug, Home en Recente apps", () -> CarButtons.running
                             ? "Aan \u00b7 de knoppen bovenin Horizon werken"
                             : "Uit \u00b7 tik en zet \"Horizon terugknop\" aan bij Toegankelijkheid",
@@ -215,9 +212,9 @@ public class SettingsActivity extends Activity {
                         for (Runnable r : refreshers) r.run();
                     });
         }
-        action("Show hidden apps again", () -> hiddenCount() + (V.isTv(this) ? " hidden" : " verborgen"), this::unhideAll);
+        action("Show hidden apps again", () -> hiddenCount() + " " + L.t(this, "hidden"), this::unhideAll);
         action("Projector settings", () -> "Picture, keystone, 3D, sound", () -> Apps.start(this, new Intent(Settings.ACTION_SETTINGS)));
-        action("About", () -> V.isTv(this) ? "Version " + version() + "  ·  ad-free home for your XGIMI" : "Versie " + version() + "  ·  reclamevrij startscherm", null);
+        action("About", () -> (L.english(this) ? "Version " : "Versie ") + version() + (L.english(this) ? "  ·  ad-free home screen" : "  ·  reclamevrij startscherm"), null);
     }
 
     // ------------------------------------------------------------------ pieces
@@ -335,6 +332,33 @@ public class SettingsActivity extends Activity {
         } catch (Throwable notInstalled) {
             return false;
         }
+    }
+
+    static boolean linked(android.content.Context c) {
+        String a = Settings.Secure.getString(c.getContentResolver(), "enabled_accessibility_services");
+        return a != null && a.contains("HomeButtonService");
+    }
+
+    static boolean isHome(android.content.Context c) {
+        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+        return r != null && r.activityInfo != null && c.getPackageName().equals(r.activityInfo.packageName);
+    }
+
+    /** Makes Horizon the home screen and links the Home button (run through the device's network-debugging port). */
+    static String makeHomeCmd(android.content.Context c) {
+        String pk = c.getPackageName();
+        return "cmd package set-home-activity " + pk + "/.HomeActivity"
+                + "; settings put secure enabled_accessibility_services " + pk + "/" + pk + ".HomeButtonService"
+                + "; settings put secure accessibility_enabled 1"
+                + "; pm disable-user --user 0 " + TVREC + "; pm disable-user --user 0 " + TVLAUNCHER
+                + "; am start -n " + pk + "/.HomeActivity";
+    }
+
+    /** After a reinstall Android forgets the accessibility service that sends the Home button to Horizon. */
+    private boolean homeButtonLinked() {
+        String a = Settings.Secure.getString(getContentResolver(), "enabled_accessibility_services");
+        return linked(this);
     }
 
     private boolean horizonIsHome() {

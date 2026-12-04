@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.Locale;
 
 /**
- * Dutch texts for the car screen. On a TV every text stays exactly as written; on a car head unit or
- * tablet a known English text is swapped for its Dutch version. Unknown texts pass through unchanged.
+ * Dutch texts, on every screen (TV, car and phone). Dutch is the default; Settings > Language switches
+ * to English. A known English text is swapped for its Dutch version; unknown texts pass through unchanged.
  */
 public final class L {
     private L() {}
@@ -30,8 +30,7 @@ public final class L {
         p("TV Guide", "Tv-gids");
         p("Live TV guide", "Live tv-gids");
         p("Live TV", "Live tv");
-        p("Channels with a full TV guide · watch here or in Nuvio", "Zenders met volledige tv-gids · kijk hier of in Nuvio");
-        p("Play in Nuvio", "Afspelen in Nuvio");
+                p("Play in Nuvio", "Afspelen in Nuvio");
         p("Top 10 Movies", "Top 10 films");
         p("Popular Series", "Populaire series");
         p("Popular Movies", "Populaire films");
@@ -77,6 +76,57 @@ public final class L {
         p("Fill in from other apps", "Aanvullen uit andere apps");
         p("If Nuvio shares only a few titles, add rows from YouTube, Prime Video and others",
                 "Als Nuvio maar een paar titels deelt, rijen toevoegen uit YouTube, Prime Video en andere");
+        // TV (Shield / projector)
+        p("Power button", "Aan/uit-knop");
+        p("Quick standby", "Snelle stand-by");
+        p("Full shutdown · logo on every start", "Volledig uit · logo bij elke start");
+        p("Switch Power Off to quick standby?", "Aan/uit-knop terug naar snelle stand-by?");
+        p("Make Power Off a full shutdown?", "Aan/uit-knop volledig laten uitschakelen?");
+        p("Turning on takes about 2 seconds. The XGIMI logo only plays after a full start (XGIMI does one on every 15th power-off).",
+                "Aanzetten duurt dan ongeveer 2 seconden. Het opstartlogo verschijnt alleen na een volledige start.");
+        p("Every Power Off uses XGIMI's own shutdown (cover closes). The XGIMI logo plays each time, but starting takes about 30–40 seconds.",
+                "Elke keer uitzetten wordt een volledige uitschakeling. Het logo verschijnt dan steeds, maar opstarten duurt 30 tot 40 seconden.");
+        p("Google TV recommendations", "Aanbevelingen van Google TV");
+        p("Turn off Google TV recommendations?", "Aanbevelingen van Google TV uitzetten?");
+        p("Turn Google TV recommendations back on?", "Aanbevelingen van Google TV weer aanzetten?");
+        p("A background service only Google's home screen uses. Off saves memory.", "Een achtergronddienst die alleen het startscherm van Google gebruikt. Uit scheelt geheugen.");
+        p("Home screen", "Startscherm");
+        p("Go back to the Google TV home screen?", "Terug naar het startscherm van Google TV?");
+        p("Make Horizon your home screen?", "Horizon je startscherm maken?");
+        p("Switches Google's home off (it stays installed) and makes the Home button open Horizon.",
+                "Zet het startscherm van Google uit (het blijft geïnstalleerd) en laat de Home-knop Horizon openen.");
+        p("Turns Google's home and its recommendations back on and makes it the home screen. Horizon stays installed: open it from your apps any time to switch back.",
+                "Zet het startscherm van Google en de aanbevelingen weer aan. Horizon blijft geïnstalleerd: open het vanuit je apps om terug te wisselen.");
+        p("Horizon · Home button not linked yet · select to fix", "Horizon · Home-knop nog niet gekoppeld · kies om te herstellen");
+        p("Allow the network debugging prompt on screen, then try again", "Sta de melding over netwerkfoutopsporing op het scherm toe en probeer opnieuw");
+        p("Couldn't reach the projector's debugging port. Turn on network debugging in Developer options.",
+                "Kon het apparaat niet bereiken. Zet netwerkfoutopsporing aan bij Opties voor ontwikkelaars.");
+        p("Ad-free by design · no tracking · your home screen", "Zonder reclame · zonder tracking · jouw startscherm");
+        p("Channels with a full TV guide · live and catch-up", "Zenders met volledige tv-gids · live en terugkijken");
+        p("Language", "Taal");
+        p("XGIMI Wall videos, starting on Mars Base", "Wandvideo's, beginnend bij Mars Base");
+        p("Active", "Actief");
+        p("Blocked", "Geblokkeerd");
+        p("Lookups", "Verzoeken");
+        p("This week", "Deze week");
+        p("Using the most", "Gebruikt het meest");
+        p("Clear all", "Alles wissen");
+        p("Closing background apps…", "Achtergrond-apps sluiten…");
+        p("Nothing more to free right now", "Niets meer om vrij te maken");
+        p("Ad blocking off", "Advertentieblokkering uit");
+        p("Ad and tracker blocking is off.", "Advertenties en trackers worden niet geblokkeerd.");
+        p("No ads · No tracking", "Geen reclame · geen tracking");
+        p("Most blocked · 24 h", "Meest geblokkeerd · 24 u");
+        p("Loading today's numbers…", "Cijfers van vandaag laden…");
+        p("Add your NextDNS API key to see what's being blocked.", "Vul je NextDNS API-sleutel in om te zien wat er geblokkeerd wordt.");
+        p("OK closes background apps you aren't using · grey = Android itself", "OK sluit achtergrond-apps die je niet gebruikt · grijs = Android zelf");
+        p("Permission was declined. Open this again to get the prompt back.", "Toestemming geweigerd. Open dit opnieuw om de vraag terug te krijgen.");
+        p("Every lookup your projector makes is encrypted and filtered before it leaves the house. Ads and trackers never get an answer.",
+                "Elk verzoek van je apparaat wordt versleuteld en gefilterd voordat het het huis verlaat. Advertenties en trackers krijgen geen antwoord.");
+        p("Network debugging is off on the projector, so per-app memory can't be read. Turn it on in Developer options to see it here.",
+                "Netwerkfoutopsporing staat uit, dus het geheugen per app is niet te lezen. Zet het aan bij Opties voor ontwikkelaars om het hier te zien.");
+        p("Version", "Versie");
+        p("hidden", "verborgen");
         p("LOOK", "UITERLIJK");
         p("Screen edge margin", "Marge langs de rand");
         p("Small", "Klein");
@@ -233,7 +283,7 @@ public final class L {
 
     /** The Dutch version of s on a car screen, otherwise s itself. */
     public static String t(Context c, String s) {
-        if (s == null || c == null || !car(c)) return s;
+        if (s == null || c == null) return s;
         if (english(c)) {
             String en = EN.get(s);
             return en != null ? en : s;
@@ -252,7 +302,7 @@ public final class L {
     }
 
     public static String[] t(Context c, String[] a) {
-        if (a == null || !car(c)) return a;
+        if (a == null) return a;
         String[] r = new String[a.length];
         for (int i = 0; i < a.length; i++) r[i] = t(c, a[i]);
         return r;
@@ -260,6 +310,6 @@ public final class L {
 
     /** Dates on the car screen are Dutch; on a TV the system language. */
     public static Locale locale(Context c) {
-        return !car(c) ? Locale.getDefault() : english(c) ? Locale.UK : new Locale("nl", "NL");
+        return english(c) ? Locale.UK : new Locale("nl", "NL");
     }
 }
