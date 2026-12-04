@@ -1858,6 +1858,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
         });
         carBtn(row, "\u2750", "Recente apps", 8, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS));
+        // microphone only where there is room (a phone on its side has the one in the floating bar)
+        if (getResources().getConfiguration().screenWidthDp >= 900)
+            carBtn(row, "\ud83c\udfa4\ufe0e", "Spraak", 8, () -> startActivity(new Intent(this, VoiceActivity.class)));
         carGap(row);
         carBtn(row, "\u23ee\ufe0e", "Vorige", 0, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
         carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 8, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));

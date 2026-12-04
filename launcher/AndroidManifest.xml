@@ -25,6 +25,10 @@
     <!-- Car: turn ad blocking (Private DNS) on/off; granted once with adb, never by itself. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- Car: "neem op" / "ophangen" by voice (asked the first time you say it). -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <queries>
         <intent>
@@ -146,6 +150,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="horizon" android:host="guide" />
+            </intent-filter>
+        </activity>
+
+        <!-- Car: voice commands (microphone button, or the voice button on the steering wheel) -->
+        <activity
+            android:name=".VoiceActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="false"
+            android:taskAffinity="com.horizon.home.voice"
+            android:label="Horizon spraak"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

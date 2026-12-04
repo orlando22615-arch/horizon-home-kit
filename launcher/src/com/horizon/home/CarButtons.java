@@ -222,6 +222,10 @@ public class CarButtons extends AccessibilityService {
         add(items, size, 0, backB);
         add(items, size, 4, button("\u2302", "Home", () -> performGlobalAction(GLOBAL_ACTION_HOME)));
         add(items, size, 4, button("\u2750", "Recente apps", () -> performGlobalAction(GLOBAL_ACTION_RECENTS)));
+        add(items, size, 4, button("\ud83c\udfa4\ufe0e", "Spraak", () -> {
+            setExpanded(false);
+            startActivity(new Intent(this, VoiceActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }));
         add(items, size, 16, button("\u23ee\ufe0e", "Vorige", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS)));
         add(items, size, 4, button("\u23ef\ufe0e", "Afspelen/pauze", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)));
         add(items, size, 4, button("\u23ed\ufe0e", "Volgende", () -> mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_NEXT)));
@@ -337,6 +341,12 @@ public class CarButtons extends AccessibilityService {
         if (!expanded) return;
         U.MAIN.removeCallbacks(collapse);
         U.MAIN.postDelayed(collapse, 8000);
+    }
+
+    /** Shows the volume level on the floating bar (voice commands). */
+    static void flash(android.content.Context c) {
+        CarButtons s = self;
+        if (s != null) U.MAIN.post(s::flashLevel);
     }
 
     private void flashLevel() {
