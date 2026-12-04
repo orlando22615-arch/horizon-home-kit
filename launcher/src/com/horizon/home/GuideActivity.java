@@ -795,7 +795,15 @@ public class GuideActivity extends Activity {
         return false;
     }
 
+    private boolean widening;
+
     private void applyGroup() {
+        // own Xtream list: there is no "All categories" any more; a saved "all" (or a category that is gone)
+        // starts at the top category instead (e.g. NEDERLAND)
+        if (!widening && xtream(this) && !all.isEmpty() && !catNames.isEmpty() && !"fav".equals(cat) && !catNames.containsKey(cat)) {
+            String best = firstCat();
+            if (best != null) cat = best;
+        }
         rows.clear();
         for (Ch c : all) if (matchCat(c, cat) && matchLang(c, lang) && matchSrc(c, srcF)) rows.add(c);
         if (rows.isEmpty() && !all.isEmpty() && !"fav".equals(cat)) {
@@ -805,7 +813,8 @@ public class GuideActivity extends Activity {
             if (!"all".equals(cat)) {
                 String best = firstCat();
                 cat = best != null && !best.equals(cat) ? best : "all";
-                applyGroup();
+                widening = "all".equals(cat);
+                try { applyGroup(); } finally { widening = false; }
                 return;
             }
         }
