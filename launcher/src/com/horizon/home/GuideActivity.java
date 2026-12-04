@@ -360,6 +360,8 @@ public class GuideActivity extends Activity {
             prefs.edit().putString(P_SRC, s).apply();
             all.clear();
         }
+        String nm = d.getQueryParameter("name");
+        if (!TextUtils.isEmpty(nm)) { pendingName = nm; if (!all.isEmpty()) playPendingName(); }
         String cc = d.getQueryParameter("cc"), ch = d.getQueryParameter("ch");
         if (cc != null && ch != null) {
             pendingCh = cc + ":" + ch; softPending = false;
@@ -755,7 +757,26 @@ public class GuideActivity extends Activity {
         return l;
     }
 
+    private String pendingName;
+
+    /** Voice: "zet NPO 1 op" opens that channel. */
+    private void playPendingName() {
+        String want = pendingName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        pendingName = null;
+        Ch best = null;
+        for (Ch c : all) {
+            String n = c.name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+            if (n.equals(want)) { best = c; break; }
+            if (best == null && !want.isEmpty() && (n.startsWith(want) || want.startsWith(n) && n.length() >= 3)) best = c;
+        }
+        if (best == null) { Toast.makeText(this, L.t(this, "Zender niet gevonden"), Toast.LENGTH_SHORT).show(); return; }
+        cat = "all"; applyGroup();
+        grid.focus(best);
+        watch(best);
+    }
+
     private void focusPending() {
+        if (pendingName != null) { playPendingName(); return; }
         if (pendingCh != null) {
             for (Ch c : rows) if (c.key().equals(pendingCh)) { grid.focus(c); break; }
             if (grid.sel() == null || !grid.sel().key().equals(pendingCh)) {
@@ -1155,6 +1176,14 @@ public class GuideActivity extends Activity {
         menuItem("☰  Category", () -> { focusChips(); openDrop(chipCat); });
         if (xtream(this)) menuItem("⚙  Account en categorieën wijzigen", () -> showLogin(null));
         if (!xtream(this)) menuItem("文  Language", () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        if (c.arch != null && xtream(this)) menuItem("\u21ba  " + L.t(this, "Terugkijken testen"), () -> {
+            long now = System.currentTimeMillis() / 1000;
+            Prog pick = null;
+            for (Prog q : c.progs) if (q.e <= now - 600 && q.s >= now - 6 * 3600) pick = q;   // the last finished programme
+            if (pick == null) { pick = new Prog(); pick.s = now - 3600 - now % 1800; pick.e = pick.s + 1800; pick.t = "test"; }
+            grid.past = true;
+            watchAt(c, pick);
+        });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("⇄  Try another link (" + c.streams.length() + ")", () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
@@ -1202,7 +1231,26 @@ public class GuideActivity extends Activity {
             try {
                 java.util.TimeZone tz = Xt.serverTz(this, xt);
                 int min = (int) Math.max(1, (Math.min(p.e, now) - p.s) / 60 + 1);
-                JSONArray st = xt.timeshift(c.arch, p.s, min, tz);
+                JSONArray all = xt.timeshift(c.arch, p.s, min, tz);
+                // ask the server first and keep the links that give video, so the player doesn't wait on dead ones
+                JSONArray st = new JSONArray();
+                StringBuilder log = new StringBuilder();
+                for (int k = 0; k < all.length(); k++) {
+                    String u = all.optJSONObject(k).optString("u");
+                    String pr = Xt.probe(u);
+                    log.append(Xt.playable(pr) ? "✓ " : "✗ ").append(pr).append("\n   ").append(xt.mask(u)).append('\n');
+                    if (Xt.playable(pr)) st.put(all.optJSONObject(k));
+                }
+                lastArchiveLog = "Zender: " + c.name + "  ·  " + fmt(p.s) + "–" + fmt(p.e) + " " + p.t + "\nServertijdzone: " + tz.getID()
+                        + "\nArchief-stream: " + c.arch + " (" + c.archDays + " dagen)\n\n" + log;
+                if (st.length() == 0) {
+                    List<String> ids = new ArrayList<>();
+                    ids.add(c.arch);
+                    if (c.streams != null) for (int k = 0; k < c.streams.length(); k++) { String id = c.streams.optJSONObject(k).optString("id", ""); if (!id.isEmpty() && !ids.contains(id)) ids.add(id); }
+                    lastArchiveLog += "\n" + xt.archiveInfo(ids);
+                    U.MAIN.post(() -> { status.setText(""); showArchiveLog(); });
+                    return;
+                }
                 U.MAIN.post(() -> {
                     Ch a = new Ch();
                     a.cc = c.cc; a.id = c.id; a.name = c.name; a.logo = c.logo; a.num = c.num; a.progs = c.progs;
@@ -1214,6 +1262,28 @@ public class GuideActivity extends Activity {
                 U.MAIN.post(() -> Toast.makeText(this, L.t(this, "Terugkijken kan niet bij deze zender"), Toast.LENGTH_SHORT).show());
             }
         });
+    }
+
+    private String lastArchiveLog;
+
+    /** What was tried for catch-up and what the server answered (login hidden), to copy and send. */
+    private void showArchiveLog() {
+        if (lastArchiveLog == null) return;
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        TextView t = V.text(this, lastArchiveLog, 11, 500, V.TEXT);
+        t.setTextIsSelectable(true);
+        t.setPadding(V.dp(20), V.dp(10), V.dp(20), V.dp(10));
+        sv.addView(t);
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(L.t(this, "Terugkijken lukt niet bij deze zender"))
+                .setView(sv)
+                .setPositiveButton(L.t(this, "Kopiëren"), (d, w) -> {
+                    android.content.ClipboardManager cm = getSystemService(android.content.ClipboardManager.class);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("terugkijken", lastArchiveLog));
+                    Toast.makeText(this, L.t(this, "Gekopieerd, plak het in de chat"), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(L.t(this, "Sluiten"), null)
+                .show();
     }
 
     private void watch(Ch c) {

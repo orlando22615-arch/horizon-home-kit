@@ -121,6 +121,71 @@ final class Xt {
         return a;
     }
 
+    /** What the server says to [url]: "200 video/mp2t · TS", "404", "fout: ..." (reads at most 4 kB). */
+    static String probe(String url) {
+        java.net.HttpURLConnection con = null;
+        try {
+            String u = url;
+            for (int hop = 0; hop < 5; hop++) {
+                con = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                con.setInstanceFollowRedirects(false);
+                con.setRequestProperty("User-Agent", UA);
+                con.setConnectTimeout(8000);
+                con.setReadTimeout(8000);
+                int code = con.getResponseCode();
+                if (code >= 300 && code < 400 && con.getHeaderField("Location") != null) {
+                    u = new java.net.URL(new java.net.URL(u), con.getHeaderField("Location")).toString();
+                    con.disconnect();
+                    continue;
+                }
+                String type = String.valueOf(con.getContentType());
+                if (code >= 400) return code + "";
+                byte[] b = new byte[4096];
+                int n = 0, r;
+                try (java.io.InputStream in = con.getInputStream()) {
+                    while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+                }
+                String head = new String(b, 0, Math.min(n, 400), StandardCharsets.ISO_8859_1);
+                String kind = n == 0 ? "leeg" : (b[0] == 0x47 ? "TS" : head.startsWith("#EXTM3U") ? "HLS" : head.trim().startsWith("{") || head.trim().startsWith("<") ? "tekst: " + head.trim().replaceAll("\\s+", " ").substring(0, Math.min(80, head.trim().length())) : "data");
+                return code + " " + type + " · " + kind + (hop > 0 ? " (doorgestuurd)" : "");
+            }
+            return "te vaak doorgestuurd";
+        } catch (Exception e) {
+            return "fout: " + e.getClass().getSimpleName() + (e.getMessage() != null ? " " + e.getMessage() : "");
+        } finally { if (con != null) con.disconnect(); }
+    }
+
+    /** True when probe() found something a player can start. */
+    static boolean playable(String probe) {
+        return probe.startsWith("2") && (probe.contains("· TS") || probe.contains("· HLS") || probe.contains("· data"));
+    }
+
+    /** A link with the login hidden, to show or share. */
+    String mask(String url) {
+        return url.replace(enc(pass), "•••").replace(enc(user), "gebruiker").replace(pass, "•••");
+    }
+
+    /** What the provider says about catch-up on these streams: name, tv_archive, tv_archive_duration. */
+    String archiveInfo(java.util.Collection<String> ids) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            JSONArray a = new JSONArray(get("action=get_live_streams"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject s = a.optJSONObject(i);
+                if (s == null || !ids.contains(s.optString("stream_id"))) continue;
+                sb.append(s.optString("stream_id")).append("  ").append(s.optString("name"))
+                        .append("  tv_archive=").append(s.opt("tv_archive")).append("  duur=").append(s.opt("tv_archive_duration")).append('\n');
+            }
+        } catch (Exception e) { sb.append("streams niet gelezen: ").append(e.getMessage()).append('\n'); }
+        catchupTemplate("");
+        synchronized (CATCHUP) {
+            int n = 0;
+            for (String id : ids) if (CATCHUP.containsKey(id)) { sb.append("afspeellijst ").append(id).append(": ").append(mask(CATCHUP.get(id))).append('\n'); n++; }
+            if (n == 0) sb.append("afspeellijst: geen catchup-gegevens voor deze zender (").append(CATCHUP.size()).append(" zenders met catchup)\n");
+        }
+        return sb.toString();
+    }
+
     private static void add(JSONArray a, java.util.Set<String> seen, String url) throws Exception {
         if (url == null || !seen.add(url)) return;
         a.put(new JSONObject().put("u", url).put("a", UA).put("q", "terugkijken"));

@@ -26,6 +26,7 @@ import java.util.Locale;
  *   "(navigatie) open <app | film | serie>"  the app, or the title in Nuvio
  *   "(navigatie) volume harder / zachter / dempen", "pauze", "volgende", "vorige"
  *   "(navigatie) neem op" / "ophangen"       answer or end a phone call
+ *   "zet NPO 1 op", "zender RTL 4", "kijk ESPN" the channel in the TV guide (TV and car)
  *
  * English works too ("navigate to", "play", "open", "louder", "answer").
  */
@@ -45,8 +46,9 @@ public class VoiceActivity extends Activity {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE, en ? "en-GB" : "nl-NL")
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-                .putExtra(RecognizerIntent.EXTRA_PROMPT, en ? "Say: navigate to…, play…, open…, louder, answer"
-                        : "Zeg: navigeer naar…, speel…, open…, harder, neem op");
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, en ? (V.isTv(this) ? "Say: channel BBC One, open Netflix, watch <film>, louder" : "Say: navigate to…, play…, open…, louder, answer")
+                        : (V.isTv(this) ? "Zeg: zet NPO 1 op, open Netflix, kijk <film>, harder, pauze"
+                                : "Zeg: navigeer naar…, speel…, open…, harder, neem op"));
         try {
             startActivityForResult(i, REQ_SPEECH);
         } catch (Exception e) {
@@ -91,9 +93,27 @@ public class VoiceActivity extends Activity {
         if (t.matches("(vorige|vorig nummer|previous)( nummer| song)?")) { CarButtons.mediaKey(this, KeyEvent.KEYCODE_MEDIA_PREVIOUS); return true; }
         if (t.matches("(neem op|opnemen|aannemen|neem het op|beantwoord|answer|pick up)( de telefoon| het gesprek| the call)?")) { call("answer"); return true; }
         if (t.matches("(ophangen|hang op|leg neer|gesprek beëindigen|hang up|end call)( de telefoon| het gesprek)?")) { call("end"); return true; }
+        // TV channels: "zet NPO 1 op", "zender RTL 4", "schakel naar ESPN", "kijk Nick Jr"
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^zet (.+) op$").matcher(t);
+        if (m.find()) { channel(m.group(1)); return true; }
+        if ((rest = after(t, "zender", "kanaal", "schakel naar", "schakel over naar", "zap naar", "switch to", "channel")) != null) { channel(rest); return true; }
+        if ((rest = after(t, "kijk", "kijken naar", "watch", "zet")) != null && !rest.startsWith("op ") && looksLikeChannel(rest)) { channel(rest); return true; }
         if ((rest = after(t, "speel", "play", "zet op", "luister naar", "listen to")) != null) { play(rest); return true; }
         if ((rest = after(t, "open", "start", "kijk", "kijken naar", "watch")) != null) { open(rest); return true; }
         return false;
+    }
+
+    private static boolean looksLikeChannel(String w) {
+        return w.matches(".*\\b(npo|rtl|sbs|veronica|net ?5|ziggo|espn|nick|nickelodeon|disney|discovery|national geographic|bbc|cnn|eurosport|viaplay|comedy central|tlc|vtm|canvas|videoland|kanaal|zender|tv)\\b.*")
+                || w.matches(".*\\d.*");
+    }
+
+    /** Opens the TV guide on that channel and starts it. */
+    private void channel(String name) {
+        String n = name.replaceFirst("^(de |het )?(zender |kanaal )?", "").trim();
+        startActivity(new Intent(this, GuideActivity.class)
+                .setData(Uri.parse("horizon://guide?name=" + Uri.encode(n)))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     private static String after(String t, String... starts) {

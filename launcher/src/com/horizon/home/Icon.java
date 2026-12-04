@@ -11,7 +11,7 @@ import android.view.View;
 final class Icon extends View {
     static final int WIFI = 1, WIFI_OFF = 2, ETHERNET = 3, HDMI = 4, GEAR = 5, SLIDERS = 6, WALL = 7,
             SEARCH = 8, PLAY = 9, INFO = 10, PREV = 11, NEXT = 12, EYE = 13, APPS = 14, CHECK = 15, NUVIO = 16,
-            SUN = 17, MOON = 18, CLOUD = 19, RAIN = 20, SHIELD = 21, SHIELD_OFF = 22, CHEVRON_DOWN = 23, GRID4 = 24, ORBIT = 25;
+            SUN = 17, MOON = 18, CLOUD = 19, RAIN = 20, SHIELD = 21, SHIELD_OFF = 22, CHEVRON_DOWN = 23, GRID4 = 24, ORBIT = 25, MIC = 26;
 
     private int type;
     private int level = 4;
@@ -92,6 +92,14 @@ final class Icon extends View {
                 path.moveTo(5, 17); path.lineTo(10, 11); path.lineTo(13.5f, 14.5f); path.lineTo(15.5f, 12.5f); path.lineTo(19, 17);
                 c.drawPath(path, p);
                 c.drawCircle(16, 9, 1.4f, fill);
+                break;
+            case MIC:
+                r.set(9, 3, 15, 14);
+                c.drawRoundRect(r, 3, 3, p);
+                r.set(5.5f, 6, 18.5f, 17.5f);
+                c.drawArc(r, 0, 180, false, p);
+                c.drawLine(12, 17.5f, 12, 21, p);
+                c.drawLine(9, 21, 15, 21, p);
                 break;
             case SEARCH:
                 c.drawCircle(10.5f, 10.5f, 6, p);

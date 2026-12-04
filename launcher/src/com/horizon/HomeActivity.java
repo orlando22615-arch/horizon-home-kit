@@ -235,6 +235,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return true;
         }
         if (swallowUp && e.getAction() == KeyEvent.ACTION_UP) { swallowUp = false; return true; }
+        // the remote's microphone / search button (when the system lets it through) starts Horizon's voice commands
+        int vk = e.getKeyCode();
+        if (vk == KeyEvent.KEYCODE_SEARCH || vk == KeyEvent.KEYCODE_VOICE_ASSIST || vk == KeyEvent.KEYCODE_ASSIST) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) startVoice();
+            return true;
+        }
         if (wall != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             wall.pause();
             U.MAIN.removeCallbacks(resumeWall);
@@ -491,6 +497,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.tint(priv, V.TEXT);
         right.addView(memRow, lp(U.WRAP, V.dp(30), 0, 0, 9, 0));
         right.addView(priv);
+        right.addView(roundButton(Icon.MIC, "Spraak", v -> startVoice()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         right.addView(roundButton(Icon.HDMI, "HDMI", v -> openHdmi()), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         wifiIcon = new Icon(this, Icon.WIFI);
         View wifi = V.iconButton(this, wifiIcon, "Wi-Fi");
@@ -1861,9 +1868,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
         });
         carBtn(row, "\u2750", "Recente apps", 8, () -> globalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS));
-        // microphone only where there is room (a phone on its side has the one in the floating bar)
-        if (getResources().getConfiguration().screenWidthDp >= 900)
-            carBtn(row, "\ud83c\udfa4\ufe0e", "Spraak", 8, () -> startActivity(new Intent(this, VoiceActivity.class)));
+        carBtn(row, "\ud83c\udfa4\ufe0e", "Spraak", 8, this::startVoice);
         carGap(row);
         carBtn(row, "\u23ee\ufe0e", "Vorige", 0, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS));
         carBtn(row, "\u23ef\ufe0e", "Afspelen/pauze", 8, () -> CarButtons.mediaKey(this, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
@@ -1919,17 +1924,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         muteBtn.setBackground(V.shape(CarButtons.muted(this) ? 0xE0C0392B : 0x99121A24, 24, 0x33FFFFFF));
     }
 
+    private void startVoice() {
+        try { startActivity(new Intent(this, VoiceActivity.class)); } catch (Exception ignored) {}
+    }
+
+    /** Button size: 48 dp, smaller on a narrow screen so all ten buttons (with the microphone) fit. */
+    private int carSize() {
+        int w = getResources().getConfiguration().screenWidthDp;
+        // room left of the clock: width - side padding - clock margin - name pill - fixed gaps
+        int room = w - 28 - 230 - 150 - 7 * 8 - 12;
+        return Math.max(34, Math.min(48, room / 10));
+    }
+
     private TextView carBtn(LinearLayout row, String glyph, String desc, int gapDp, Runnable r) {
+        int sz = carSize();
         TextView b = new TextView(this);
         b.setText(glyph);
-        b.setTextSize(21);
+        b.setTextSize(21f * sz / 48f);
         b.setTextColor(V.TEXT);
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
         b.setBackground(V.shape(0x99121A24, 24, 0x33FFFFFF));
         b.setContentDescription(desc);
         b.setOnClickListener(v -> r.run());
-        row.addView(b, lp(V.dp(48), V.dp(48), gapDp, 0, 0, 0));
+        row.addView(b, lp(V.dp(sz), V.dp(sz), gapDp * sz / 48f, 0, 0, 0));
         return b;
     }
 
