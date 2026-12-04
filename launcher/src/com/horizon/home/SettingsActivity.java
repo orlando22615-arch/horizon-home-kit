@@ -163,7 +163,6 @@ public class SettingsActivity extends Activity {
                     String u = prefs.getString(Support.P_URL, "");
                     return u.isEmpty() ? (Support.url(this).isEmpty() ? "Niet ingesteld \u00b7 knop verborgen" : Support.url(this)) : u;
                 }, this::editSupport);
-        action("Install Live TV in Nuvio", () -> "Adds the addon with the TV GUIDE link to the Nuvio profile in use", this::installLiveTv);
 
         section("GENERAL");
         choice("Ambient mode after", U.P_AMBIENT_MIN, 3,
@@ -218,22 +217,6 @@ public class SettingsActivity extends Activity {
         action("Show hidden apps again", () -> hiddenCount() + (V.isTv(this) ? " hidden" : " verborgen"), this::unhideAll);
         action("Projector settings", () -> "Picture, keystone, 3D, sound", () -> Apps.start(this, new Intent(Settings.ACTION_SETTINGS)));
         action("About", () -> V.isTv(this) ? "Version " + version() + "  ·  ad-free home for your XGIMI" : "Versie " + version() + "  ·  reclamevrij startscherm", null);
-    }
-
-    private void installLiveTv() {
-        if (GuideActivity.src(this).isEmpty()) {
-            android.widget.Toast.makeText(this, "Set your Live TV addon link first (see the setup guide)", android.widget.Toast.LENGTH_LONG).show();
-            return;
-        }
-        String m = GuideActivity.src(this) + "/manifest.json";
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(m.replaceFirst("^https", "stremio")));
-            i.setPackage(U.nuvio(this));
-            Apps.task(this, i, 0);
-            startActivity(i);
-        } catch (Exception e) {
-            android.widget.Toast.makeText(this, "Nuvio isn't installed", android.widget.Toast.LENGTH_SHORT).show();
-        }
     }
 
     // ------------------------------------------------------------------ pieces

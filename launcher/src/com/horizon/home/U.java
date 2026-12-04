@@ -62,10 +62,10 @@ final class U {
     static String nuvio(android.content.Context c) {
         String chosen = prefs(c).getString(P_NUVIO_APP, null);
         if (chosen != null && installed(c, chosen)) return chosen;
-        if (V.isTv(c)) return installed(c, NUVIO) ? NUVIO : installed(c, NUVIO_MOBILE) ? NUVIO_MOBILE : NUVIO;
-        // Car screen / tablet: a Nuvio variant called "... One ..." first (e.g. "Nuvio One"), then
-        // the mobile app, then the TV app.
+        // A Nuvio variant called "... One ..." first (e.g. "Nuvio One M"), on every screen.
         for (String[] a : nuvioApps(c)) if (a[1].toLowerCase(java.util.Locale.ROOT).contains("one")) return a[0];
+        if (V.isTv(c)) return installed(c, NUVIO) ? NUVIO : installed(c, NUVIO_MOBILE) ? NUVIO_MOBILE : NUVIO;
+        // Car screen / tablet: then the mobile app, then the TV app.
         if (installed(c, NUVIO_MOBILE)) return NUVIO_MOBILE;
         return installed(c, NUVIO) ? NUVIO : NUVIO_MOBILE;
     }

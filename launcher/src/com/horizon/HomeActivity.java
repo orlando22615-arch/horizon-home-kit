@@ -987,7 +987,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildServices(LinearLayout col) {
         LinearLayout block = U.col(this);
-        header(block, "Streaming services").setText(V.isTv(this) ? "on Nuvio" : "");
+        header(block, "Streaming services").setText("");
         svcRow = row(block, 12);
         col.addView(block, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
     }
@@ -1133,8 +1133,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         svcRow.removeAllViews();
         int th = V.dp(63), tw = V.dp(112);
         addLiveTile(tw, th);
-        if (!V.isTv(this)) { fillServicesCar(tw, th); return; }
-        for (final Streaming.Service sv : Streaming.ALL) addToRow(svcRow, serviceTile(sv, tw, th));
+        fillServicesCar(tw, th);   // tv and touch: your own order, "+ Toevoegen", long press (or hold OK) to move
     }
 
     private View serviceTile(final Streaming.Service sv, final int tw, final int th) {
@@ -1169,7 +1168,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
                 if (has) {
                     playGif(t, gif, Streaming.gif(sv.key), tw, th);
-                    setHero("svc:" + sv.key, "Streaming on Nuvio", sv.name, sv.logo,
+                    setHero("svc:" + sv.key, "Streaming", sv.name, sv.logo,
                             "Top 10 movies · Popular series · New releases", 0, null, sv.hero);
                 } else if (gifHost == t) {
                     stopGif();
@@ -1232,6 +1231,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         add.addView(plus, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 0, 0, 0, 0));
         add.setContentDescription("Streamingdienst toevoegen");
         add.setOnClickListener(v -> addService());
+        focusRing(add);
         addToRow(svcRow, add);
     }
 
@@ -1261,7 +1261,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         t.setContentDescription(a.label);
         t.setOnClickListener(v -> Apps.launch(this, a));
+        focusRing(t);
         return t;
+    }
+
+    /** Focus look for the remote: grow a little and show a white ring (as the other tiles). */
+    private void focusRing(final FrameLayout t) {
+        t.setFocusable(true);
+        V.touchFocus(t);
+        final View ring = new View(this);
+        GradientDrawable rg = V.shape(0, 11, 0);
+        rg.setStroke(V.dp(2), V.TEXT);
+        ring.setBackground(new android.graphics.drawable.InsetDrawable(rg, V.dp(1)));
+        ring.setAlpha(0f);
+        t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        t.setOnFocusChangeListener((v, has) -> {
+            t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
+                    .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
+            if (has) stopGif();
+        });
     }
 
     private void serviceMenu(final String key) {

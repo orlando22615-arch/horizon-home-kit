@@ -133,7 +133,7 @@ public class ServiceActivity extends Activity {
         V.unclipAll(grid);
 
         // Start on the service's own backdrop and logo, like Nuvio's folder page.
-        kicker.setText("Streaming on Nuvio");
+        kicker.setText("Streaming");
         titleText.setText(svc.name);
         Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
         if (svc.logo != null) Img.load(this, svc.logo, V.dp(300), bm -> {
