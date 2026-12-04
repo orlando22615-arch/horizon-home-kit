@@ -204,6 +204,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        if (wifiCb != null) try { getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(wifiCb); } catch (Throwable ignored) {}
         prefs.unregisterOnSharedPreferenceChangeListener(this);
     }
 
@@ -417,13 +418,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Icon mi = new Icon(this, Icon.ORBIT);
         menu.addView(mi, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
         TextView mt = V.text(this, "horizon", 15, 800, V.TEXT);
-        if (!V.isTv(this)) {
-            titleName = mt;
-            mt.setSingleLine(true);
-            mt.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            mt.setMaxWidth(V.dp(240));
-            updateTitleName();
-        }
+        // your own name from Settings > Your name, else "horizon" (TV and touch)
+        titleName = mt;
+        mt.setSingleLine(true);
+        mt.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        mt.setMaxWidth(V.dp(240));
+        updateTitleName();
         mt.setLetterSpacing(-0.02f);
         menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 6, 0));
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
@@ -515,6 +515,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             bl.height = V.dp(70);   // buttons 48 dp with a tap-catching margin above and below
             bar.setPadding(V.dp(14), 0, V.dp(14), 0);
             addCarControls(left);
+            addWifiHint();
         }
     }
 
@@ -2379,7 +2380,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
     private TextView titleName;
 
-    /** Car: the menu at the top left shows the name from Settings > Your name, else "horizon". */
+    /** The menu at the top left shows the name from Settings > Your name, else "horizon". */
     private void updateTitleName() {
         if (titleName == null) return;
         String n = U.prefs(this).getString(U.P_NAME, "").trim();
@@ -2554,6 +2555,49 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     // ================================================================== actions
+
+    // --- car: "Wifi niet verbonden · tik" when the head unit isn't on Wi-Fi (e.g. the phone's hotspot came up late)
+
+    private TextView wifiHint;
+    private android.net.ConnectivityManager.NetworkCallback wifiCb;
+
+    private void addWifiHint() {
+        wifiHint = V.text(this, L.t(this, "Wifi niet verbonden \u00b7 tik"), 13, 700, V.TEXT);
+        wifiHint.setPadding(V.dp(16), V.dp(9), V.dp(16), V.dp(9));
+        wifiHint.setBackground(V.shape(0xE6B3261E, 20, 0x55FFFFFF));
+        wifiHint.setElevation(V.dpf(6));
+        wifiHint.setVisibility(View.GONE);
+        wifiHint.setOnClickListener(v -> {
+            try {
+                android.net.wifi.WifiManager wm = getApplicationContext().getSystemService(android.net.wifi.WifiManager.class);
+                if (wm != null && wm.isWifiEnabled()) wm.reconnect();
+            } catch (Throwable ignored) {}
+            if (android.os.Build.VERSION.SDK_INT >= 29 && Apps.start(this, new Intent(Settings.Panel.ACTION_WIFI))) return;
+            openSetting(Settings.ACTION_WIFI_SETTINGS);
+        });
+        FrameLayout.LayoutParams p = U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        p.topMargin = V.dp(88);
+        ui.addView(wifiHint, p);
+        final android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+        Runnable check = () -> {
+            boolean on = false;
+            try {
+                for (android.net.Network n : cm.getAllNetworks()) {
+                    android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                    if (nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) on = true;
+                }
+            } catch (Throwable ignored) { on = true; }
+            final boolean wifiOn = on;
+            U.MAIN.post(() -> { if (wifiHint != null) { wifiHint.setVisibility(wifiOn ? View.GONE : View.VISIBLE); wifiHint.bringToFront(); } });
+        };
+        wifiCb = new android.net.ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(android.net.Network n) { check.run(); }
+            @Override public void onLost(android.net.Network n) { check.run(); }
+            @Override public void onCapabilitiesChanged(android.net.Network n, android.net.NetworkCapabilities c) { check.run(); }
+        };
+        try { cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().build(), wifiCb); } catch (Throwable ignored) {}
+        U.MAIN.postDelayed(check, 1500);   // first look once things have settled
+    }
 
     private void openSetting(String action) {
         if (!Apps.start(this, new Intent(action))) Apps.start(this, new Intent(Settings.ACTION_SETTINGS));

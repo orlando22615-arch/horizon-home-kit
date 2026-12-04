@@ -86,7 +86,8 @@ public class SettingsActivity extends Activity {
         list.removeAllViews();
         refreshers.clear();
 
-        TextView h = V.text(this, "horizon", 26, 800, 0xFFFFFFFF);
+        String own = prefs.getString(U.P_NAME, "").trim();
+        TextView h = V.text(this, own.isEmpty() ? "horizon" : own, 26, 800, 0xFFFFFFFF);
         list.addView(h);
         TextView sub = U.text(this, "Ad-free by design · no tracking · your XGIMI home", 13, 0x99FFFFFF, U.REG);
         list.addView(sub, U.llp(U.WRAP, U.WRAP, 0, 8, 0, 6));
@@ -639,7 +640,7 @@ public class SettingsActivity extends Activity {
                 .setTitle(L.t(this, "Name for the greeting"))
                 .setView(et)
                 .setPositiveButton(L.t(this, "Save"), (d, w) -> {
-                    prefs.edit().putString(U.P_NAME, et.getText().toString().trim()).apply();
+                    prefs.edit().putString(U.P_NAME, et.getText().toString().trim()).apply(); build();
                     for (Runnable r : refreshers) r.run();
                 })
                 .setNegativeButton(L.t(this, "Cancel"), null)

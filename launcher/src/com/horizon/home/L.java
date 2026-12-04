@@ -143,6 +143,7 @@ public final class L {
     static {
         // Car texts written in Dutch, for "Language: English"
         e("Zenders", "Channels");
+        e("Wifi niet verbonden \u00b7 tik", "Wi-Fi not connected \u00b7 tap");
         e("Terugkijken", "Catch-up");
         e("Terugkijken kan niet bij deze zender", "Catch-up isn't available for this channel");
         e("varianten", "variants");
