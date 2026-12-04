@@ -95,18 +95,110 @@ final class Xt {
         return z.isEmpty() ? java.util.TimeZone.getTimeZone("UTC") : java.util.TimeZone.getTimeZone(z);
     }
 
-    /** Links to watch [archiveId] back from [start] (unix seconds) for [minutes]: ts, m3u8 and the php form. */
+    /**
+     * Links to watch [archiveId] back from [start] (unix seconds) for [minutes], best guess first.
+     * Providers differ: the playlist's own catch-up template (as TiviMate uses) when there is one, then the
+     * usual Xtream forms in the server's time zone, in UTC and in this device's zone.
+     */
     JSONArray timeshift(String archiveId, long start, int minutes, java.util.TimeZone tz) throws Exception {
-        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.ROOT);
-        f.setTimeZone(tz);
-        String st = f.format(new java.util.Date(start * 1000));
-        String base = host + "/timeshift/" + enc(user) + "/" + enc(pass) + "/" + minutes + "/" + st + "/" + archiveId;
         JSONArray a = new JSONArray();
-        a.put(new JSONObject().put("u", base + ".ts").put("a", UA).put("q", "terugkijken"));
-        a.put(new JSONObject().put("u", base + ".m3u8").put("a", UA).put("q", "terugkijken"));
-        a.put(new JSONObject().put("u", host + "/streaming/timeshift.php?username=" + enc(user) + "&password=" + enc(pass)
-                + "&stream=" + archiveId + "&start=" + st + "&duration=" + minutes).put("a", UA).put("q", "terugkijken"));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        String tmpl = catchupTemplate(archiveId);
+        if (tmpl != null) add(a, seen, fill(tmpl, start, minutes, tz));
+        java.util.List<java.util.TimeZone> zones = new ArrayList<>();
+        zones.add(tz);
+        zones.add(java.util.TimeZone.getTimeZone("UTC"));
+        zones.add(java.util.TimeZone.getDefault());
+        String u = enc(user), pw = enc(pass);
+        for (java.util.TimeZone z : zones) {
+            String st = stamp("yyyy-MM-dd:HH-mm", start, z);
+            String base = host + "/timeshift/" + u + "/" + pw + "/" + minutes + "/" + st + "/" + archiveId;
+            add(a, seen, base + ".ts");
+            add(a, seen, base + ".m3u8");
+            add(a, seen, host + "/streaming/timeshift.php?username=" + u + "&password=" + pw
+                    + "&stream=" + archiveId + "&start=" + st + "&duration=" + minutes);
+        }
         return a;
+    }
+
+    private static void add(JSONArray a, java.util.Set<String> seen, String url) throws Exception {
+        if (url == null || !seen.add(url)) return;
+        a.put(new JSONObject().put("u", url).put("a", UA).put("q", "terugkijken"));
+    }
+
+    private static String stamp(String f, long t, java.util.TimeZone z) {
+        java.text.SimpleDateFormat d = new java.text.SimpleDateFormat(f, java.util.Locale.ROOT);
+        d.setTimeZone(z);
+        return d.format(new java.util.Date(t * 1000));
+    }
+
+    private static final Map<String, String> CATCHUP = new HashMap<>();
+    private static boolean catchupLoaded;
+
+    /**
+     * The catch-up link template the provider's own playlist gives for this stream ("catchup-source"),
+     * or null. The playlist is read once, line by line, and only the catch-up lines are kept.
+     */
+    private String catchupTemplate(String id) {
+        synchronized (CATCHUP) {
+            if (!catchupLoaded) {
+                catchupLoaded = true;
+                try {
+                    java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(host + "/get.php?username=" + enc(user)
+                            + "&password=" + enc(pass) + "&type=m3u_plus&output=ts").openConnection();
+                    con.setRequestProperty("User-Agent", UA);
+                    con.setConnectTimeout(15000);
+                    con.setReadTimeout(30000);
+                    try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(con.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line, info = null;
+                        while ((line = r.readLine()) != null) {
+                            if (line.startsWith("#EXTINF")) { info = line.contains("catchup") ? line : null; continue; }
+                            if (info == null || line.startsWith("#") || line.trim().isEmpty()) continue;
+                            String url = line.trim();
+                            String sid = url.replaceAll("^.*/", "").replaceAll("\\..*$", "");
+                            String type = attr(info, "catchup"), src = attr(info, "catchup-source");
+                            String t = null;
+                            if (src != null && !src.isEmpty()) t = "append".equalsIgnoreCase(type) ? url + src : src;
+                            else if ("shift".equalsIgnoreCase(type)) t = url + (url.contains("?") ? "&" : "?") + "utc={utc}&lutc={lutc}";
+                            if (t != null) CATCHUP.put(sid, t);
+                            info = null;
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+            return CATCHUP.get(id);
+        }
+    }
+
+    private static String attr(String line, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b" + java.util.regex.Pattern.quote(name) + "=\"([^\"]*)\"").matcher(line);
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** Fills the usual catch-up placeholders: {utc} {lutc} {start} {end} {duration} {offset} {Y}{m}{d}{H}{M}{S} ${...}. */
+    private static String fill(String t, long start, int minutes, java.util.TimeZone tz) {
+        long end = start + minutes * 60L, now = System.currentTimeMillis() / 1000;
+        String s = t.replace("${", "{");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\{(utc|start|end|lutc|timestamp|utcend):([^}]+)\\}").matcher(s);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            long v = m.group(1).equals("end") || m.group(1).equals("utcend") ? end : m.group(1).equals("lutc") || m.group(1).equals("timestamp") ? now : start;
+            StringBuilder f = new StringBuilder();
+            for (char ch : m.group(2).toCharArray()) {
+                String r = ch == 'Y' ? "yyyy" : ch == 'm' ? "MM" : ch == 'd' ? "dd" : ch == 'H' ? "HH" : ch == 'M' ? "mm" : ch == 'S' ? "ss" : null;
+                if (r != null) f.append(r); else if (Character.isLetter(ch)) f.append('\'').append(ch).append('\''); else f.append(ch);
+            }
+            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(stamp(f.toString(), v, tz)));
+        }
+        m.appendTail(sb);
+        s = sb.toString();
+        return s.replace("{utc}", String.valueOf(start)).replace("{start}", String.valueOf(start))
+                .replace("{utcend}", String.valueOf(end)).replace("{end}", String.valueOf(end))
+                .replace("{lutc}", String.valueOf(now)).replace("{now}", String.valueOf(now)).replace("{timestamp}", String.valueOf(now))
+                .replace("{duration}", String.valueOf(minutes * 60)).replace("{duration:60}", String.valueOf(minutes))
+                .replace("{offset}", String.valueOf(now - start))
+                .replace("{Y}", stamp("yyyy", start, tz)).replace("{m}", stamp("MM", start, tz)).replace("{d}", stamp("dd", start, tz))
+                .replace("{H}", stamp("HH", start, tz)).replace("{M}", stamp("mm", start, tz)).replace("{S}", stamp("ss", start, tz));
     }
 
     // ------------------------------------------------------------------ login

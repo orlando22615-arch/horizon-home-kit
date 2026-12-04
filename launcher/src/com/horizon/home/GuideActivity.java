@@ -1226,7 +1226,8 @@ public class GuideActivity extends Activity {
 
     private void play(Ch c, int idx) {
         if (c.streams == null || idx >= c.streams.length()) {
-            status.setText(c.streams == null || c.streams.length() == 0 ? "No link for this channel" : "This channel isn't working right now");
+            status.setText(c.archProg != null ? L.t(this, "Terugkijken lukt niet bij deze zender")
+                    : c.streams == null || c.streams.length() == 0 ? "No link for this channel" : "This channel isn't working right now");
             video.stopPlayback();
             return;
         }
