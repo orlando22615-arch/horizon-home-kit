@@ -81,29 +81,6 @@
 | Amazon | Spitzkoppe Peak rises out of the otherwise flat Namibian desert | De Spitzkoppe rijst op uit de verder vlakke woestijn van Namibië |
 | Amazon | Along the coast of Namibia, sand dunes rise and fall in unique shapes and patterns | Langs de kust van Namibië vormen zandduinen bijzondere vormen en patronen |
 | Amazon | Some of Africa's most iconic animals in some of nature's most beautiful places | Enkele van de meest iconische dieren van Afrika op de mooiste plekken in de natuur |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | A hypnotic composition of elastic ribbons that transform through time and space | Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte |
-| Amazon | An abstract representation of vibrant sky colors and forms throughout the day | Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen |
-| Amazon | An abstract representation of vibrant sky colors and forms throughout the day | Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen |
-| Amazon | An abstract representation of vibrant sky colors and forms throughout the day | Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen |
-| Amazon | An abstract representation of vibrant sky colors and forms throughout the day | Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen |
-| Amazon | A digital exploration of geometry, motion, and symmetry | Een digitale verkenning van geometrie, beweging en symmetrie |
-| Amazon | A digital exploration of geometry, motion, and symmetry | Een digitale verkenning van geometrie, beweging en symmetrie |
-| Amazon | A digital exploration of geometry, motion, and symmetry | Een digitale verkenning van geometrie, beweging en symmetrie |
-| Amazon | A digital exploration of geometry, motion, and symmetry | Een digitale verkenning van geometrie, beweging en symmetrie |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
-| Amazon | A dynamic dream state motion piece with a sculpted lighting effect | Een dynamische droomwereld met een gebeeldhouwd lichteffect |
 | Amazon | Calm ocean waters roll against the white chalk cliffs of the British Isles in daylight | Kalm zeewater rolt overdag tegen de witte krijtrotsen van de Britse Eilanden |
 | Amazon | A mountain top peaks above a current of slowly moving clouds at sunset | Een bergtop steekt bij zonsondergang boven langzaam bewegende wolken uit |
 | Amazon | A slow-motion view of a misty waterfall framed by mossy logs and tall forest trees | Een nevelige waterval in slow motion, omlijst door bemoste stammen en hoge bomen |
@@ -116,11 +93,7 @@
 | Amazon | A tranquil scene of a small stream  gently flowing down the forest floor | Een beekje stroomt rustig door het bos |
 | Amazon | Steam plumes rising from Marmolada, the largest Dolomite mountain | Wolken stijgen op van de Marmolada, de hoogste berg van de Dolomieten |
 | Amazon | A snowy winter landscape in Yosemite National Park | Een besneeuwd winterlandschap in het nationaal park Yosemite |
-| Amazon | Beach bonfire at sunset | Kampvuur op het strand bij zonsondergang |
 | Amazon | Falling snow in winter at Oirase River in Aomori Prefecture, Japan | Vallende sneeuw bij de rivier de Oirase in de prefectuur Aomori, Japan |
-| Amazon | Bonfire sparks floating over a black background | Vonken van een kampvuur zweven voor een zwarte achtergrond |
-| Amazon | Wood burning in a cozy fireplace at home | Brandend hout in een gezellige open haard thuis |
-| Amazon | Logs burning in fireplace | Brandende houtblokken in een open haard |
 | Amazon | Winter sunset time-lapse | Timelapse van een zonsondergang in de winter |
 | Amazon | Strong winds blow snow across the shoulder of a snow-covered Mont Blanc | Harde wind blaast sneeuw over de flank van de besneeuwde Mont Blanc |
 | Amazon | A colorful sunset over the Atlantic Ocean with vibrant cloudscape | Een kleurrijke zonsondergang boven de Atlantische Oceaan met levendige wolken |
