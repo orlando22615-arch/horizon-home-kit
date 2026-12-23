@@ -1,0 +1,1372 @@
+{
+ "assets": [
+  {
+   "accessibilityLabel": "Florida",
+   "pointsOfInterest": {
+    "0": "Vlucht bij zonsondergang rond het centrum van Miami"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_florida_miami_brickell_sunset_00036.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_florida_miami_brickell_sunset_00036.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_florida_miami_brickell_sunset_00036.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Nevada",
+   "pointsOfInterest": {
+    "0": "Opstijgend boven Las Vegas rond zonsondergang"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_nevada_lasvegas_northstrip_021.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_nevada_lasvegas_northstrip_021.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_nevada_lasvegas_northstrip_021.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Oregon",
+   "pointsOfInterest": {
+    "0": "Vlucht langs de rotsen aan de kust van Oregon"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_lone-ranch-beach_00015.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_oregon_lone-ranch-beach_00015.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_oregon_lone-ranch-beach_00015.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Oregon",
+   "pointsOfInterest": {
+    "0": "Lone Ranch Beach aan de kust van Oregon"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_lone-ranch-beach_00001.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_oregon_lone-ranch-beach_00001.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_oregon_lone-ranch-beach_00001.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Ochtendvlucht boven de wijngaard Sierra Mar"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_vineyard_sierra-mar_sunrise_110.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_vineyard_sierra-mar_sunrise_110.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_vineyard_sierra-mar_sunrise_110.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Italië",
+   "pointsOfInterest": {
+    "0": "Rondvlucht bij Cerano d'Intelvi, bij het Comomeer in Italië"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_italy_como_cerano-dintelvi_006.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_italy_como_cerano-dintelvi_006.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_italy_como_cerano-dintelvi_006.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Oregon",
+   "pointsOfInterest": {
+    "0": "Vlucht bij zonsondergang rond het centrum van Portland, Oregon"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_portland_00064.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_oregon_portland_00064.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_oregon_portland_00064.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Ochtendvlucht langs de kust van Big Sur"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_big-sur_2020_00001.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_big-sur_2020_00001.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_big-sur_2020_00001.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Vlucht boven Avalon op Catalina Island"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_catalina_avalon_00053.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_catalina_avalon_00053.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_catalina_avalon_00053.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Engeland",
+   "pointsOfInterest": {
+    "0": "Londen gezien vanaf Hampstead Heath"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_uk_london_hampstead-heath_003.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_uk_london_hampstead-heath_003.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_uk_london_hampstead-heath_003.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Texas",
+   "pointsOfInterest": {
+    "0": "Mist hangt over het landschap in het westen van Texas, bij Pecos"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_texas_pecos_foggy-landscape_00018.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_texas_pecos_foggy-landscape_00018.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_texas_pecos_foggy-landscape_00018.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Karl the Fog, de mist van San Francisco, stroomt over Twin Peaks"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_sanfrancisco_castro_005.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_sanfrancisco_castro_005.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_sanfrancisco_castro_005.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Big Sur rond Bixby Creek"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_big-sur_landscape_054.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_big-sur_landscape_054.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_big-sur_landscape_054.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Alabama",
+   "pointsOfInterest": {
+    "0": "Vlucht door de mist boven weilanden op het platteland van Alabama"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_alabama_montgomery_countryside_00007.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_alabama_montgomery_countryside_00007.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_alabama_montgomery_countryside_00007.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Vlucht rond de Bixby Creek Bridge in Big Sur"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_big-sur_bixby_005.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_big-sur_bixby_005.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_big-sur_bixby_005.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Vlucht bij zonsondergang rond de pier van Santa Barbara"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_santa-barbara_050.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_santa-barbara_050.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_santa-barbara_050.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Oregon",
+   "pointsOfInterest": {
+    "0": "Vlucht langs de rotsen aan de kust van Oregon"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_oregon_lone-ranch-beach_00021.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_oregon_lone-ranch-beach_00021.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_oregon_lone-ranch-beach_00021.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Schotland",
+   "pointsOfInterest": {
+    "0": "Vlucht langs Edinburgh rond Salisbury Crags"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_uk_edinburgh_arthursseat_010.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_uk_edinburgh_arthursseat_010.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_uk_edinburgh_arthursseat_010.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Texas",
+   "pointsOfInterest": {
+    "0": "Avondvlucht door Austin, Texas"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_texas_austin_oct2019_evening_00085.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_texas_austin_oct2019_evening_00085.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_texas_austin_oct2019_evening_00085.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Californië",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de westpunt van Catalina Island"
+   },
+   "url-4K-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-4k-sdr/video_inspire_california_catalina_00005.4k-sdr.mov",
+   "url-1080-SDR": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-sdr/video_inspire_california_catalina_00005.1080-sdr.mov",
+   "url-1080-H264": "https://github.com/glouel/AerialCommunity/releases/download/mw2-1080p-h264/video_inspire_california_catalina_00005.1080-h264.mov"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de ruige zee bij Cap Méchant, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de ruige zee bij Cap Méchant, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant2_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant2_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant2_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_CapMechant2_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de weg naar Grand Coude, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandCoude_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandCoude_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandCoude_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandCoude_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven Grand Étang, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandEtang_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandEtang_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandEtang_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_GrandEtang_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven het koraalrif van Saint-Leu, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Lagon_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Lagon_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Lagon_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Lagon_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht naar een îlet in Mafate, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Mafate_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Mafate_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Mafate_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_Mafate_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht rond de Piton des Neiges, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonDesNeiges_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonDesNeiges_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonDesNeiges_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonDesNeiges_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de Plaine des Sables, Piton de la Fournaise, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonFournaise_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonFournaise_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonFournaise_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_PitonFournaise_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht rond het wrak van de Tresta Star, Piton de la Fournaise, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrestaStar_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrestaStar_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrestaStar_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrestaStar_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven Trou de Fer, Réunion, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrouDeFer_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrouDeFer_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrouDeFer_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/reunion-2022/robinfrcd_reunion_TrouDeFer_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht richting de Mont Blanc, Megève, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_mont_blanc_2_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_mont_blanc_2_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_mont_blanc_2_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_mont_blanc_2_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven een wolkenzee, Megève, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Frankrijk",
+   "pointsOfInterest": {
+    "0": "Vlucht boven een wolkenzee, Megève, Frankrijk"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_2_1080p_h264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_2_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_2_4k_hevc.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/french-alps-2022-v1/robinfrcd_french_alps_sea_of_clouds_2_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Noorwegen",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de Aurlandsfjord, Noorwegen"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_aurland_1080p_H264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_aurland_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_aurland_4k.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_aurland_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Noorwegen",
+   "pointsOfInterest": {
+    "0": "Vlucht boven het stadion van Henningsvær, Noorwegen"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_hennigsvaer_1080p_H264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_hennigsvaer_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_hennigsvaer_4k.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_hennigsvaer_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Noorwegen",
+   "pointsOfInterest": {
+    "0": "Vlucht boven Nusfjord, Lofoten, Noorwegen"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_nusfjord_1080p_H264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_nusfjord_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_nusfjord_4k.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_nusfjord_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Noorwegen",
+   "pointsOfInterest": {
+    "0": "Vlucht boven Reinevågen, Lofoten, Noorwegen"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_reine_1080p_H264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_reine_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_reine_4k.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_reine_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Noorwegen",
+   "pointsOfInterest": {
+    "0": "Voor de waterval Vettisfossen, Noorwegen"
+   },
+   "url-1080-H264": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_vettisfossen_1080p_H264.m4v",
+   "url-1080-HDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_vettisfossen_1080p_hevc.m4v",
+   "url-4K-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_vettisfossen_4k.m4v",
+   "url-1080-SDR": "https://github.com/RobinFrcd/AerialShots/releases/download/norway-2021-v1/robinfrcd_vettisfossen_1080p_hevc.m4v"
+  },
+  {
+   "accessibilityLabel": "Een enorme school geelstaartsnappers zwemt in formatie",
+   "pointsOfInterest": {
+    "0": "Een enorme school geelstaartsnappers zwemt in formatie"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-d1b2090f-f2ad-49fa-bbc7-4ec64957680b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d1b2090f-f2ad-49fa-bbc7-4ec64957680b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d1b2090f-f2ad-49fa-bbc7-4ec64957680b.mp4"
+  },
+  {
+   "accessibilityLabel": "Kleurrijke tropische vissen zwemmen in scholen en bijzondere formaties",
+   "pointsOfInterest": {
+    "0": "Kleurrijke tropische vissen zwemmen in scholen en bijzondere formaties"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-91fbd4d1-6ec9-4593-a7ac-f60a6ce76f3f.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-91fbd4d1-6ec9-4593-a7ac-f60a6ce76f3f.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-91fbd4d1-6ec9-4593-a7ac-f60a6ce76f3f.mp4"
+  },
+  {
+   "accessibilityLabel": "Grootoogmakrelen zwemmen in formatie in helder tropisch water",
+   "pointsOfInterest": {
+    "0": "Grootoogmakrelen zwemmen in formatie in helder tropisch water"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-07bdc4a2-e78d-4654-8654-43535af8c250.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-07bdc4a2-e78d-4654-8654-43535af8c250.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-07bdc4a2-e78d-4654-8654-43535af8c250.mp4"
+  },
+  {
+   "accessibilityLabel": "Duizenden grootoogmakrelen vormen bijzondere formaties",
+   "pointsOfInterest": {
+    "0": "Duizenden grootoogmakrelen vormen bijzondere formaties"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-eb587210-bad9-4007-b812-9c3ca0eea447.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-eb587210-bad9-4007-b812-9c3ca0eea447.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-eb587210-bad9-4007-b812-9c3ca0eea447.mp4"
+  },
+  {
+   "accessibilityLabel": "Grootoogmakrelen zwemmen in formatie in helder tropisch water",
+   "pointsOfInterest": {
+    "0": "Grootoogmakrelen zwemmen in formatie in helder tropisch water"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-cf158e88-0e98-46a7-9d1c-1d9e47d76475.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cf158e88-0e98-46a7-9d1c-1d9e47d76475.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cf158e88-0e98-46a7-9d1c-1d9e47d76475.mp4"
+  },
+  {
+   "accessibilityLabel": "Duizenden sardines vormen dichte ballen om zich tegen roofdieren te beschermen",
+   "pointsOfInterest": {
+    "0": "Duizenden sardines vormen dichte ballen om zich tegen roofdieren te beschermen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-094ad2b1-07ec-40e4-8603-0f4e265d66a8.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-094ad2b1-07ec-40e4-8603-0f4e265d66a8.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-094ad2b1-07ec-40e4-8603-0f4e265d66a8.mp4"
+  },
+  {
+   "accessibilityLabel": "Een enorme toren van vissen zwemt in het diepblauwe water van Cabo Pulmo, Mexico",
+   "pointsOfInterest": {
+    "0": "Een enorme toren van vissen zwemt in het diepblauwe water van Cabo Pulmo, Mexico"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-ff0ab38d-d878-47cd-9499-7e2df0ada55b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ff0ab38d-d878-47cd-9499-7e2df0ada55b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ff0ab38d-d878-47cd-9499-7e2df0ada55b.mp4"
+  },
+  {
+   "accessibilityLabel": "Marlijnen en een brydewalvis jagen op sardines in de Magdalenabaai",
+   "pointsOfInterest": {
+    "0": "Marlijnen en een brydewalvis jagen op sardines in de Magdalenabaai"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-f5a26b43-4b28-420c-a4a3-05b011f22546.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f5a26b43-4b28-420c-a4a3-05b011f22546.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f5a26b43-4b28-420c-a4a3-05b011f22546.mp4"
+  },
+  {
+   "accessibilityLabel": "Golven slaan tegen de steile kliffen van de Magdalenabaai in Mexico",
+   "pointsOfInterest": {
+    "0": "Golven slaan tegen de steile kliffen van de Magdalenabaai in Mexico"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-6baf8f6b-0fcc-48c6-8d2f-7a72d8ab0166.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6baf8f6b-0fcc-48c6-8d2f-7a72d8ab0166.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6baf8f6b-0fcc-48c6-8d2f-7a72d8ab0166.mp4"
+  },
+  {
+   "accessibilityLabel": "De zon gaat onder boven het helderblauwe water van de Magdalenabaai, Mexico",
+   "pointsOfInterest": {
+    "0": "De zon gaat onder boven het helderblauwe water van de Magdalenabaai, Mexico"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-82f845c1-85ae-4eba-b57a-7860f1e8e998.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-82f845c1-85ae-4eba-b57a-7860f1e8e998.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-82f845c1-85ae-4eba-b57a-7860f1e8e998.mp4"
+  },
+  {
+   "accessibilityLabel": "Mangroven rond een zee van duinen, met de glinsterende oceaan vlakbij",
+   "pointsOfInterest": {
+    "0": "Mangroven rond een zee van duinen, met de glinsterende oceaan vlakbij"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-ac8b4de6-cc05-442e-aa2f-33a2ec8f92f7.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ac8b4de6-cc05-442e-aa2f-33a2ec8f92f7.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ac8b4de6-cc05-442e-aa2f-33a2ec8f92f7.mp4"
+  },
+  {
+   "accessibilityLabel": "Vlucht rond de beroemde rotsboog van Cabo San Lucas",
+   "pointsOfInterest": {
+    "0": "Vlucht rond de beroemde rotsboog van Cabo San Lucas"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-af6685b8-c7fe-44c5-865f-223e7cca26b4.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-af6685b8-c7fe-44c5-865f-223e7cca26b4.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-af6685b8-c7fe-44c5-865f-223e7cca26b4.mp4"
+  },
+  {
+   "accessibilityLabel": "Vlucht rond de beroemde rotsboog van Cabo San Lucas",
+   "pointsOfInterest": {
+    "0": "Vlucht rond de beroemde rotsboog van Cabo San Lucas"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-daf38cfa-0974-4c64-b332-8812cf8c831c.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-daf38cfa-0974-4c64-b332-8812cf8c831c.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-daf38cfa-0974-4c64-b332-8812cf8c831c.mp4"
+  },
+  {
+   "accessibilityLabel": "Kristalblauwe golven breken op de kust van Cabo Pulmo, omlijst door groene heuvels",
+   "pointsOfInterest": {
+    "0": "Kristalblauwe golven breken op de kust van Cabo Pulmo, omlijst door groene heuvels"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-f82d75b8-94e1-429d-bdb7-0db5c9fd9725.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f82d75b8-94e1-429d-bdb7-0db5c9fd9725.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f82d75b8-94e1-429d-bdb7-0db5c9fd9725.mp4"
+  },
+  {
+   "accessibilityLabel": "Een jonge zeeleeuw speelt met een zinkend stuk koraal in een veilige grot",
+   "pointsOfInterest": {
+    "0": "Een jonge zeeleeuw speelt met een zinkend stuk koraal in een veilige grot"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-447b1a9e-53f3-459c-a5cf-dbb717e3d010.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-447b1a9e-53f3-459c-a5cf-dbb717e3d010.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-447b1a9e-53f3-459c-a5cf-dbb717e3d010.mp4"
+  },
+  {
+   "accessibilityLabel": "Zeeleeuwen jagen op scholen makreel in het diepe water bij de Magdalenabaai, Mexico",
+   "pointsOfInterest": {
+    "0": "Zeeleeuwen jagen op scholen makreel in het diepe water bij de Magdalenabaai, Mexico"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-7a0c7986-cbf4-42a4-8673-b2402f5afc82.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-7a0c7986-cbf4-42a4-8673-b2402f5afc82.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-7a0c7986-cbf4-42a4-8673-b2402f5afc82.mp4"
+  },
+  {
+   "accessibilityLabel": "Een familie zeeleeuwen rust uit van de jacht en zwemt speels samen",
+   "pointsOfInterest": {
+    "0": "Een familie zeeleeuwen rust uit van de jacht en zwemt speels samen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-90eef1c7-9c5d-42d9-a563-993b7d756846.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-90eef1c7-9c5d-42d9-a563-993b7d756846.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-90eef1c7-9c5d-42d9-a563-993b7d756846.mp4"
+  },
+  {
+   "accessibilityLabel": "Duizenden vissen leven bij een kolonie zeeleeuwen",
+   "pointsOfInterest": {
+    "0": "Duizenden vissen leven bij een kolonie zeeleeuwen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-fada2d8c-130e-4000-967e-368559c6cc8e.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-fada2d8c-130e-4000-967e-368559c6cc8e.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-fada2d8c-130e-4000-967e-368559c6cc8e.mp4"
+  },
+  {
+   "accessibilityLabel": "Zeeleeuwen en grote vissen zwemmen door enorme scholen kleinere vissen",
+   "pointsOfInterest": {
+    "0": "Zeeleeuwen en grote vissen zwemmen door enorme scholen kleinere vissen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-f9370703-48ca-447c-905e-234d1a51a0df.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f9370703-48ca-447c-905e-234d1a51a0df.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f9370703-48ca-447c-905e-234d1a51a0df.mp4"
+  },
+  {
+   "accessibilityLabel": "Wilde voorjaarsbloemen bloeien langs Soda Lake in Midden-Californië",
+   "pointsOfInterest": {
+    "0": "Wilde voorjaarsbloemen bloeien langs Soda Lake in Midden-Californië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-29ee9e04-4562-43f0-8670-d9ed842615d1.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-29ee9e04-4562-43f0-8670-d9ed842615d1.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-29ee9e04-4562-43f0-8670-d9ed842615d1.mp4"
+  },
+  {
+   "accessibilityLabel": "De ochtendmist trekt op boven de kust van Californië",
+   "pointsOfInterest": {
+    "0": "De ochtendmist trekt op boven de kust van Californië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-8dd41619-4b4d-4077-aa02-5ad62a658f7d.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8dd41619-4b4d-4077-aa02-5ad62a658f7d.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8dd41619-4b4d-4077-aa02-5ad62a658f7d.mp4"
+  },
+  {
+   "accessibilityLabel": "Wilde bloemen golven in de wind op de Carrizo Plain in Californië",
+   "pointsOfInterest": {
+    "0": "Wilde bloemen golven in de wind op de Carrizo Plain in Californië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-d372544f-388a-4811-8f12-1ad3d01f48b2.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d372544f-388a-4811-8f12-1ad3d01f48b2.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d372544f-388a-4811-8f12-1ad3d01f48b2.mp4"
+  },
+  {
+   "accessibilityLabel": "De zon komt op boven een woestijn vol wilde bloemen bij de Trona Pinnacles in Californië",
+   "pointsOfInterest": {
+    "0": "De zon komt op boven een woestijn vol wilde bloemen bij de Trona Pinnacles in Californië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-dae24c2f-97d6-4ef1-8c94-e4b5e6d57544.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dae24c2f-97d6-4ef1-8c94-e4b5e6d57544.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dae24c2f-97d6-4ef1-8c94-e4b5e6d57544.mp4"
+  },
+  {
+   "accessibilityLabel": "Vlucht boven de majestueuze fjorden van Noord-Noorwegen",
+   "pointsOfInterest": {
+    "0": "Vlucht boven de majestueuze fjorden van Noord-Noorwegen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-aa6726c3-9b24-4e1b-8e74-46a061385087.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-aa6726c3-9b24-4e1b-8e74-46a061385087.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-aa6726c3-9b24-4e1b-8e74-46a061385087.mp4"
+  },
+  {
+   "accessibilityLabel": "De vele kleine eilanden van de prachtige Lofoten",
+   "pointsOfInterest": {
+    "0": "De vele kleine eilanden van de prachtige Lofoten"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-32bfa054-b5bb-48a3-b05f-e3024057abe1.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-32bfa054-b5bb-48a3-b05f-e3024057abe1.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-32bfa054-b5bb-48a3-b05f-e3024057abe1.mp4"
+  },
+  {
+   "accessibilityLabel": "Een kudde zebra's graast en zoekt elkaars gezelschap op de Afrikaanse savanne",
+   "pointsOfInterest": {
+    "0": "Een kudde zebra's graast en zoekt elkaars gezelschap op de Afrikaanse savanne"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-efa40377-381b-49b2-a3cb-cae70093fc34.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-efa40377-381b-49b2-a3cb-cae70093fc34.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-efa40377-381b-49b2-a3cb-cae70093fc34.mp4"
+  },
+  {
+   "accessibilityLabel": "Een olifant graast van het moerasgras terwijl de zon achter hem ondergaat",
+   "pointsOfInterest": {
+    "0": "Een olifant graast van het moerasgras terwijl de zon achter hem ondergaat"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-22b4f764-b0b9-41bc-b02a-4543139ed365.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-22b4f764-b0b9-41bc-b02a-4543139ed365.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-22b4f764-b0b9-41bc-b02a-4543139ed365.mp4"
+  },
+  {
+   "accessibilityLabel": "De zon komt op en het stof waait over de Afrikaanse savanne",
+   "pointsOfInterest": {
+    "0": "De zon komt op en het stof waait over de Afrikaanse savanne"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-02f6361d-390c-4015-a06d-e92bf6d727aa.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-02f6361d-390c-4015-a06d-e92bf6d727aa.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-02f6361d-390c-4015-a06d-e92bf6d727aa.mp4"
+  },
+  {
+   "accessibilityLabel": "Dieren verzorgen elkaar, eten samen en genieten van elkaars gezelschap",
+   "pointsOfInterest": {
+    "0": "Dieren verzorgen elkaar, eten samen en genieten van elkaars gezelschap"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-adeb362a-47c2-475c-b5c5-37879c0a6dfc.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-adeb362a-47c2-475c-b5c5-37879c0a6dfc.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-adeb362a-47c2-475c-b5c5-37879c0a6dfc.mp4"
+  },
+  {
+   "accessibilityLabel": "De beroemdste en meest iconische dieren van Afrika",
+   "pointsOfInterest": {
+    "0": "De beroemdste en meest iconische dieren van Afrika"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-bfd4ffc6-0901-44dc-b939-da5f3e958eaa.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-bfd4ffc6-0901-44dc-b939-da5f3e958eaa.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-bfd4ffc6-0901-44dc-b939-da5f3e958eaa.mp4"
+  },
+  {
+   "accessibilityLabel": "Een grote kudde olifanten geniet van baden en drinken in de rivier",
+   "pointsOfInterest": {
+    "0": "Een grote kudde olifanten geniet van baden en drinken in de rivier"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-5853ae03-cf6e-4087-ad46-670ef0b225f2.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5853ae03-cf6e-4087-ad46-670ef0b225f2.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5853ae03-cf6e-4087-ad46-670ef0b225f2.mp4"
+  },
+  {
+   "accessibilityLabel": "Bavianen rennen, spelen, klimmen en vlooien elkaar terwijl de zon ondergaat in Namibië",
+   "pointsOfInterest": {
+    "0": "Bavianen rennen, spelen, klimmen en vlooien elkaar terwijl de zon ondergaat in Namibië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-ed1551b4-1a65-4706-922b-1844fa2c85c7.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ed1551b4-1a65-4706-922b-1844fa2c85c7.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ed1551b4-1a65-4706-922b-1844fa2c85c7.mp4"
+  },
+  {
+   "accessibilityLabel": "Leeuwen rusten overdag in de schaduw en sparen energie voor de nachtelijke jacht",
+   "pointsOfInterest": {
+    "0": "Leeuwen rusten overdag in de schaduw en sparen energie voor de nachtelijke jacht"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-dacdbc4b-3132-4685-a9d1-8478488c8bb4.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dacdbc4b-3132-4685-a9d1-8478488c8bb4.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dacdbc4b-3132-4685-a9d1-8478488c8bb4.mp4"
+  },
+  {
+   "accessibilityLabel": "Flamingo's verzamelen zich in zoute poelen bij de oceaan in Namibië",
+   "pointsOfInterest": {
+    "0": "Flamingo's verzamelen zich in zoute poelen bij de oceaan in Namibië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-98701494-85bf-4b51-90af-a60921221de8.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-98701494-85bf-4b51-90af-a60921221de8.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-98701494-85bf-4b51-90af-a60921221de8.mp4"
+  },
+  {
+   "accessibilityLabel": "De Victoriawatervallen, een van de natuurwonderen van de wereld, midden in de jungle",
+   "pointsOfInterest": {
+    "0": "De Victoriawatervallen, een van de natuurwonderen van de wereld, midden in de jungle"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-583ab8d7-e2d2-4237-9dba-d27b09e3ac34.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-583ab8d7-e2d2-4237-9dba-d27b09e3ac34.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-583ab8d7-e2d2-4237-9dba-d27b09e3ac34.mp4"
+  },
+  {
+   "accessibilityLabel": "Het woestijnzand vormt indrukwekkende duinen bij Sossusvlei, Namibië",
+   "pointsOfInterest": {
+    "0": "Het woestijnzand vormt indrukwekkende duinen bij Sossusvlei, Namibië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-e09fee49-492e-4c84-87ab-16101cc7a8fd.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e09fee49-492e-4c84-87ab-16101cc7a8fd.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e09fee49-492e-4c84-87ab-16101cc7a8fd.mp4"
+  },
+  {
+   "accessibilityLabel": "Afwisselende en uitgestrekte landschappen in heel Namibië",
+   "pointsOfInterest": {
+    "0": "Afwisselende en uitgestrekte landschappen in heel Namibië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-ee377c5d-2076-4279-843e-f5163e4703a3.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ee377c5d-2076-4279-843e-f5163e4703a3.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ee377c5d-2076-4279-843e-f5163e4703a3.mp4"
+  },
+  {
+   "accessibilityLabel": "Kleurrijke landschappen in de spectaculaire Okavangodelta",
+   "pointsOfInterest": {
+    "0": "Kleurrijke landschappen in de spectaculaire Okavangodelta"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-b3f2b993-31fd-4dea-b8d5-52f048be01e9.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b3f2b993-31fd-4dea-b8d5-52f048be01e9.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b3f2b993-31fd-4dea-b8d5-52f048be01e9.mp4"
+  },
+  {
+   "accessibilityLabel": "De Spitzkoppe rijst op uit de verder vlakke woestijn van Namibië",
+   "pointsOfInterest": {
+    "0": "De Spitzkoppe rijst op uit de verder vlakke woestijn van Namibië"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-9f2ce803-dda4-4974-a7ed-7003da8c599b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-9f2ce803-dda4-4974-a7ed-7003da8c599b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-9f2ce803-dda4-4974-a7ed-7003da8c599b.mp4"
+  },
+  {
+   "accessibilityLabel": "Langs de kust van Namibië vormen zandduinen bijzondere vormen en patronen",
+   "pointsOfInterest": {
+    "0": "Langs de kust van Namibië vormen zandduinen bijzondere vormen en patronen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-c36dc382-9f10-4e77-b766-1e35b21eda19.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-c36dc382-9f10-4e77-b766-1e35b21eda19.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-c36dc382-9f10-4e77-b766-1e35b21eda19.mp4"
+  },
+  {
+   "accessibilityLabel": "Enkele van de meest iconische dieren van Afrika op de mooiste plekken in de natuur",
+   "pointsOfInterest": {
+    "0": "Enkele van de meest iconische dieren van Afrika op de mooiste plekken in de natuur"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-be105994-60f3-4db2-91cb-284eb96ce9cc.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-be105994-60f3-4db2-91cb-284eb96ce9cc.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-be105994-60f3-4db2-91cb-284eb96ce9cc.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-36e9f743-c256-45b9-a63b-82654e1c5b42.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-36e9f743-c256-45b9-a63b-82654e1c5b42.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-36e9f743-c256-45b9-a63b-82654e1c5b42.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-2f3ab81b-7375-4265-b71f-0202059420b9.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-2f3ab81b-7375-4265-b71f-0202059420b9.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-2f3ab81b-7375-4265-b71f-0202059420b9.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-e854de73-a53f-490a-a9c8-cf84396982eb.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e854de73-a53f-490a-a9c8-cf84396982eb.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e854de73-a53f-490a-a9c8-cf84396982eb.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-f4047615-05b8-4bfa-b298-e4658eec7772.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f4047615-05b8-4bfa-b298-e4658eec7772.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f4047615-05b8-4bfa-b298-e4658eec7772.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-24ffa36c-1959-42a1-a4c1-71fd8452122b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-24ffa36c-1959-42a1-a4c1-71fd8452122b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-24ffa36c-1959-42a1-a4c1-71fd8452122b.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-075374d8-6139-41f7-924f-5d3575903663.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-075374d8-6139-41f7-924f-5d3575903663.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-075374d8-6139-41f7-924f-5d3575903663.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-6a822dcb-7920-485e-be60-8b320110a15a.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6a822dcb-7920-485e-be60-8b320110a15a.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6a822dcb-7920-485e-be60-8b320110a15a.mp4"
+  },
+  {
+   "accessibilityLabel": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte",
+   "pointsOfInterest": {
+    "0": "Een hypnotiserend spel van elastische linten die veranderen door tijd en ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-d56fd6d4-533f-4f21-bb26-fe178b4f3eff.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d56fd6d4-533f-4f21-bb26-fe178b4f3eff.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d56fd6d4-533f-4f21-bb26-fe178b4f3eff.mp4"
+  },
+  {
+   "accessibilityLabel": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen",
+   "pointsOfInterest": {
+    "0": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-6fcd1260-daa6-4491-825d-3a1025b7e308.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6fcd1260-daa6-4491-825d-3a1025b7e308.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6fcd1260-daa6-4491-825d-3a1025b7e308.mp4"
+  },
+  {
+   "accessibilityLabel": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen",
+   "pointsOfInterest": {
+    "0": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-e6d9324f-826e-4adf-93e5-7ccfc9cac7b0.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e6d9324f-826e-4adf-93e5-7ccfc9cac7b0.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e6d9324f-826e-4adf-93e5-7ccfc9cac7b0.mp4"
+  },
+  {
+   "accessibilityLabel": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen",
+   "pointsOfInterest": {
+    "0": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-c05cef2e-8370-44f2-9622-bd3ee48ab959.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-c05cef2e-8370-44f2-9622-bd3ee48ab959.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-c05cef2e-8370-44f2-9622-bd3ee48ab959.mp4"
+  },
+  {
+   "accessibilityLabel": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen",
+   "pointsOfInterest": {
+    "0": "Een abstracte weergave van levendige luchtkleuren en vormen door de dag heen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-b18313eb-00a1-4bde-a91e-89689dd8a9d0.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b18313eb-00a1-4bde-a91e-89689dd8a9d0.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b18313eb-00a1-4bde-a91e-89689dd8a9d0.mp4"
+  },
+  {
+   "accessibilityLabel": "Een digitale verkenning van geometrie, beweging en symmetrie",
+   "pointsOfInterest": {
+    "0": "Een digitale verkenning van geometrie, beweging en symmetrie"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-b3a8177f-11a4-4b98-9596-c8d940cb553f.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b3a8177f-11a4-4b98-9596-c8d940cb553f.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b3a8177f-11a4-4b98-9596-c8d940cb553f.mp4"
+  },
+  {
+   "accessibilityLabel": "Een digitale verkenning van geometrie, beweging en symmetrie",
+   "pointsOfInterest": {
+    "0": "Een digitale verkenning van geometrie, beweging en symmetrie"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-98313e1f-eac2-433e-b6a9-b9468c95b74c.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-98313e1f-eac2-433e-b6a9-b9468c95b74c.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-98313e1f-eac2-433e-b6a9-b9468c95b74c.mp4"
+  },
+  {
+   "accessibilityLabel": "Een digitale verkenning van geometrie, beweging en symmetrie",
+   "pointsOfInterest": {
+    "0": "Een digitale verkenning van geometrie, beweging en symmetrie"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-a3c12727-09a4-4b36-8032-5d0ec4433c4b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a3c12727-09a4-4b36-8032-5d0ec4433c4b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a3c12727-09a4-4b36-8032-5d0ec4433c4b.mp4"
+  },
+  {
+   "accessibilityLabel": "Een digitale verkenning van geometrie, beweging en symmetrie",
+   "pointsOfInterest": {
+    "0": "Een digitale verkenning van geometrie, beweging en symmetrie"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-dcfaebce-8cc0-44de-ae49-2b547f4570a3.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dcfaebce-8cc0-44de-ae49-2b547f4570a3.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dcfaebce-8cc0-44de-ae49-2b547f4570a3.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-bfb0980c-80d6-4f6f-abb2-542b2c802898.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-bfb0980c-80d6-4f6f-abb2-542b2c802898.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-bfb0980c-80d6-4f6f-abb2-542b2c802898.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-76a244a0-19d9-4897-95d4-f76aab8ef060.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-76a244a0-19d9-4897-95d4-f76aab8ef060.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-76a244a0-19d9-4897-95d4-f76aab8ef060.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-1988ca2a-79bd-434c-bee4-680abfb79e29.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-1988ca2a-79bd-434c-bee4-680abfb79e29.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-1988ca2a-79bd-434c-bee4-680abfb79e29.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-8b631bb5-fa9b-455c-bea5-1a010539a97b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8b631bb5-fa9b-455c-bea5-1a010539a97b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8b631bb5-fa9b-455c-bea5-1a010539a97b.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-fc1b76f6-4948-4076-9264-3923644ba291.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-fc1b76f6-4948-4076-9264-3923644ba291.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-fc1b76f6-4948-4076-9264-3923644ba291.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-eab433cf-10cb-4adb-9f07-2dca2f8ebb6e.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-eab433cf-10cb-4adb-9f07-2dca2f8ebb6e.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-eab433cf-10cb-4adb-9f07-2dca2f8ebb6e.mp4"
+  },
+  {
+   "accessibilityLabel": "Een dynamische droomwereld met een gebeeldhouwd lichteffect",
+   "pointsOfInterest": {
+    "0": "Een dynamische droomwereld met een gebeeldhouwd lichteffect"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-6bbf7359-01d8-44ac-bb21-98a70a5917cb.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6bbf7359-01d8-44ac-bb21-98a70a5917cb.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-6bbf7359-01d8-44ac-bb21-98a70a5917cb.mp4"
+  },
+  {
+   "accessibilityLabel": "Kalm zeewater rolt overdag tegen de witte krijtrotsen van de Britse Eilanden",
+   "pointsOfInterest": {
+    "0": "Kalm zeewater rolt overdag tegen de witte krijtrotsen van de Britse Eilanden"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-7b30a2e7-f8f6-4b74-9334-8480025c855c.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-7b30a2e7-f8f6-4b74-9334-8480025c855c.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-7b30a2e7-f8f6-4b74-9334-8480025c855c.mp4"
+  },
+  {
+   "accessibilityLabel": "Een bergtop steekt bij zonsondergang boven langzaam bewegende wolken uit",
+   "pointsOfInterest": {
+    "0": "Een bergtop steekt bij zonsondergang boven langzaam bewegende wolken uit"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-0337ea90-e015-4a9a-84cc-a34e968a1d10.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0337ea90-e015-4a9a-84cc-a34e968a1d10.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0337ea90-e015-4a9a-84cc-a34e968a1d10.mp4"
+  },
+  {
+   "accessibilityLabel": "Een nevelige waterval in slow motion, omlijst door bemoste stammen en hoge bomen",
+   "pointsOfInterest": {
+    "0": "Een nevelige waterval in slow motion, omlijst door bemoste stammen en hoge bomen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-375f9f99-1a78-44f7-8563-cf370a252896.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-375f9f99-1a78-44f7-8563-cf370a252896.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-375f9f99-1a78-44f7-8563-cf370a252896.mp4"
+  },
+  {
+   "accessibilityLabel": "Grote tropische bladeren van dichtbij, wiegend in de wind",
+   "pointsOfInterest": {
+    "0": "Grote tropische bladeren van dichtbij, wiegend in de wind"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-695f5f09-1d34-43ef-bbcd-9e637b8fbfe2.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-695f5f09-1d34-43ef-bbcd-9e637b8fbfe2.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-695f5f09-1d34-43ef-bbcd-9e637b8fbfe2.mp4"
+  },
+  {
+   "accessibilityLabel": "Een uitbarstende vulkaan spuwt rook en lava, met besneeuwde bergen in de verte",
+   "pointsOfInterest": {
+    "0": "Een uitbarstende vulkaan spuwt rook en lava, met besneeuwde bergen in de verte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-b6efb9f4-7489-4d53-a243-03f8e1c22d6f.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b6efb9f4-7489-4d53-a243-03f8e1c22d6f.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b6efb9f4-7489-4d53-a243-03f8e1c22d6f.mp4"
+  },
+  {
+   "accessibilityLabel": "De zon piept door de wolken en geeft een gouden gloed aan een ruig berglandschap",
+   "pointsOfInterest": {
+    "0": "De zon piept door de wolken en geeft een gouden gloed aan een ruig berglandschap"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-9fdd7289-060c-47ab-8bd5-0fe657f1a50c.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-9fdd7289-060c-47ab-8bd5-0fe657f1a50c.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-9fdd7289-060c-47ab-8bd5-0fe657f1a50c.mp4"
+  },
+  {
+   "accessibilityLabel": "Een rivier van gloeiend hete lava stroomt langzaam door rotsachtig terrein",
+   "pointsOfInterest": {
+    "0": "Een rivier van gloeiend hete lava stroomt langzaam door rotsachtig terrein"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-a741d464-cc97-443d-93c5-2597cc482fa7.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a741d464-cc97-443d-93c5-2597cc482fa7.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a741d464-cc97-443d-93c5-2597cc482fa7.mp4"
+  },
+  {
+   "accessibilityLabel": "IJsbergen drijven bij zonsondergang langs besneeuwde bergen",
+   "pointsOfInterest": {
+    "0": "IJsbergen drijven bij zonsondergang langs besneeuwde bergen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-cee0c4ce-e264-4b34-9340-40fa6292ac59.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cee0c4ce-e264-4b34-9340-40fa6292ac59.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cee0c4ce-e264-4b34-9340-40fa6292ac59.mp4"
+  },
+  {
+   "accessibilityLabel": "Een waterval stort in slow motion in een poel, gezien vanaf het wateroppervlak",
+   "pointsOfInterest": {
+    "0": "Een waterval stort in slow motion in een poel, gezien vanaf het wateroppervlak"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-5109df9c-c9dd-417a-b682-24e3e6edc3e5.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5109df9c-c9dd-417a-b682-24e3e6edc3e5.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5109df9c-c9dd-417a-b682-24e3e6edc3e5.mp4"
+  },
+  {
+   "accessibilityLabel": "Een beekje stroomt rustig door het bos",
+   "pointsOfInterest": {
+    "0": "Een beekje stroomt rustig door het bos"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-0d31b9ce-c733-4089-9257-ba8234b6eef2.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0d31b9ce-c733-4089-9257-ba8234b6eef2.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0d31b9ce-c733-4089-9257-ba8234b6eef2.mp4"
+  },
+  {
+   "accessibilityLabel": "Wolken stijgen op van de Marmolada, de hoogste berg van de Dolomieten",
+   "pointsOfInterest": {
+    "0": "Wolken stijgen op van de Marmolada, de hoogste berg van de Dolomieten"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-07a65dc6-ccc9-458d-8d35-d6e3079a9496.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-07a65dc6-ccc9-458d-8d35-d6e3079a9496.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-07a65dc6-ccc9-458d-8d35-d6e3079a9496.mp4"
+  },
+  {
+   "accessibilityLabel": "Een besneeuwd winterlandschap in het nationaal park Yosemite",
+   "pointsOfInterest": {
+    "0": "Een besneeuwd winterlandschap in het nationaal park Yosemite"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-5cd28834-7c08-40fa-8660-6ce892e45a8d.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5cd28834-7c08-40fa-8660-6ce892e45a8d.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5cd28834-7c08-40fa-8660-6ce892e45a8d.mp4"
+  },
+  {
+   "accessibilityLabel": "Kampvuur op het strand bij zonsondergang",
+   "pointsOfInterest": {
+    "0": "Kampvuur op het strand bij zonsondergang"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-797f3ba6-8913-4215-bdec-29c3ef3be88c.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-797f3ba6-8913-4215-bdec-29c3ef3be88c.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-797f3ba6-8913-4215-bdec-29c3ef3be88c.mp4"
+  },
+  {
+   "accessibilityLabel": "Vallende sneeuw bij de rivier de Oirase in de prefectuur Aomori, Japan",
+   "pointsOfInterest": {
+    "0": "Vallende sneeuw bij de rivier de Oirase in de prefectuur Aomori, Japan"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-85922aa7-18a3-4b58-8d8c-4b530070c353.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-85922aa7-18a3-4b58-8d8c-4b530070c353.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-85922aa7-18a3-4b58-8d8c-4b530070c353.mp4"
+  },
+  {
+   "accessibilityLabel": "Vonken van een kampvuur zweven voor een zwarte achtergrond",
+   "pointsOfInterest": {
+    "0": "Vonken van een kampvuur zweven voor een zwarte achtergrond"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-8bce100d-9817-420c-b535-5cdd631ec5a9.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8bce100d-9817-420c-b535-5cdd631ec5a9.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8bce100d-9817-420c-b535-5cdd631ec5a9.mp4"
+  },
+  {
+   "accessibilityLabel": "Brandend hout in een gezellige open haard thuis",
+   "pointsOfInterest": {
+    "0": "Brandend hout in een gezellige open haard thuis"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-df92b4e1-0409-4a57-9ed8-fa63a8c2c597.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-df92b4e1-0409-4a57-9ed8-fa63a8c2c597.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-df92b4e1-0409-4a57-9ed8-fa63a8c2c597.mp4"
+  },
+  {
+   "accessibilityLabel": "Brandende houtblokken in een open haard",
+   "pointsOfInterest": {
+    "0": "Brandende houtblokken in een open haard"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-f440e359-8b39-48e3-b9b2-c666bc270e27.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f440e359-8b39-48e3-b9b2-c666bc270e27.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f440e359-8b39-48e3-b9b2-c666bc270e27.mp4"
+  },
+  {
+   "accessibilityLabel": "Timelapse van een zonsondergang in de winter",
+   "pointsOfInterest": {
+    "0": "Timelapse van een zonsondergang in de winter"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-f5e21abc-a775-4d9d-bb07-2983787a1a10.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f5e21abc-a775-4d9d-bb07-2983787a1a10.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-f5e21abc-a775-4d9d-bb07-2983787a1a10.mp4"
+  },
+  {
+   "accessibilityLabel": "Harde wind blaast sneeuw over de flank van de besneeuwde Mont Blanc",
+   "pointsOfInterest": {
+    "0": "Harde wind blaast sneeuw over de flank van de besneeuwde Mont Blanc"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-d22ed373-a23c-416d-b856-9d3848275279.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d22ed373-a23c-416d-b856-9d3848275279.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d22ed373-a23c-416d-b856-9d3848275279.mp4"
+  },
+  {
+   "accessibilityLabel": "Een kleurrijke zonsondergang boven de Atlantische Oceaan met levendige wolken",
+   "pointsOfInterest": {
+    "0": "Een kleurrijke zonsondergang boven de Atlantische Oceaan met levendige wolken"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-cbea0741-c4b1-4613-b339-2b2d9049f3aa.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cbea0741-c4b1-4613-b339-2b2d9049f3aa.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cbea0741-c4b1-4613-b339-2b2d9049f3aa.mp4"
+  },
+  {
+   "accessibilityLabel": "Timelapse van een zonsopkomst in de bergen, weerspiegeld in het water",
+   "pointsOfInterest": {
+    "0": "Timelapse van een zonsopkomst in de bergen, weerspiegeld in het water"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-9956ed96-db87-4283-b6df-a5982dcdd9b2.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-9956ed96-db87-4283-b6df-a5982dcdd9b2.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-9956ed96-db87-4283-b6df-a5982dcdd9b2.mp4"
+  },
+  {
+   "accessibilityLabel": "Een lucht met witte, donzige wolken bij zonsondergang, in slow motion",
+   "pointsOfInterest": {
+    "0": "Een lucht met witte, donzige wolken bij zonsondergang, in slow motion"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-ab4b56de-5bbe-4475-91ba-daaf63aca172.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ab4b56de-5bbe-4475-91ba-daaf63aca172.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ab4b56de-5bbe-4475-91ba-daaf63aca172.mp4"
+  },
+  {
+   "accessibilityLabel": "Besneeuwde bomen langs een deels bevroren rivier met stromend water",
+   "pointsOfInterest": {
+    "0": "Besneeuwde bomen langs een deels bevroren rivier met stromend water"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-8d28ff8d-e91b-47d4-8b8d-792444ea92da.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8d28ff8d-e91b-47d4-8b8d-792444ea92da.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8d28ff8d-e91b-47d4-8b8d-792444ea92da.mp4"
+  },
+  {
+   "accessibilityLabel": "Wind waait over de zandduinen van de Sahara",
+   "pointsOfInterest": {
+    "0": "Wind waait over de zandduinen van de Sahara"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-5f937efd-3e34-4947-86f9-9161b0a2238d.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5f937efd-3e34-4947-86f9-9161b0a2238d.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5f937efd-3e34-4947-86f9-9161b0a2238d.mp4"
+  },
+  {
+   "accessibilityLabel": "Timelapse van een zonsopkomst in rotsachtige bergen na zware sneeuwval",
+   "pointsOfInterest": {
+    "0": "Timelapse van een zonsopkomst in rotsachtige bergen na zware sneeuwval"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-1ce566be-9002-4143-ac65-d90f307a4ab8.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-1ce566be-9002-4143-ac65-d90f307a4ab8.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-1ce566be-9002-4143-ac65-d90f307a4ab8.mp4"
+  },
+  {
+   "accessibilityLabel": "Een snelstromende bergrivier in de Beierse Alpen, Sylvenstein, Duitsland",
+   "pointsOfInterest": {
+    "0": "Een snelstromende bergrivier in de Beierse Alpen, Sylvenstein, Duitsland"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-fe8f3976-fcfa-405e-8d5c-286f57df7e74.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-fe8f3976-fcfa-405e-8d5c-286f57df7e74.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-fe8f3976-fcfa-405e-8d5c-286f57df7e74.mp4"
+  },
+  {
+   "accessibilityLabel": "Een nevelige rivier in de Alpen met avondzon en besneeuwde bomen",
+   "pointsOfInterest": {
+    "0": "Een nevelige rivier in de Alpen met avondzon en besneeuwde bomen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-c0055cd6-1b36-459d-8d79-b6ac7a892fcf.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-c0055cd6-1b36-459d-8d79-b6ac7a892fcf.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-c0055cd6-1b36-459d-8d79-b6ac7a892fcf.mp4"
+  },
+  {
+   "accessibilityLabel": "Paarse velden met bloeiende lavendel in de Provence, Frankrijk",
+   "pointsOfInterest": {
+    "0": "Paarse velden met bloeiende lavendel in de Provence, Frankrijk"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-a5448b6c-0a36-4c23-baed-9cd106f2d71e.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a5448b6c-0a36-4c23-baed-9cd106f2d71e.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a5448b6c-0a36-4c23-baed-9cd106f2d71e.mp4"
+  },
+  {
+   "accessibilityLabel": "Een kalm meer in een vredig berglandschap bij zonsondergang",
+   "pointsOfInterest": {
+    "0": "Een kalm meer in een vredig berglandschap bij zonsondergang"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-b69c91bf-9b03-4697-b3e8-23be15b75afc.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b69c91bf-9b03-4697-b3e8-23be15b75afc.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-b69c91bf-9b03-4697-b3e8-23be15b75afc.mp4"
+  },
+  {
+   "accessibilityLabel": "Timelapse van het noorderlicht boven bergen en sneeuw",
+   "pointsOfInterest": {
+    "0": "Timelapse van het noorderlicht boven bergen en sneeuw"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-0c7e91c9-bec7-453b-9163-cd9605186157.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0c7e91c9-bec7-453b-9163-cd9605186157.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0c7e91c9-bec7-453b-9163-cd9605186157.mp4"
+  },
+  {
+   "accessibilityLabel": "Turquoise water en brekende golven bij het strand van Ölüdeniz, Turkije, van boven gezien",
+   "pointsOfInterest": {
+    "0": "Turquoise water en brekende golven bij het strand van Ölüdeniz, Turkije, van boven gezien"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-77793fbb-1315-41ca-9b66-0eb92048ea17.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-77793fbb-1315-41ca-9b66-0eb92048ea17.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-77793fbb-1315-41ca-9b66-0eb92048ea17.mp4"
+  },
+  {
+   "accessibilityLabel": "Een paars met blauwe spons wiegt mee met de stroming",
+   "pointsOfInterest": {
+    "0": "Een paars met blauwe spons wiegt mee met de stroming"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-e72ec070-a9ee-4a8b-9845-d5d0525e9347.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e72ec070-a9ee-4a8b-9845-d5d0525e9347.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e72ec070-a9ee-4a8b-9845-d5d0525e9347.mp4"
+  },
+  {
+   "accessibilityLabel": "Kleurrijke Siamese kempvissen",
+   "pointsOfInterest": {
+    "0": "Kleurrijke Siamese kempvissen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-3fb8f0dc-83e9-43d8-a500-d95364e60fa4.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-3fb8f0dc-83e9-43d8-a500-d95364e60fa4.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-3fb8f0dc-83e9-43d8-a500-d95364e60fa4.mp4"
+  },
+  {
+   "accessibilityLabel": "Anemoonvissen zwemmen in een wiegende, fluorescerende anemoon",
+   "pointsOfInterest": {
+    "0": "Anemoonvissen zwemmen in een wiegende, fluorescerende anemoon"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-902bec1a-d887-4b15-b119-1ad179910b44.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-902bec1a-d887-4b15-b119-1ad179910b44.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-902bec1a-d887-4b15-b119-1ad179910b44.mp4"
+  },
+  {
+   "accessibilityLabel": "Stormachtige golven van de Atlantische Oceaan breken op zwarte rotsen",
+   "pointsOfInterest": {
+    "0": "Stormachtige golven van de Atlantische Oceaan breken op zwarte rotsen"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-d74dea5b-648d-47c2-abc0-ec0876c2eb27.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d74dea5b-648d-47c2-abc0-ec0876c2eb27.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d74dea5b-648d-47c2-abc0-ec0876c2eb27.mp4"
+  },
+  {
+   "accessibilityLabel": "Zicht van onder de dakrand van The Oculus, het vervoersknooppunt bij het World Trade Center in New York",
+   "pointsOfInterest": {
+    "0": "Zicht van onder de dakrand van The Oculus, het vervoersknooppunt bij het World Trade Center in New York"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-0e2c8ff3-1f28-4c59-bc08-9d813e695100.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0e2c8ff3-1f28-4c59-bc08-9d813e695100.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0e2c8ff3-1f28-4c59-bc08-9d813e695100.mp4"
+  },
+  {
+   "accessibilityLabel": "Het silhouet van het Sydney Opera House bij een prachtige zonsondergang in de haven",
+   "pointsOfInterest": {
+    "0": "Het silhouet van het Sydney Opera House bij een prachtige zonsondergang in de haven"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-0d9639cb-46b1-44b1-952b-abd80507f0b5.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0d9639cb-46b1-44b1-952b-abd80507f0b5.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0d9639cb-46b1-44b1-952b-abd80507f0b5.mp4"
+  },
+  {
+   "accessibilityLabel": "Zonnige middag met uitzicht over Florence, Italië, met de Duomo als blikvanger",
+   "pointsOfInterest": {
+    "0": "Zonnige middag met uitzicht over Florence, Italië, met de Duomo als blikvanger"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-832de54b-ef9b-469f-bf15-459ab668d1ca.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-832de54b-ef9b-469f-bf15-459ab668d1ca.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-832de54b-ef9b-469f-bf15-459ab668d1ca.mp4"
+  },
+  {
+   "accessibilityLabel": "Auto's rijden 's nachts door het neonverlichte Singapore",
+   "pointsOfInterest": {
+    "0": "Auto's rijden 's nachts door het neonverlichte Singapore"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-8cc628a1-1f11-43aa-92a4-8d3026a53272.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8cc628a1-1f11-43aa-92a4-8d3026a53272.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-8cc628a1-1f11-43aa-92a4-8d3026a53272.mp4"
+  },
+  {
+   "accessibilityLabel": "De Golden Gate Bridge steekt boven de langzaam voorbijtrekkende wolken uit",
+   "pointsOfInterest": {
+    "0": "De Golden Gate Bridge steekt boven de langzaam voorbijtrekkende wolken uit"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-dc50fb3c-701a-4c6b-b3e0-e8f82d8b5142.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dc50fb3c-701a-4c6b-b3e0-e8f82d8b5142.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-dc50fb3c-701a-4c6b-b3e0-e8f82d8b5142.mp4"
+  },
+  {
+   "accessibilityLabel": "Een rustige, zonnige middag bij de Bay Bridge over Treasure Island",
+   "pointsOfInterest": {
+    "0": "Een rustige, zonnige middag bij de Bay Bridge over Treasure Island"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-cef6e713-0c1b-4eaa-bb5b-21f156046711.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cef6e713-0c1b-4eaa-bb5b-21f156046711.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-cef6e713-0c1b-4eaa-bb5b-21f156046711.mp4"
+  },
+  {
+   "accessibilityLabel": "Nieuwsgierige, speelse langsnuitdolfijnen bij elkaar, overdag bij de kust van Hawaï",
+   "pointsOfInterest": {
+    "0": "Nieuwsgierige, speelse langsnuitdolfijnen bij elkaar, overdag bij de kust van Hawaï"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-5a9b48bd-f1ba-48d7-a630-5df8345ce488.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5a9b48bd-f1ba-48d7-a630-5df8345ce488.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-5a9b48bd-f1ba-48d7-a630-5df8345ce488.mp4"
+  },
+  {
+   "accessibilityLabel": "De Faeröer: ruige vulkanische eilanden met unieke landschappen in de Noord-Atlantische Oceaan",
+   "pointsOfInterest": {
+    "0": "De Faeröer: ruige vulkanische eilanden met unieke landschappen in de Noord-Atlantische Oceaan"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-e9e7e61e-5ade-4164-95b7-68a0a4e570c2.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e9e7e61e-5ade-4164-95b7-68a0a4e570c2.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-e9e7e61e-5ade-4164-95b7-68a0a4e570c2.mp4"
+  },
+  {
+   "accessibilityLabel": "Sterrensporen verlichten de nachthemel terwijl golven op de rotskust breken",
+   "pointsOfInterest": {
+    "0": "Sterrensporen verlichten de nachthemel terwijl golven op de rotskust breken"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-d4f623e8-d559-4993-b943-cc849024939b.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d4f623e8-d559-4993-b943-cc849024939b.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-d4f623e8-d559-4993-b943-cc849024939b.mp4"
+  },
+  {
+   "accessibilityLabel": "Timelapse van de draaiende aarde, met stadslichten gezien vanuit de ruimte",
+   "pointsOfInterest": {
+    "0": "Timelapse van de draaiende aarde, met stadslichten gezien vanuit de ruimte"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-a5ba1bdf-afc1-4066-9803-098c31237296.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a5ba1bdf-afc1-4066-9803-098c31237296.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-a5ba1bdf-afc1-4066-9803-098c31237296.mp4"
+  },
+  {
+   "accessibilityLabel": "De zon gaat onder achter een berg, waarna de sterren langs de nachthemel trekken",
+   "pointsOfInterest": {
+    "0": "De zon gaat onder achter een berg, waarna de sterren langs de nachthemel trekken"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-ca8346df-646d-47e1-b997-e0c68785800f.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ca8346df-646d-47e1-b997-e0c68785800f.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-ca8346df-646d-47e1-b997-e0c68785800f.mp4"
+  },
+  {
+   "accessibilityLabel": "Timelapse van de Melkweg die langs de nachthemel trekt",
+   "pointsOfInterest": {
+    "0": "Timelapse van de Melkweg die langs de nachthemel trekt"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-41afee51-85ba-48b2-93da-21fd5a2d165d.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-41afee51-85ba-48b2-93da-21fd5a2d165d.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-41afee51-85ba-48b2-93da-21fd5a2d165d.mp4"
+  },
+  {
+   "accessibilityLabel": "Wolken trekken weg boven de bergtoppen en onthullen de Melkweg",
+   "pointsOfInterest": {
+    "0": "Wolken trekken weg boven de bergtoppen en onthullen de Melkweg"
+   },
+   "url-4K-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/UHD/content-0a1d2549-ab74-4f18-a9ed-b0b9cfa031ff.mp4",
+   "url-1080-SDR": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0a1d2549-ab74-4f18-a9ed-b0b9cfa031ff.mp4",
+   "url-1080-H264": "https://aebcs-cdn-prod-na.services.firetv.amazon.dev/content/FHD/content-0a1d2549-ab74-4f18-a9ed-b0b9cfa031ff.mp4"
+  }
+ ]
+}
